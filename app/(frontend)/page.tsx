@@ -127,11 +127,11 @@ export default async function HomePage() {
       <section className={styles.release} aria-labelledby="estelle-release-heading">
         {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 700px) 200px, 220px" /> : null}
         <div className={styles.releaseCopy}>
-          <p className={styles.eyebrow}>Releases November 30, 2026</p>
+          <p className={styles.eyebrow}>Out now</p>
           <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
           {estelle.synopsis?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          <p>The ebook is available for preorder.</p>
-          <BookActions book={estelle} purchaseOnly placement="home_estelle_preorder" />
+          <p>The ebook is out now on Kindle.</p>
+          <BookActions book={estelle} purchaseOnly placement="home_estelle" />
           <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
         </div>
       </section>

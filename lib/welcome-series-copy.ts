@@ -53,7 +53,7 @@ export function buildWelcomeSeriesEmail(step: number, unsubscribeUrl: string, gi
         [link('Kindle — $4.99', 'https://www.amazon.com/dp/B0HM8J2Z87')],
         [link('Paperback — $12.99', 'https://www.amazon.com/dp/B0HMFDFVNH')],
         [link('Visit Free Play Publishing', 'https://freeplaypublishing.com/'), ' for the book and a little of the foreword.'],
-        ["Subscribers will hear first when Estelle's Children is out."],
+        ["Estelle's Children is out now too, from Free Play Publishing."],
         ["Thanks for giving the work some of your time. I'm glad you're here."],
         ['Austen'],
       ],

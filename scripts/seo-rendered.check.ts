@@ -182,15 +182,15 @@ test('retired résumé routes redirect permanently and missing pages 404', async
 });
 
 
-test('Estelle’s Children shows the cover and preorder on each entry point with accurate release metadata', async () => {
-  const preorderUrl = 'https://www.amazon.com/dp/B0HQ8NL2SX';
+test('Estelle’s Children shows the cover and buy link on each entry point with accurate release metadata', async () => {
+  const buyUrl = 'https://www.amazon.com/dp/B0HQ8NL2SX';
   for (const path of ['/', '/books/estelles-children', '/novels/estelles-children']) {
     const { status, body } = await get(path);
     assert.equal(status, 200);
-    assert.ok(body.includes('November 30, 2026'), `${path} release date`);
+    assert.ok(!/preorder|Releases November 30/i.test(body), `${path} must not read as a preorder`);
     assert.ok(body.includes('Magic is real, and it belongs to the dolls.'), `${path} approved hook`);
     assert.ok(body.includes('Then Glitter decides magic should belong to everyone.'), `${path} approved synopsis`);
-    assert.ok(body.includes(`href="${preorderUrl}"`), `${path} preorder link`);
+    assert.ok(body.includes(`href="${buyUrl}"`), `${path} buy link`);
     assert.match(body, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
     assert.ok(body.includes('estelles-children-approved-cover.webp'), `${path} approved cover`);
     assert.ok(!body.includes('228474b0414dc1feaebb962b008679b8d100548db8d396725aa92a2496a9baa9'), `${path} must not show the superseded cover`);
@@ -202,7 +202,7 @@ test('Estelle’s Children shows the cover and preorder on each entry point with
   assert.match(String(book.image), /^https:\/\/puhixbchomgvn0ti\.public\.blob\.vercel-storage\.com\/images\//);
   const offers = book.offers as Array<Record<string, unknown>>;
   assert.equal(offers.length, 1);
-  assert.equal(offers[0].url, preorderUrl);
-  assert.equal(offers[0].availability, 'https://schema.org/PreOrder');
+  assert.equal(offers[0].url, buyUrl);
+  assert.equal(offers[0].availability, 'https://schema.org/InStock');
   assert.deepEqual(canonicals(body), [`${SITE_URL}/books/estelles-children`]);
 });

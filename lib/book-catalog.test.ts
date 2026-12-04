@@ -18,10 +18,10 @@ test('books sort by stated release date descending, with undated books last', ()
 test('released books precede upcoming books, with newest releases and nearest upcoming dates first', () => {
   const { released, upcoming } = booksByAvailability(BOOKS);
   assert.deepEqual(released.map((book) => book.slug), [
-    'this-is-what-i-do-for-fun', 'the-painted-cat', 'bait-and-switch', 'a-fuzzy-place', 'closet-cats',
+    'estelles-children', 'this-is-what-i-do-for-fun', 'the-painted-cat', 'bait-and-switch', 'a-fuzzy-place', 'closet-cats',
   ]);
   assert.deepEqual(upcoming.map((book) => book.slug), [
-    'estelles-children', 'the-two-flat-cats', 'it-takes-a-zoo', 'butterfly-exe', 'the-witch-who-sold-the-world',
+    'the-two-flat-cats', 'it-takes-a-zoo', 'butterfly-exe', 'the-witch-who-sold-the-world',
   ]);
   assert.equal(released.length + upcoming.length, BOOKS.length);
 });
@@ -98,26 +98,30 @@ test('backlist Kindle prices and author names match the confirmed catalog', () =
   }
 });
 
-test('Estelle’s Children announces the November release without claiming immediate delivery', () => {
+test('Estelle’s Children reads as released on November 30, 2026', () => {
   const book = getBook('estelles-children')!;
-  assert.equal(book.stage, 'forthcoming');
+  assert.equal(book.stage, 'available');
+  assert.equal(book.section, 'current');
   assert.equal(book.releaseDate, '2026-11-30');
   assert.equal(book.coverImage, 'https://puhixbchomgvn0ti.public.blob.vercel-storage.com/images/b15b8caee1e94d28ee2cac9ea662f9a2fb0740ea1c3432ad8dea599cc579fddd/estelles-children-approved-cover.webp');
   assert.match(book.coverAlt!, /Cover of Estelle’s Children by Austen Tucker/);
   assert.match(book.coverAlt!, /brown journal/);
   assert.equal(bookJsonLd(book).image, book.coverImage);
-  assert.equal(bookStatusLabel(book), 'Releases November 30, 2026');
-  assert.match(book.editionNote!, /ebook is available for preorder/);
+  assert.equal(bookStatusLabel(book), '2026 · available now');
+  assert.doesNotMatch(book.editionNote!, /preorder|Releases/i);
   assert.equal(bookJsonLd(book).datePublished, '2026-11-30');
 });
 
-test('preorders use PreOrder availability while existing purchases remain InStock', () => {
+test('Estelle’s Children sells the ebook as InStock, and preorders still map to PreOrder', () => {
   const book = getBook('estelles-children')!;
   assert.equal(book.actions[0].href, 'https://www.amazon.com/dp/B0HQ8NL2SX');
-  assert.equal(book.actions[0].label, 'Preorder the ebook');
+  assert.equal(book.actions[0].label, 'Buy on Kindle');
   assert.equal(book.actions[0].kind, 'purchase');
+  assert.equal(book.actions[0].availability, undefined);
   const schema = bookJsonLd(book);
   assert.equal(schema.offers?.[0].url, 'https://www.amazon.com/dp/B0HQ8NL2SX');
-  assert.equal(schema.offers?.[0].availability, 'https://schema.org/PreOrder');
+  assert.equal(schema.offers?.[0].availability, 'https://schema.org/InStock');
+  const preorder = bookJsonLd({ ...book, actions: [{ ...book.actions[0], availability: 'preorder' as const }] });
+  assert.equal(preorder.offers?.[0].availability, 'https://schema.org/PreOrder');
   assert.ok(bookJsonLd(getBook('this-is-what-i-do-for-fun')!).offers?.every((offer) => offer.availability === 'https://schema.org/InStock'));
 });
