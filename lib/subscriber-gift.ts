@@ -4,11 +4,11 @@ export type SubscriberGift = { title: string; offerLabel: string; description: s
 /** Magnets that hand the reader a story file on signup. */
 export type GiftMagnet = 'carl' | 'subscriber-exclusive';
 
-// Estelle's Children page only: its opening story, early, for subscribers.
+// Estelle's Children page only: its opening story, free for subscribers.
 export const BROOMSTICKS_GIFT: SubscriberGift = {
   title: 'Broomsticks',
   offerLabel: 'Subscriber-only',
-  description: "The opening story of Estelle's Children, forthcoming from Free Play Publishing — early, for subscribers only.",
+  description: "The opening story of Estelle's Children, out now from Free Play Publishing. Free for subscribers.",
   files: [
     { url: '/lead-magnets/broomsticks.pdf', filename: 'broomsticks.pdf', label: 'PDF' },
     { url: '/lead-magnets/broomsticks.epub', filename: 'broomsticks.epub', label: 'EPUB' },
