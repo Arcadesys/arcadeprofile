@@ -201,8 +201,9 @@ test('Estelle’s Children shows the cover and buy link on each entry point with
   assert.equal(book.datePublished, '2026-11-30');
   assert.match(String(book.image), /^https:\/\/puhixbchomgvn0ti\.public\.blob\.vercel-storage\.com\/images\//);
   const offers = book.offers as Array<Record<string, unknown>>;
-  assert.equal(offers.length, 1);
+  assert.equal(offers.length, 2);
   assert.equal(offers[0].url, buyUrl);
-  assert.equal(offers[0].availability, 'https://schema.org/InStock');
+  assert.equal(offers[1].url, 'https://www.amazon.com/dp/B0HQ8SNBPK');
+  assert.ok(offers.every((offer) => offer.availability === 'https://schema.org/InStock'));
   assert.deepEqual(canonicals(body), [`${SITE_URL}/books/estelles-children`]);
 });
