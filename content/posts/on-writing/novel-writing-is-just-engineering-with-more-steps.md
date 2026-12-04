@@ -169,6 +169,6 @@ Because I want to find out.
 
 *I'm currently writing *[*It Takes a Zoo*](https://www.thearcades.me/)* and developing *[*Heinlein*](https://www.thearcades.me/heinlein)*, my AI-assisted writing environment. Both are works in progress, which is rather the point.*
 
-*My next novel, ****Estelle's Children****, is currently *[*available for preorder on Amazon*](https://www.amazon.com/s?k=austen+tucker+estelle%27s+children)*. If you'd like to support my work, I'd love for you to check it out.*
+*My new novel, ****Estelle's Children****, is *[*out now on Amazon*](https://www.amazon.com/s?k=austen+tucker+estelle%27s+children)*. If you'd like to support my work, I'd love for you to check it out.*
 
 *Originally published in [...It Came from the Arcades on LinkedIn](https://www.linkedin.com/pulse/novel-writing-just-engineering-more-steps-austen-tucker-hspwc/).*
