@@ -115,12 +115,19 @@ test('Estelle’s Children reads as released on November 30, 2026', () => {
 test('Estelle’s Children sells the ebook as InStock, and preorders still map to PreOrder', () => {
   const book = getBook('estelles-children')!;
   assert.equal(book.actions[0].href, 'https://www.amazon.com/dp/B0HQ8NL2SX');
-  assert.equal(book.actions[0].label, 'Buy on Kindle');
+  assert.equal(book.actions[0].label, 'Buy on Kindle · $4.99');
   assert.equal(book.actions[0].kind, 'purchase');
   assert.equal(book.actions[0].availability, undefined);
+  assert.equal(book.actions[1].href, 'https://www.amazon.com/dp/B0HQ8SNBPK');
+  assert.equal(book.actions[1].label, 'Buy the paperback · $14.99');
+  assert.equal(book.paperback?.price, '14.99');
   const schema = bookJsonLd(book);
+  assert.equal(schema.offers?.length, 2);
   assert.equal(schema.offers?.[0].url, 'https://www.amazon.com/dp/B0HQ8NL2SX');
-  assert.equal(schema.offers?.[0].availability, 'https://schema.org/InStock');
+  assert.equal(schema.offers?.[0].price, '4.99');
+  assert.equal(schema.offers?.[1].url, 'https://www.amazon.com/dp/B0HQ8SNBPK');
+  assert.equal(schema.offers?.[1].price, '14.99');
+  assert.ok(schema.offers?.every((offer) => offer.availability === 'https://schema.org/InStock'));
   const preorder = bookJsonLd({ ...book, actions: [{ ...book.actions[0], availability: 'preorder' as const }] });
   assert.equal(preorder.offers?.[0].availability, 'https://schema.org/PreOrder');
   assert.ok(bookJsonLd(getBook('this-is-what-i-do-for-fun')!).offers?.every((offer) => offer.availability === 'https://schema.org/InStock'));
