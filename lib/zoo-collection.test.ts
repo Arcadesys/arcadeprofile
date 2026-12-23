@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { ZOO_CHAPTERS, ZOO_HERO, zooChapterToEditorialPiece } from './zoo-collection';
 
-test('the collection contains the nine published chapter editions in order', () => {
+test('the collection contains the thirteen published chapter editions in order', () => {
   assert.deepEqual(ZOO_CHAPTERS.map(({ title, slug, order }) => ({ title, slug, order })), [
     { title: 'Cold Boot', slug: 'cold-boot', order: 1 },
     { title: 'Gallery View', slug: 'gallery-view', order: 2 },
@@ -16,6 +16,10 @@ test('the collection contains the nine published chapter editions in order', () 
     { title: 'Failover', slug: 'failover', order: 7 },
     { title: 'Follower Count', slug: 'follower-count', order: 8 },
     { title: 'Kernel Panic', slug: 'kernel-panic', order: 9 },
+    { title: 'Uplink', slug: 'uplink', order: 10 },
+    { title: 'Sleep Cycles', slug: 'sleep-cycles', order: 11 },
+    { title: 'MilSpec', slug: 'milspec', order: 12 },
+    { title: 'Signal Chain', slug: 'signal-chain', order: 13 },
   ]);
 });
 
@@ -25,7 +29,7 @@ test('chapter Markdown is full web text without planning notes or the separate p
     assert.doesNotMatch(chapter.markdown, /^# (?!#)/m);
     assert.doesNotMatch(chapter.markdown, /<!--|<claude>/i);
     assert.doesNotMatch(chapter.markdown, /It takes a Zoo to raise a child,/);
-    assert.match(chapter.pdfUrl, /^(https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\/|\/editions\/(?:follower-count|kernel-panic)-[a-f0-9]{12}\.pdf$)/);
+    assert.match(chapter.pdfUrl, /^(https:\/\/[^/]+\.public\.blob\.vercel-storage\.com\/|\/editions\/(?:follower-count|kernel-panic|uplink|sleep-cycles|milspec|signal-chain)-[a-f0-9]{12}\.pdf$)/);
     assert.match(chapter.pdfSha256, /^[a-f0-9]{64}$/);
   }
   assert.match(ZOO_CHAPTERS[1].markdown, /collections\/it-takes-a-zoo\/gallery-view-artwork/);
@@ -62,6 +66,16 @@ test('Kernel Panic pairs the chapter-specific cover with its downloadable editio
   assert.ok(fs.existsSync(`public${piece.image?.src}`));
   const pdf = fs.readFileSync(`public${chapter.pdfUrl}`);
   assert.equal(createHash('sha256').update(pdf).digest('hex'), chapter.pdfSha256);
+});
+
+test('the closing chapters pair their own covers with exact downloadable editions', () => {
+  for (const chapter of ZOO_CHAPTERS.slice(9)) {
+    assert.equal(chapter.cover?.url, `/images/books/${chapter.slug}.webp`);
+    assert.ok(fs.existsSync(`public${chapter.cover.url}`));
+    const pdf = fs.readFileSync(`public${chapter.pdfUrl}`);
+    assert.equal(createHash('sha256').update(pdf).digest('hex'), chapter.pdfSha256);
+  }
+  assert.match(ZOO_CHAPTERS[12].markdown, /She kept her other hand on the bird\.$/);
 });
 
 test('Follower Count has the current opening, final scene and an exact downloadable PDF', () => {

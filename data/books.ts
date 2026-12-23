@@ -154,7 +154,7 @@ export const BOOKS: readonly BookInfo[] = [
     coverImage: ZOO_HERO.url,
     coverAlt: ZOO_HERO.alt,
     actions: [
-      { label: 'Read the serial', href: '/novels/it-takes-a-zoo' },
+      { label: 'Read the free first draft', href: '/novels/it-takes-a-zoo' },
     ],
     nextSlug: 'butterfly-exe',
   },

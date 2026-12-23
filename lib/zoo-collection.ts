@@ -46,6 +46,10 @@ const expected = [
   ['failover', 'Failover'],
   ['follower-count', 'Follower Count'],
   ['kernel-panic', 'Kernel Panic'],
+  ['uplink', 'Uplink'],
+  ['sleep-cycles', 'Sleep Cycles'],
+  ['milspec', 'MilSpec'],
+  ['signal-chain', 'Signal Chain'],
 ] as const;
 
 type Asset = { url: string; sha256: string; bytes: number };

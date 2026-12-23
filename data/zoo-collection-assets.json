@@ -12,9 +12,10 @@
     "bytes": 2734639
   },
   "completeEdition": {
-    "url": "https://puhixbchomgvn0ti.public.blob.vercel-storage.com/collections/it-takes-a-zoo/complete/8af41f3b03e7ac01590dbeb75956917be5ea9a9d4327ab9044ef5c504c1fb7d5/it-takes-a-zoo-complete.pdf",
-    "sha256": "8af41f3b03e7ac01590dbeb75956917be5ea9a9d4327ab9044ef5c504c1fb7d5",
-    "bytes": 674818
+    "url": "/editions/it-takes-a-zoo-complete.pdf",
+    "sha256": "a53efc27fc0b2b603e4084bb8ba99be4d7fe3ba8d19c3b9ff14d1e74eef72cfe",
+    "bytes": 1162198,
+    "chapterCount": 13
   },
   "chapters": {
     "cold-boot": {
@@ -61,6 +62,26 @@
       "url": "/editions/kernel-panic-ee2997ac7d65.pdf",
       "sha256": "ee2997ac7d655aafe7fe67d985ad3e54c9ce82f9fb565d66090c4cbc22835547",
       "bytes": 279733
+    },
+    "uplink": {
+      "url": "/editions/uplink-e039bb7c1e55.pdf",
+      "sha256": "e039bb7c1e55b8384a907afced5c0011fad5a0fbb966d543efcdca6235edb523",
+      "bytes": 973326
+    },
+    "sleep-cycles": {
+      "url": "/editions/sleep-cycles-13c716446dcc.pdf",
+      "sha256": "13c716446dcc769dc5259e2bb07d8290eb018b9dc1b59074e1f0e78b3d6b6886",
+      "bytes": 1094684
+    },
+    "milspec": {
+      "url": "/editions/milspec-a20d82f9cfe8.pdf",
+      "sha256": "a20d82f9cfe8a13ec2e106e58cec3db3358852f0140efc439a4d50b3a4dad53e",
+      "bytes": 1134304
+    },
+    "signal-chain": {
+      "url": "/editions/signal-chain-ef92a4ba3f00.pdf",
+      "sha256": "ef92a4ba3f0088e5e07e43cd900131e58de8ed054aa6bab61421670c3a67e8d2",
+      "bytes": 1037640
     }
   }
 }
