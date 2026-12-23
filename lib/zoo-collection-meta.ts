@@ -29,11 +29,11 @@ export const ZOO_FEATURED_COLLECTION: FeaturedCollectionMetadata = {
   description: ZOO_COLLECTION_DESCRIPTION,
   path: ZOO_COLLECTION_PATH,
   firstChapterPath: `${ZOO_COLLECTION_PATH}/cold-boot`,
-  chapterCount: 9,
-  availability: 'Read online · PDFs available by chapter or as one complete edition',
+  chapterCount: 13,
+  availability: 'Free first draft · PDFs available by chapter or as one complete edition',
   incentiveAction: { href: `${ZOO_COLLECTION_PATH}#complete-pdf`, label: 'Get the complete PDF' },
   cover: ZOO_HERO,
 };
 
-// The subscriber PDF is a fixed edition, separate from newer chapter releases.
-export const ZOO_COMPLETE_EDITION_CHAPTER_COUNT = 7;
+// The combined PDF stays fixed when individual chapters are revised.
+export const ZOO_COMPLETE_EDITION_CHAPTER_COUNT = assets.completeEdition.chapterCount;

@@ -2217,7 +2217,12 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
 }
 @media (max-width: 380px) {
   .site-nav { gap: .5rem; }
-  .nav-logo { font-size: 1.25rem; }
+  .nav-logo {
+    font-size: 1.25rem;
+    line-height: 1.05;
+    white-space: normal;
+  }
+  .nav-tools { flex: none; }
 }
 
 /* ── Essay header ───────────────────────────────────────── */

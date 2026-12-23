@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 
-import { Document, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
+import { Document, Link, Page, StyleSheet, Text, View, renderToBuffer } from '@react-pdf/renderer';
 import React from 'react';
 
 import { ZOO_CHAPTERS, ZOO_COLLECTION_PATH, ZOO_COLLECTION_TITLE } from '@/lib/zoo-collection';
@@ -8,7 +8,7 @@ import { SITE_URL } from '@/lib/site-url';
 import type { EditorialBlock } from '@/lib/editorial-piece';
 import { markdownToEditorialBlocks } from '@/lib/editorial-piece';
 
-const EDITION_DATE = new Date('2026-09-24T00:00:00.000Z');
+const EDITION_DATE = new Date('2026-12-23T00:00:00.000Z');
 
 const styles = StyleSheet.create({
   page: { paddingTop: 72, paddingBottom: 70, paddingHorizontal: 64, fontFamily: 'Helvetica', fontSize: 15, lineHeight: 1.65, color: '#111111', backgroundColor: '#ffffff' },
@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
   byline: { fontSize: 17, marginBottom: 28 },
   note: { fontSize: 12, lineHeight: 1.45 },
   tocHeading: { fontSize: 28, fontFamily: 'Helvetica-Bold', marginBottom: 22 },
-  tocItem: { fontSize: 17, marginBottom: 12 },
+  tocItem: { fontSize: 17, marginBottom: 12, color: '#151515', textDecoration: 'underline' },
   chapterNumber: { fontSize: 12, letterSpacing: 1.3, fontFamily: 'Helvetica-Bold', marginBottom: 10 },
   chapterTitle: { fontSize: 30, fontFamily: 'Helvetica-Bold', lineHeight: 1.12, marginBottom: 10 },
   chapterDescription: { fontSize: 16, lineHeight: 1.5, marginBottom: 28 },
@@ -107,26 +107,31 @@ function ZooCompleteEditionDocument() {
   const totalPages = chapterPages.length + 2;
 
   return (
-    <Document title={ZOO_COLLECTION_TITLE} author="Austen Tucker" subject="Complete edition" creationDate={EDITION_DATE} modificationDate={EDITION_DATE}>
+    <Document title={ZOO_COLLECTION_TITLE} author="Austen Tucker" subject="Complete first draft" creationDate={EDITION_DATE} modificationDate={EDITION_DATE}>
       <Page size="LETTER" style={[styles.page, styles.titlePage]}>
-        <Text style={styles.eyebrow}>COMPLETE EDITION</Text>
+        <Text style={styles.eyebrow}>COMPLETE FIRST DRAFT</Text>
         <Text style={styles.title}>{ZOO_COLLECTION_TITLE}</Text>
         <Text style={styles.subtitle}>A novel-in-stories</Text>
         <Text style={styles.byline}>By Austen Tucker</Text>
-        <Text style={styles.note}>Includes all {ZOO_CHAPTERS.length} published chapters in canonical order. “It Takes a Zoo to Raise the Child” is a separate opening poem and is not included in this edition.</Text>
+        <Text style={styles.note}>Includes all {ZOO_CHAPTERS.length} chapters of the first draft. Read the opening poem, “It Takes a Zoo to Raise the Child,” on the collection page.</Text>
         <Text style={styles.note}>{SITE_URL}{ZOO_COLLECTION_PATH}</Text>
         <Footer pageNumber={1} totalPages={totalPages} />
       </Page>
-      <Page size="LETTER" style={styles.page}>
+      <Page size="LETTER" style={styles.page} bookmark="Contents">
         <Text style={styles.tocHeading}>Contents</Text>
-        {ZOO_CHAPTERS.map((chapter) => <Text key={chapter.slug} style={styles.tocItem}>{chapter.order}. {chapter.title}</Text>)}
+        {ZOO_CHAPTERS.map((chapter) => <Link key={chapter.slug} src={`#${chapter.slug}`} style={styles.tocItem}>{chapter.order}. {chapter.title}</Link>)}
         <Footer pageNumber={2} totalPages={totalPages} />
       </Page>
       {chapterPages.map(({ chapter, blocks, pageIndex }, editionPageIndex) => (
-        <Page key={`${chapter.slug}-${pageIndex}`} size="LETTER" style={styles.page}>
+        <Page
+          key={`${chapter.slug}-${pageIndex}`}
+          size="LETTER"
+          style={styles.page}
+          bookmark={pageIndex === 0 ? `${chapter.order}. ${chapter.title}` : undefined}
+        >
           {pageIndex === 0 ? <>
             <Text style={styles.chapterNumber}>CHAPTER {chapter.order}</Text>
-            <Text style={styles.chapterTitle}>{chapter.title}</Text>
+            <Text id={chapter.slug} style={styles.chapterTitle}>{chapter.title}</Text>
             <Text style={styles.chapterDescription}>{chapter.description}</Text>
           </> : <Text style={styles.chapterNumber}>CHAPTER {chapter.order} · {chapter.title} · CONTINUED</Text>}
           {blocks.map((block, index) => <Block key={`${chapter.slug}-${pageIndex}-${index}`} block={block} />)}
