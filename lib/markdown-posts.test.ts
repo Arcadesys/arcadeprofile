@@ -105,7 +105,7 @@ test('loader rejects filename and directory disagreement, duplicate ids and slug
   assert.throws(() => loadMarkdownPosts({ contentDirectory: fixture('empty-body') }), /nonempty Markdown body/);
 });
 
-test('checked-in public corpus contains 48 essays, the restored Zoo poem, and the sticker release', () => {
+test('checked-in public corpus contains 48 essays, the Zoo poem and announcement, and the sticker release', () => {
   const contentDirectory = path.join(process.cwd(), 'content', 'posts');
   const posts = loadMarkdownPosts({ contentDirectory });
   const groups = loadMarkdownGroups({ contentDirectory });
@@ -120,7 +120,7 @@ test('checked-in public corpus contains 48 essays, the restored Zoo poem, and th
     'white-cane-chronicles',
   ];
 
-  assert.equal(posts.length, 50);
+  assert.equal(posts.length, 51);
   assert.deepEqual(groups.map((group) => group.slug).sort(), [...essayGroups, 'it-takes-a-zoo', 'reaction-stickers'].sort());
   assert.equal(posts.filter((post) => essayGroups.includes(post.group)).length, 48);
   const paintbrushEssay = posts.find((post) => post.group === 'the-singularity-log' && post.slug === 'you-dont-get-to-choose-my-tools');
@@ -131,6 +131,9 @@ test('checked-in public corpus contains 48 essays, the restored Zoo poem, and th
   assert.equal(posts.some((post) => post.group === 'queer-columns' && post.slug === 'the-safe-door'), true);
   assert.equal(posts.some((post) => post.group === 'queer-columns' && post.slug === 'wig-in-a-box' && post.publishDate === '2026-10-23T21:16:24.000Z'), true);
   assert.equal(posts.some((post) => post.slug === 'it-takes-a-zoo-to-raise-the-child'), true);
+  const announcement = posts.find((post) => post.group === 'it-takes-a-zoo' && post.slug === 'the-first-drafts-free');
+  assert.equal(announcement?.title, "The First Draft's Free");
+  assert.match(announcement?.body ?? '', /\[Read \*It Takes a Zoo\*\]\(\/novels\/it-takes-a-zoo\)/);
 });
 
 test('The Fox and the Eval remains a private draft and is absent from the public corpus', () => {

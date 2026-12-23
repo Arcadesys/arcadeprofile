@@ -61,6 +61,7 @@ export default function ZooCollectionPage() {
             <div className={styles.actions}>
               <Link href={ZOO_CHAPTERS[0].path}>Begin with Cold Boot</Link>
               <Link href="/projects/it-takes-a-zoo/it-takes-a-zoo-to-raise-the-child">Read the opening poem</Link>
+              <Link href="/projects/it-takes-a-zoo/the-first-drafts-free">Read the first-draft announcement</Link>
             </div>
           </div>
         </header>
