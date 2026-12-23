@@ -39,6 +39,7 @@ const PAGES: Array<{ path: string; schema?: string }> = [
   { path: '/this-is-what-i-do-for-fun/carl', schema: 'ShortStory' },
   { path: '/novels/it-takes-a-zoo', schema: 'CollectionPage' },
   { path: '/novels/it-takes-a-zoo/cold-boot', schema: 'Chapter' },
+  { path: '/projects/it-takes-a-zoo/the-first-drafts-free', schema: 'BlogPosting' },
   { path: '/projects/the-singularity-log/rabies-capitalism', schema: 'BlogPosting' },
   { path: '/projects/bunch/bunch', schema: 'BlogPosting' },
   { path: '/projects/arcade-blog/four-stages-nobody-tells-you-about', schema: 'BlogPosting' },

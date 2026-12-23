@@ -79,7 +79,10 @@ test('default public catalog covers every Markdown fiction and writing post', as
     .sort();
 
   assert.deepEqual(catalog.fiction.map((group) => group.slug), ['it-takes-a-zoo']);
-  assert.equal(catalog.fiction[0]?.posts[0]?.slug, 'it-takes-a-zoo-to-raise-the-child');
+  assert.deepEqual(catalog.fiction[0]?.posts.map((post) => post.slug), [
+    'the-first-drafts-free',
+    'it-takes-a-zoo-to-raise-the-child',
+  ]);
   assert.ok(catalog.essays.length > 0, 'the public catalog should contain essay groups');
   assert.equal(catalog.essays.flatMap((group) => group.posts).length, 48);
   assert.ok(catalog.essays.some((group) => group.slug === 'the-singularity-log' && group.posts.some((post) => post.slug === 'you-dont-get-to-choose-my-tools')));
