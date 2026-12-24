@@ -7,7 +7,7 @@ description: "Anabelle builds her mother new hands, and the family dresses up fo
 source: "Arcadesys/it-takes-a-zoo: ms/15 - Signal Chain/chapter.md"
 cover:
   url: "/images/books/signal-chain.webp"
-  alt: "Signal Chain by Austen Tucker. At a gallery opening, a seated robotic body with a silver pocket square reaches a mechanical hand to the feet of a red cardinal sculpture."
+  alt: "Signal Chain by Austen Tucker. A seated robot reaches toward a red cardinal sculpture."
   width: 992
   height: 1587
 ---

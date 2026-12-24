@@ -33,7 +33,7 @@ const frontmatterSchema = z.object({
     alt: z.string().min(1),
     width: z.number().int().positive(),
     height: z.number().int().positive(),
-  }).optional(),
+  }),
 });
 
 const expected = [
@@ -69,7 +69,7 @@ export type ZooChapter = {
   author: 'Austen Tucker';
   description: string;
   source: string;
-  cover?: Pick<typeof ZOO_HERO, 'url' | 'alt' | 'width' | 'height'>;
+  cover: Pick<typeof ZOO_HERO, 'url' | 'alt' | 'width' | 'height'>;
   markdown: string;
   wordCount: number;
   readingMinutes: number;
@@ -111,7 +111,7 @@ export function getZooChapter(slug: string) {
 }
 
 export function zooChapterToEditorialPiece(chapter: ZooChapter): EditorialPiece {
-  const cover = chapter.cover ?? ZOO_HERO;
+  const cover = chapter.cover;
   return {
     id: `zoo:${chapter.slug}`,
     kind: 'story',

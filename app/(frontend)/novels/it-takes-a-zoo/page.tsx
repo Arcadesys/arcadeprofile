@@ -85,8 +85,16 @@ export default function ZooCollectionPage() {
           <ol className={styles.chapterList}>
             {ZOO_CHAPTERS.map((chapter) => (
               <li className={styles.chapterCard} key={chapter.slug}>
-                <span className={styles.chapterNumber} aria-hidden="true">{String(chapter.order).padStart(2, '0')}</span>
+                <Image
+                  className={styles.listCover}
+                  src={chapter.cover.url}
+                  alt={chapter.cover.alt}
+                  width={chapter.cover.width}
+                  height={chapter.cover.height}
+                  sizes="(max-width: 720px) 192px, 176px"
+                />
                 <div>
+                  <p className={styles.eyebrow}>Chapter {chapter.order}</p>
                   <h3><Link href={chapter.path}>{chapter.title}</Link></h3>
                   <p>{chapter.description}</p>
                   <p>{chapter.wordCount.toLocaleString('en-US')} words · about {chapter.readingMinutes} minutes</p>

@@ -7,9 +7,9 @@ description: "After the Zoo goes dark, Geoff and Jamie head to CeeCee’s studio
 source: "Arcadesys/it-takes-a-zoo: ms/10 - Kernel Panic/chapter.md"
 cover:
   url: "/images/books/kernel-panic.webp"
-  alt: "Kernel Panic by Austen Tucker. Geoff, Jamie, and CeeCee, a canine woman with floppy ears, sit around a glowing phone at a kitchen table with tea and cookies. Warm lamplight contrasts with the dark recording studio beyond."
+  alt: "Kernel Panic by Austen Tucker. Geoff, Jamie, and CeeCee sit around a glowing phone at a kitchen table."
   width: 992
-  height: 1586
+  height: 1587
 ---
 
 ## Geoff

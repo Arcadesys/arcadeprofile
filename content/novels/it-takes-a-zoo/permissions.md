@@ -5,6 +5,11 @@ order: 3
 author: "Austen Tucker"
 description: "Jack's unpublishable founder confession traces the compromises, trust, war damage, and family decisions that built the Zoo."
 source: "ms/4 - Permissions/draft"
+cover:
+  url: "/images/books/permissions.webp"
+  alt: "Permissions by Austen Tucker. A man sits at a laptop beneath a rabbit-shaped shadow."
+  width: 992
+  height: 1587
 ---
 *By Jumpin Jack Rabbit*
 

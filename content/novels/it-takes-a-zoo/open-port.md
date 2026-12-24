@@ -5,6 +5,11 @@ order: 6
 author: "Austen Tucker"
 description: "Jack, Vivian, Nate, and the early Zoo turn a hospital-room hack into illegal architecture and family infrastructure."
 source: "ms/7 - Open Port/draft"
+cover:
+  url: "/images/books/open-port.webp"
+  alt: "Open Port by Austen Tucker. Two people connect electronics beside a hospital bed."
+  width: 992
+  height: 1587
 ---
 ## Jack
 

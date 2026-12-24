@@ -5,6 +5,11 @@ order: 4
 author: "Austen Tucker"
 description: "Gemini, a lifelong puppygirl influencer bred by audience vote, becomes CancerCancer in the Zoo: an anonymous sim artist whose rooms ask what people think instead of what they look like."
 source: "ms/5 - Goodgirl.tv/draft"
+cover:
+  url: "/images/books/goodgirl-tv.webp"
+  alt: "Goodgirl.tv by Austen Tucker. A figure reaches for a glowing doorway on a spiral staircase."
+  width: 992
+  height: 1587
 ---
 ## Impossible Room
 

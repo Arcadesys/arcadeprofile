@@ -5,6 +5,11 @@ order: 1
 author: "Austen Tucker"
 description: "Jamie discovers the Zoo, a private full-dive server where nobody asks her to prove she belongs before setting another place at the table."
 source: "ms/2 - Cold Boot"
+cover:
+  url: "/images/books/cold-boot.webp"
+  alt: "Cold Boot by Austen Tucker. Jamie holds a card at a rainy window. A shark looks back from the glass."
+  width: 992
+  height: 1587
 ---
 ## 01
 

@@ -7,7 +7,7 @@ description: "Vivian wakes in a small borrowed room with her family around her, 
 source: "Arcadesys/it-takes-a-zoo: ms/11 - Uplink/chapter.md"
 cover:
   url: "/images/books/uplink.webp"
-  alt: "Uplink by Austen Tucker. In a dim wireframe room, a woman holding a white cane reaches toward a kneeling low-poly fox woman, an amber glow between their hands."
+  alt: "Uplink by Austen Tucker. A woman and a fox reach toward each other in amber light."
   width: 992
   height: 1587
 ---
