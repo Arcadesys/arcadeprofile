@@ -40,7 +40,7 @@ export default function EstellesChildrenPreviewPage() {
           <p className={styles.eyebrow}>A novel · preview</p>
           <h1>{title}</h1>
           <p className={styles.lede}>{book.editionNote}</p>
-          <BookActions book={book} purchaseOnly placement="estelle_preview" />
+          <BookActions book={book} placement="estelle_preview" />
           <p className={styles.lede}>{book.synopsis?.[0]}</p>
         </header>
 

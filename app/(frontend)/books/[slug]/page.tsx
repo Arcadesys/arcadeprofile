@@ -107,6 +107,20 @@ export default async function BookPage({ params }: Props) {
               <li>By {book.author ?? 'Austen Tucker'}</li>
               {book.format ? <li>{book.format}</li> : null}
               {book.publisher ? <li>{book.publisher}</li> : null}
+              {book.releaseDate && book.stage === 'available' ? (
+                <li>
+                  Published <time dateTime={book.releaseDate}>
+                    {new Date(book.releaseDate).toLocaleDateString('en-US', { dateStyle: 'long', timeZone: 'UTC' })}
+                  </time>
+                </li>
+              ) : null}
+              {book.pageCounts ? (
+                <>
+                  <li>{`Kindle · ${book.pageCounts.kindle} pages`}</li>
+                  <li>{`Paperback · ${book.pageCounts.paperback} pages`}</li>
+                  {book.paperback ? <li>{`Paperback ISBN ${book.paperback.isbn}`}</li> : null}
+                </>
+              ) : null}
               {book.series ? (
                 <li>
                   {book.series}{book.seriesPosition ? ` · Book ${book.seriesPosition}` : ''}

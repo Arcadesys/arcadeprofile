@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 
+import BookActions from '@/app/components/BookActions';
 import { JsonLd } from '@/lib/structured-data';
 import { SITE_NAME } from '@/lib/site-brand';
 import { SITE_URL } from '@/lib/site-url';
@@ -74,7 +75,7 @@ function BookCard({ book }: { book: BookInfo }) {
         <p>{book.description}</p>
         {book.author ? <p>Published as {book.author}</p> : null}
         {book.editionNote ? <p>{book.editionNote}</p> : null}
-        {(read || purchase) && (
+        {book.showAllActionsOnCard ? <BookActions book={book} /> : (read || purchase) && (
           <div className={styles.actions}>
             {read && <Link href={read.href}>{read.label}</Link>}
             {purchase && (
