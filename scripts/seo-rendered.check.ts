@@ -32,6 +32,7 @@ function jsonLd(html: string): Array<Record<string, unknown>> {
 const PAGES: Array<{ path: string; schema?: string }> = [
   { path: '/' },
   { path: '/welcome' },
+  { path: '/contact' },
   { path: '/stories' },
   { path: '/essays' },
   { path: '/books/this-is-what-i-do-for-fun', schema: 'Book' },

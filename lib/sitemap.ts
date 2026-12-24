@@ -17,6 +17,7 @@ const STATIC_ROUTES: { path: string; changeFrequency: SitemapEntry['changeFreque
   { path: '/writing', changeFrequency: 'weekly', priority: 0.9 },
   { path: '/bio', changeFrequency: 'monthly', priority: 0.8 },
   { path: '/bookshelf', changeFrequency: 'monthly', priority: 0.8 },
+  { path: '/contact', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/books', changeFrequency: 'monthly', priority: 0.9 },
   ...BOOKS.map((book) => ({
     path: bookPath(book),
