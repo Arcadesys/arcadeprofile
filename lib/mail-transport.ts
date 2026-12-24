@@ -14,7 +14,8 @@ export function readMailConfig(env: Record<string, string | undefined> = process
 }
 export type MailMessage = {
   to: string; subject: string; html: string; text: string;
-  category: 'signup-verification' | 'writing-welcome' | 'newsletter-preview' | 'legacy-transactional';
+  replyTo?: string;
+  category: 'contact' | 'signup-verification' | 'writing-welcome' | 'newsletter-preview' | 'legacy-transactional';
   headers?: Record<string, string>; metadata?: Record<string, string>; idempotencyKey?: string; disableTracking?: boolean; timeoutMs?: number;
 };
 const explicitRejections: Record<number, readonly string[]> = {
@@ -27,6 +28,7 @@ export async function sendMail(message: MailMessage, options: { fetcher?: typeof
   const config = options.config ?? readMailConfig(); const headers: Record<string, string> = { Authorization: `Bearer ${config.apiKey}`, 'Content-Type': 'application/json', Accept: 'application/json' };
   if (message.idempotencyKey) headers['Idempotency-Key'] = message.idempotencyKey;
   const body = { from: config.from, to: [message.to], subject: message.subject, html: message.html, text: message.text,
+    ...(message.replyTo ? { reply_to: message.replyTo } : {}),
     ...(message.headers ? { headers: message.headers } : {}), tags: [ { name: 'category', value: message.category }, ...Object.entries(message.metadata ?? {}).map(([name, value]) => ({ name, value })) ] };
   let response: Response;
   try { response = await (options.fetcher ?? fetch)('https://api.resend.com/emails', { method: 'POST', headers, body: JSON.stringify(body), signal: AbortSignal.timeout(message.timeoutMs ?? 15000) }); }
