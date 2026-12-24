@@ -16,6 +16,7 @@ const PAGES: SearchItem[] = [
   { title: 'Read', href: '/writing', kind: 'Page', preview: 'Stories, essays, collections, and places to begin reading.', searchText: 'read writing stories essays collections' },
   { title: 'Blog', href: '/latest', kind: 'Page', preview: 'Everything Austen Tucker has published, newest first.', searchText: 'blog latest new writing essays stories series projects' },
   { title: 'About', href: '/bio', kind: 'Page', preview: 'About Austen, the Arcades, and the work made here.', searchText: 'about bio Austen Arcades' },
+  { title: 'Contact us', href: '/contact', kind: 'Page', preview: 'Send Austen a message.', searchText: 'contact email message let’s let\'s lets talk chat hello get in touch write reach Austen' },
   { title: 'Books', href: '/books', kind: 'Page', preview: 'Current releases, forthcoming books, and the backlist.', searchText: 'books catalog Free Play Publishing novels collections buy' },
   { title: 'Case Studies', href: 'https://work.thearcades.me/lab', kind: 'Page', preview: 'AI engineering and product case studies from the lab.', searchText: 'case studies lab AI engineering product' },
   { title: 'Portfolio', href: '/portfolio', kind: 'Page', preview: 'Selected fiction and long-form creative work.', searchText: 'portfolio fiction stories creative writing' },

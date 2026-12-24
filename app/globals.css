@@ -2141,7 +2141,8 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
   color: var(--accent);
   font-weight: 600;
 }
-.site-nav > ul a.nav-cta:hover { background: var(--accent); color: var(--bg); }
+.site-nav > ul a.nav-cta:hover,
+.site-nav > ul a.nav-cta[aria-current="page"] { background: var(--accent); color: var(--bg); }
 .nav-tools { display: flex; align-items: center; gap: .5rem; }
 .nav-mobile-toggle {
   display: none;

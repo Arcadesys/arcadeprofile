@@ -13,8 +13,6 @@ import SiteSearch from './SiteSearch';
 
 export type { NavItem };
 
-const WORK_SITE_URL = 'https://work.thearcades.me/?utm_source=thearcades&utm_medium=site&utm_campaign=professional_handoff&utm_content=site_header';
-
 export default function NavbarClient({ items, searchItems, readProjectSlugs = [] }: { items: NavItem[]; searchItems: SearchItem[]; readProjectSlugs?: readonly string[] }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -53,9 +51,9 @@ export default function NavbarClient({ items, searchItems, readProjectSlugs = []
       <ul id="main-nav-links" role="list">
         {primary.map((item) => <li key={item.id}>{link(item)}</li>)}
         <li>
-          <a className="nav-cta" href={WORK_SITE_URL}>
-            Work with me <span aria-hidden="true">&nbsp;↗</span>
-          </a>
+          <Link className="nav-cta" href="/contact" aria-current={pathname === '/contact' ? 'page' : undefined} onClick={() => setMobileOpen(false)}>
+            Let’s chat
+          </Link>
         </li>
       </ul>
       <div className="nav-tools">
