@@ -5,6 +5,11 @@ order: 5
 author: "Austen Tucker"
 description: "Anabelle returns to a simulation of one afternoon four years gone—the last day her family felt whole—and discovers that keeping the save is not the same as keeping the past."
 source: "ms/6 - Soft Reset/draft"
+cover:
+  url: "/images/books/soft-reset.webp"
+  alt: "Soft Reset by Austen Tucker. A family laughs together over conveyor-belt sushi."
+  width: 992
+  height: 1587
 ---
 ## The Ritual
 

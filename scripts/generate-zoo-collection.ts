@@ -4,6 +4,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { put } from '@vercel/blob';
+import matter from 'gray-matter';
 
 import approvedAssets from '../data/zoo-collection-assets.json';
 
@@ -130,6 +131,8 @@ async function generateMarkdown(chapter: ChapterDefinition) {
     }),
   );
   if (scenes.some((scene) => !scene)) throw new Error(`An empty scene was produced for ${chapter.title}.`);
+  // Cover art is maintained by the site, separately from the manuscript.
+  const { cover } = matter(await readFile(path.join(CONTENT_ROOT, `${chapter.slug}.md`), 'utf8')).data;
   const frontmatter = [
     '---',
     `title: ${quoteYaml(chapter.title)}`,
@@ -138,6 +141,11 @@ async function generateMarkdown(chapter: ChapterDefinition) {
     'author: "Austen Tucker"',
     `description: ${quoteYaml(chapter.description)}`,
     `source: ${quoteYaml(chapter.slug === 'failover' ? `${chapter.directory}/Failover.md` : chapter.directory)}`,
+    'cover:',
+    `  url: ${quoteYaml(cover.url)}`,
+    `  alt: ${quoteYaml(cover.alt)}`,
+    `  width: ${cover.width}`,
+    `  height: ${cover.height}`,
     '---',
     '',
   ].join('\n');

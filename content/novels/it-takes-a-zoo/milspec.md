@@ -7,7 +7,7 @@ description: "A warning from Nate gives Jack a way to get Vivian out, and not mu
 source: "Arcadesys/it-takes-a-zoo: ms/14 - MilSpec/chapter.md"
 cover:
   url: "/images/books/milspec.webp"
-  alt: "MilSpec by Austen Tucker. Jack sits on a dark kitchen floor, one hand pressed flat to the boards, while pots and pans hang in the air before a door edged in cold light."
+  alt: "MilSpec by Austen Tucker. Pots and pans float in a kitchen lit by a blue doorway."
   width: 992
   height: 1587
 ---

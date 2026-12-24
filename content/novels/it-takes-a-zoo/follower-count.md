@@ -5,6 +5,11 @@ order: 8
 author: "Austen Tucker"
 description: "Jack learns what Nate did. As he leaves home to confront him, strangers begin arriving at the Zoo."
 source: "release/follower-count/source-final.md"
+cover:
+  url: "/images/books/follower-count.webp"
+  alt: "Follower Count by Austen Tucker. A glass of rosé stands on the bar as figures gather in two glowing doorways."
+  width: 992
+  height: 1587
 ---
 
 ## Vivian

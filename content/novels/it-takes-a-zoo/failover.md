@@ -5,6 +5,11 @@ order: 7
 author: "Austen Tucker"
 description: "Kat and Kit meet a new little at the Zoo’s door as a hidden intervention in their shared memory begins to surface."
 source: "ms/8 - Failover/Failover.md"
+cover:
+  url: "/images/books/failover.webp"
+  alt: "Failover by Austen Tucker. An orange kitten in an oversized hoodie sits on a doorstep."
+  width: 992
+  height: 1587
 ---
 ## Kat
 

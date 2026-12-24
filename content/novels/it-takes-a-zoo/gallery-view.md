@@ -5,6 +5,11 @@ order: 2
 author: "Austen Tucker"
 description: "Geoff, a tiny mouse artist in the Zoo and a delivery worker outside it, risks visibility when his secret art starts opening doors."
 source: "ms/3 - Gallery View/draft"
+cover:
+  url: "/images/books/gallery-view.webp"
+  alt: "Gallery View by Austen Tucker. A mouse paints a smiling shark by lamplight."
+  width: 992
+  height: 1587
 ---
 ## The Painting
 

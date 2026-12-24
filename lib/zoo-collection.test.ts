@@ -87,3 +87,14 @@ test('Follower Count has the current opening, final scene and an exact downloada
   assert.equal(createHash('sha256').update(bytes).digest('hex'), chapter.pdfSha256);
   assert.equal(bytes.subarray(0, 5).toString(), '%PDF-');
 });
+
+test('each Zoo chapter has its own numbered series cover in the reader and editorial metadata', () => {
+  for (const chapter of ZOO_CHAPTERS) {
+    const { url, alt, width, height } = chapter.cover;
+    assert.equal(url, `/images/books/${chapter.slug}.webp`);
+    assert.ok(alt.startsWith(`${chapter.title} by Austen Tucker.`));
+    assert.deepEqual([width, height], [992, 1587]);
+    assert.ok(fs.existsSync(`public${url}`));
+    assert.deepEqual(zooChapterToEditorialPiece(chapter).image, { src: url, alt });
+  }
+});

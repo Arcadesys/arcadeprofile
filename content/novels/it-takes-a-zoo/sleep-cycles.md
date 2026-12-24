@@ -7,7 +7,7 @@ description: "While the family waits, Gemini hands Geoff an old USB stick and sh
 source: "Arcadesys/it-takes-a-zoo: ms/Sleep Cycles/chapter.md"
 cover:
   url: "/images/books/sleep-cycles.webp"
-  alt: "Sleep Cycles by Austen Tucker. Gemini, a woman with floppy canine ears and a tail, and Geoff sit on a fold-out bed holding a long chain of USB adapters. A red cardinal model glows on the monitor behind them."
+  alt: "Sleep Cycles by Austen Tucker. Two people hold a chain of adapters beneath a monitor showing a cardinal."
   width: 992
   height: 1587
 ---

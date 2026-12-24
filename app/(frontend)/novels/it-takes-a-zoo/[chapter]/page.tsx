@@ -13,7 +13,7 @@ import ReadingNextSteps from '@/app/components/ReadingNextSteps';
 import { buildCollectionPieceTrail } from '@/lib/breadcrumb-trails';
 import { JsonLd } from '@/lib/structured-data';
 import { SITE_NAME } from '@/lib/site-brand';
-import { getZooChapter, ZOO_CHAPTERS, ZOO_COLLECTION_PATH, ZOO_COLLECTION_TITLE, ZOO_HERO } from '@/lib/zoo-collection';
+import { getZooChapter, ZOO_CHAPTERS, ZOO_COLLECTION_PATH, ZOO_COLLECTION_TITLE } from '@/lib/zoo-collection';
 import { getReadingCatalog } from '@/lib/reading-catalog';
 import { SITE_URL } from '@/lib/site-url';
 
@@ -28,7 +28,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const chapter = getZooChapter((await params).chapter);
   if (!chapter) return {};
-  const cover = chapter.cover ?? ZOO_HERO;
+  const cover = chapter.cover;
   const title = `${chapter.title} | ${ZOO_COLLECTION_TITLE}`;
   return {
     title,
@@ -42,7 +42,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ZooChapterPage({ params }: Props) {
   const chapter = getZooChapter((await params).chapter);
   if (!chapter) notFound();
-  const cover = chapter.cover ?? ZOO_HERO;
+  const cover = chapter.cover;
   const previous = ZOO_CHAPTERS[chapter.order - 2];
   const next = ZOO_CHAPTERS[chapter.order];
   const pageUrl = `${SITE_URL}${chapter.path}`;
@@ -74,9 +74,7 @@ export default async function ZooChapterPage({ params }: Props) {
               <p className={styles.eyebrow}>Chapter {chapter.order} of {ZOO_CHAPTERS.length}</p>
               <h1>{chapter.title}</h1>
             </div>
-            {(chapter.cover || chapter.slug === 'follower-count') && (
-              <Image className={chapter.cover ? styles.chapterCover : styles.chapterThumb} src={cover.url} alt={chapter.cover?.alt ?? ''} width={cover.width} height={cover.height} sizes={chapter.cover ? "(max-width: 600px) 30vw, 176px" : "88px"} />
-            )}
+            <Image className={styles.chapterCover} src={cover.url} alt={cover.alt} width={cover.width} height={cover.height} sizes="(max-width: 600px) 176px, 30vw" />
           </div>
           <p className={styles.byline}>By Austen Tucker</p>
           <p className={styles.description}>{chapter.description}</p>
