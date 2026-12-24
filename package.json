@@ -65,14 +65,14 @@
     "eslint-config-next": "^16.5.3",
     "jsdom": "^30.1.2",
     "postcss": "^8",
-    "sass": "^1.105.0",
-    "tailwindcss": "^4.3.3",
-    "tsx": "^4.23.15",
+    "sass": "^2.2.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vite": "^8.4.5",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1",
-    "@tailwindcss/postcss": "^4.3.3",
+    "@tailwindcss/postcss": "^4.3.5",
     "esbuild": "^0.28.2"
   }
 }
