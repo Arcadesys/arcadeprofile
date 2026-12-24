@@ -80,9 +80,8 @@ test('buildNavigationModel uses the requested orientation destinations for fallb
   const expected = [
     ['Read', '/writing'],
     ['Blog', '/latest'],
-    ['Watch me build', '/projects'],
-    ['About', '/bio'],
     ['Books', '/books'],
+    ['About', '/bio'],
   ];
 
   assert.deepEqual(fallback.primary.map(({ label, href }) => [label, href]), expected);
@@ -115,7 +114,7 @@ test('buildNavigationModel reserves the compact header for editorial essentials'
   // '/subscribe' no longer has a reserved primary slot while email signups
   // are paused site-wide; a passed-in subscribe item now lands in "more".
   assert.deepEqual(model.primary.map((item) => item.href), [
-    '/writing', '/latest', '/projects', '/bio', '/books',
+    '/writing', '/latest', '/books', '/bio',
   ]);
-  assert.deepEqual(model.more.map((item) => item.href), ['/stories', '/essays', '/lab', '/subscribe', '/toys']);
+  assert.deepEqual(model.more.map((item) => item.href), ['/projects', '/stories', '/essays', '/lab', '/subscribe', '/toys']);
 });

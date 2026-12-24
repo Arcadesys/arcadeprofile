@@ -121,10 +121,6 @@ html[data-reading-width] .prose {
 
 /* Everything is border-box, so max-width caps the padded box. The drawer pages
    carry a 2rem gutter on each side — add it back or the measure eats the text. */
-html[data-reading-width] .dd-intro-main.has-drawer,
-html[data-reading-width] .dd-post-main.has-drawer {
-  max-width: min(calc(var(--reading-measure) + 4rem), calc(100vw - 2rem)) !important;
-}
 
 /* Reader-width preferences intentionally govern longform pages, not the
    publishing dashboard on the home route. */
@@ -197,10 +193,6 @@ a:hover {
 
 /* ── Shell ──────────────────────────────────────────────── */
 body { background: var(--bg); }
-.doc-drawer { width: min(380px, calc(100vw - 2rem)); transform: translateX(-100%); border-right: 1px solid var(--border-strong); background: var(--surface); }
-.doc-drawer.open { transform: translateX(0); }
-.dd-scrim { display: block; }
-.dd-scrim:not(.visible) { display: none; }
 .dd-intro-main, .dd-post-main { max-width: min(64ch, calc(100vw - 2rem)); padding-block: clamp(3rem, 7vw, 6rem); }
 .prose { max-width: 64ch; font-size: 18px; line-height: 1.7; }
 .portfolio-reader__header h1, .dd-post-main h1, .dd-intro-main h1 { font-family: var(--font-barlow-condensed), sans-serif; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
@@ -581,211 +573,8 @@ hr, hr.ds-hr {
 .rp-reset:hover { color: var(--neon-pink); border-color: var(--neon-pink); }
 
 /* ── Left drawer (doc-in-series) ────────────────────────── */
-.doc-drawer {
-  position: fixed;
-  top: 0; left: 0; bottom: 0;
-  width: 280px;
-  background: rgba(10, 10, 20, 0.78);
-  backdrop-filter: blur(14px);
-  border-right: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  z-index: 40;
-  transition: transform 0.3s ease;
-}
-.doc-drawer .dd-head {
-  padding: var(--space-5) var(--space-4) var(--space-4);
-  border-bottom: 1px dashed var(--border);
-}
-.doc-drawer .dd-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-  margin-bottom: 6px;
-}
-.doc-drawer .dd-group-title {
-  font-size: 18px;
-  font-weight: 500;
-  color: var(--fg);
-  line-height: 1.2;
-  letter-spacing: -0.005em;
-}
-.doc-drawer .dd-group-title em {
-  font-style: normal;
-  color: var(--neon-pink);
-  text-shadow: 0 0 12px var(--glow-pink);
-}
-.doc-drawer .dd-meta {
-  margin-top: var(--space-3);
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-muted);
-  letter-spacing: 0.04em;
-}
-.doc-drawer .dd-position { color: var(--neon-pink); font-weight: 500; }
-.doc-drawer .dd-progress {
-  margin-top: 8px;
-  height: 3px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.06);
-  overflow: hidden;
-  position: relative;
-}
-.doc-drawer .dd-progress > span {
-  position: absolute; left: 0; top: 0; bottom: 0;
-  background: linear-gradient(90deg, var(--accent), var(--neon-pink));
-  box-shadow: 0 0 8px var(--glow-pink);
-  border-radius: 2px;
-}
-.doc-drawer .dd-list {
-  flex: 1;
-  overflow-y: auto;
-  padding: var(--space-3) 0 var(--space-5);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 60, 172, 0.3) transparent;
-}
-.doc-drawer .dd-list::-webkit-scrollbar { width: 6px; }
-.doc-drawer .dd-list::-webkit-scrollbar-thumb {
-  background: rgba(255, 60, 172, 0.25);
-  border-radius: 3px;
-}
-.doc-drawer .dd-section {
-  padding: var(--space-3) var(--space-4) 6px;
-  font-family: var(--font-mono);
-  font-size: 10px;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--fg-muted);
-}
-.doc-drawer .dd-item {
-  display: grid;
-  grid-template-columns: 32px 1fr;
-  gap: 10px;
-  align-items: baseline;
-  padding: 7px var(--space-4);
-  color: var(--fg-muted);
-  text-decoration: none;
-  font-size: 13px;
-  line-height: 1.35;
-  border-left: 2px solid transparent;
-  transition: color 0.15s, background 0.15s, border-color 0.15s;
-  cursor: pointer;
-}
-.doc-drawer .dd-item .num {
-  font-family: var(--font-mono);
-  font-size: 10px;
-  color: var(--fg-muted);
-  opacity: 0.6;
-  text-align: right;
-  padding-top: 2px;
-}
-.doc-drawer .dd-item.read { color: var(--fg); }
-.doc-drawer .dd-item.read .num { opacity: 1; }
-.doc-drawer .dd-item:hover {
-  color: var(--fg);
-  background: rgba(255, 60, 172, 0.05);
-  border-left-color: rgba(255, 60, 172, 0.4);
-}
-.doc-drawer .dd-item.current {
-  color: var(--fg);
-  background: rgba(255, 60, 172, 0.10);
-  border-left-color: var(--neon-pink);
-  box-shadow: inset 0 0 16px rgba(255, 60, 172, 0.08);
-}
-.doc-drawer .dd-item.current .num {
-  color: var(--neon-pink);
-  opacity: 1;
-  text-shadow: 0 0 8px var(--glow-pink);
-}
-.doc-drawer .dd-item.current .label { color: var(--fg); font-weight: 500; }
-@keyframes dd-blink { 50% { opacity: 0.35; } }
-@keyframes dd-tug {
-  0%, 100% { transform: translateY(-50%) translateX(0); }
-  30%       { transform: translateY(-50%) translateX(10px); }
-  55%       { transform: translateY(-50%) translateX(3px); }
-  80%       { transform: translateY(-50%) translateX(8px); }
-}
-.doc-drawer .dd-foot {
-  padding: var(--space-3) var(--space-4);
-  border-top: 1px dashed var(--border);
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  gap: 8px;
-  align-items: center;
-}
-.doc-drawer .dd-nav {
-  background: var(--btn-bg);
-  border: 1px solid var(--border);
-  color: var(--fg-muted);
-  padding: 6px 10px;
-  border-radius: var(--radius);
-  font-size: 11px;
-  font-family: var(--font-mono);
-  cursor: pointer;
-  text-decoration: none;
-  text-align: center;
-  transition: color 0.15s, border-color 0.15s, box-shadow 0.15s;
-}
-.doc-drawer .dd-nav:hover {
-  color: var(--fg);
-  border-color: var(--neon-pink);
-  box-shadow: 0 0 10px var(--glow-pink);
-}
-.doc-drawer .dd-nav.next { color: var(--fg); border-color: var(--neon-pink); }
-.doc-drawer .dd-nav.disabled { opacity: 0.35; pointer-events: none; }
-.doc-drawer .dd-fraction {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: var(--fg-muted);
-  text-align: center;
-}
-.doc-drawer .dd-fraction strong { color: var(--neon-pink); font-weight: 500; }
-.dd-toggle {
-  display: none;
-  position: fixed;
-  left: 0; top: 50%;
-  transform: translateY(-50%);
-  z-index: 41;
-  width: 40px; height: 52px;
-  border-radius: 0 8px 8px 0;
-  background: rgba(10,10,20,0.85);
-  border: 1px solid var(--neon-pink);
-  border-left: none;
-  color: var(--neon-pink);
-  cursor: pointer;
-  box-shadow: 4px 0 16px var(--glow-pink);
-  font-family: var(--font-mono);
-  font-size: 16px;
-}
-@media (max-width: 1100px) {
-  .doc-drawer { transform: translateX(-100%); box-shadow: 12px 0 30px rgba(0,0,0,0.4); }
-  .doc-drawer.open { transform: translateX(0); }
-  .dd-toggle {
-    display: grid;
-    place-items: center;
-    animation: dd-tug 0.55s ease-in-out 1.4s 3;
-  }
-}
 
 /* Scrim behind the drawer on mobile */
-.dd-scrim {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  z-index: 39;
-  animation: dd-fade-in 0.2s ease;
-}
-@keyframes dd-fade-in { from { opacity: 0; } to { opacity: 1; } }
-@media (max-width: 1100px) {
-  .dd-scrim { display: block; }
-  .dd-scrim:not(.visible) { display: none; }
-}
 
 /* Main content areas for longform project pages */
 .dd-intro-main {
@@ -800,14 +589,6 @@ hr, hr.ds-hr {
 }
 /* Desktop: shift content right to clear the always-visible drawer.
    Margin, not padding — padding would come out of the reading measure. */
-@media (min-width: 1101px) {
-  .dd-intro-main.has-drawer,
-  .dd-post-main.has-drawer {
-    padding-inline: 2rem;
-    margin-left: 280px;
-    margin-right: auto;
-  }
-}
 
 /* ── Component library ──────────────────────────────────── */
 
@@ -1431,9 +1212,6 @@ html[data-reading-width] .portfolio-index {
 
 /* Final longform overrides: the series navigator is always an intentional
    overlay, never a permanent sidebar that steals the reading measure. */
-@media (min-width: 781px) {
-  .dd-intro-main.has-drawer, .dd-post-main.has-drawer { margin-left: auto; margin-right: auto; padding-inline: 1.5rem; }
-}
 
 .prose .footnote-ref {
   font-size: 0.75em;
@@ -1799,12 +1577,8 @@ html[data-reading-width] .collection-index {
 }
 
 /* The desktop series control is a drawer/overlay by design. */
-@media (min-width: 1101px) {
-  .dd-intro-main.has-drawer, .dd-post-main.has-drawer { margin-left: auto; margin-right: auto; padding-inline: 1.5rem; }
-}
 
 /* Visible on every viewport: this is the labelled gateway to series context. */
-.dd-toggle { display: grid; place-items: center; left: 0; top: 50%; min-width: 48px; min-height: 52px; border: 2px solid var(--pink); border-left: 0; border-radius: 0 6px 6px 0; background: #09090a; color: #fff; animation: none; }
 
 /* ── Short desktop windows ─────────────────────────────────
    The full-size rail needs about 810px of height. From the 701px desktop
@@ -1871,7 +1645,7 @@ html[data-reading-width] .collection-index {
 
 .reading-dock .dock-panel { bottom: 64px; }
 
-html[data-lights="off"] :where(.dd-toggle, .dock-panel, .card-glow, .austenbox) {
+html[data-lights="off"] :where(.dock-panel, .card-glow, .austenbox) {
   box-shadow: none !important;
 }
 
@@ -2006,8 +1780,6 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
 }
 .rp-lights .lights-toggle { width: 100%; }
 
-.dd-close { display: none; }
-
 @media (max-width: 960px), (max-height: 700px) {
   .reading-dock .dock-panel {
     position: fixed;
@@ -2023,56 +1795,6 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
   }
   .reading-dock.dock-open .dock-panel { transform: translateY(0); }
   .dock-stack { display: none; }
-
-  .dd-toggle {
-    position: static;
-    width: min(calc(100% - 2rem), 64ch);
-    min-height: 56px;
-    margin: 1rem auto 0;
-    transform: none;
-    border: 2px solid var(--pink);
-    border-radius: 6px;
-    font-size: 1rem;
-  }
-  body.dd-open .dd-toggle { visibility: hidden; }
-  .dd-scrim { z-index: 119; }
-  .doc-drawer {
-    z-index: 120;
-    width: min(100%, 380px);
-  }
-  .dd-close {
-    display: inline-flex;
-    width: 100%;
-    min-height: 48px;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 1rem;
-    border: 2px solid var(--pink);
-    border-radius: var(--radius);
-    background: transparent;
-    color: #fff;
-    font-family: var(--font-mono);
-    font-size: 1rem;
-    cursor: pointer;
-  }
-  .doc-drawer .dd-item {
-    min-height: 44px;
-    align-items: center;
-    font-size: 1rem;
-  }
-  .doc-drawer .dd-item .num,
-  .doc-drawer .dd-meta,
-  .doc-drawer .dd-section,
-  .doc-drawer .dd-fraction {
-    font-size: .875rem;
-  }
-  .doc-drawer .dd-nav {
-    display: inline-flex;
-    min-height: 44px;
-    align-items: center;
-    justify-content: center;
-    font-size: 1rem;
-  }
   footer nav a {
     display: inline-flex;
     min-height: 44px;

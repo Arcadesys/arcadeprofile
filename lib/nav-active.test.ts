@@ -10,7 +10,7 @@ import { isNavItemActive, isReadPath, readProjectSlugs } from './nav-active';
 const slugs = ['the-singularity-log', 'it-takes-a-zoo', 'queer-columns'];
 const lit = (pathname: string) => ORIENTATION_NAV_ITEMS.filter((item) => isNavItemActive(item.href, pathname, slugs)).map((item) => item.label);
 
-test('an essay in a series lights Read, not Watch me build', () => {
+test('an essay in a series lights Read', () => {
   assert.deepEqual(lit('/projects/the-singularity-log/campfire-logic'), ['Read']);
   assert.deepEqual(lit('/projects/the-singularity-log'), ['Read']);
   assert.deepEqual(lit('/projects/queer-columns/the-safe-door'), ['Read']);
@@ -22,12 +22,10 @@ test('fiction and the other reading routes light Read', () => {
   }
 });
 
-test('build projects and the projects index keep Watch me build', () => {
-  assert.deepEqual(lit('/projects'), ['Watch me build']);
-  assert.deepEqual(lit('/projects/reaction-stickers'), ['Watch me build']);
-  assert.deepEqual(lit('/projects/reaction-stickers/some-post'), ['Watch me build']);
-  // A slug the site does not know is not a reading series.
-  assert.deepEqual(lit('/projects/unknown-series/post'), ['Watch me build']);
+test('build projects light nothing, since the header has no door for them', () => {
+  for (const pathname of ['/projects', '/projects/reaction-stickers', '/projects/reaction-stickers/some-post', '/projects/unknown-series/post']) {
+    assert.deepEqual(lit(pathname), [], pathname);
+  }
 });
 
 test('other destinations are unchanged', () => {

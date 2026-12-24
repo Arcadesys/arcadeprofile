@@ -25,9 +25,8 @@ export const DEFAULT_NAV_ITEMS: NavItem[] = [
 export const ORIENTATION_NAV_ITEMS: readonly NavItem[] = [
   { id: 'writing', label: 'Read', href: '/writing', isPrimary: false },
   { id: 'blog', label: 'Blog', href: '/latest', isPrimary: false },
-  { id: 'projects', label: 'Watch me build', href: '/projects', isPrimary: false },
-  { id: 'about', label: 'About', href: '/bio', isPrimary: false },
   { id: 'books', label: 'Books', href: '/books', isPrimary: false },
+  { id: 'about', label: 'About', href: '/bio', isPrimary: false },
 ];
 
 /** The one door from the writing site to the builder site. */

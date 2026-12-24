@@ -6,16 +6,12 @@ import Link from 'next/link';
 import { getProjectBySlug } from '@/lib/projects';
 import { getGroupBySlug } from '@/lib/blog';
 import { projectCategoryLabels } from '@/lib/project-model';
-import Breadcrumb from '@/app/components/Breadcrumb';
-import DocDrawer from '@/app/components/DocDrawer';
-import type { DrawerSection } from '@/app/components/DocDrawer';
 import EndOfPieceSubscribe from '@/app/components/EndOfPieceSubscribe';
 import PieceBar from '@/app/components/PieceBar';
 import { PieceActions } from '@/app/components/PieceActions';
 import ReadingContinuityTracker from '@/app/components/ReadingContinuityTracker';
 import ReadingNextSteps from '@/app/components/ReadingNextSteps';
 import NextInSeries from '@/app/components/NextInSeries';
-import { buildPieceTrail } from '@/lib/breadcrumb-trails';
 import { getReadingCatalog } from '@/lib/reading-catalog';
 import { formatSiteDate } from '@/lib/site-time';
 import { JsonLd } from '@/lib/structured-data';
@@ -25,7 +21,6 @@ import {
   parsePostPartSegment,
   partNum,
 } from '@/lib/post-url';
-import { groupPostsByChapter, type ChapterSection } from '@/lib/post-chapters';
 import MarkdownPostBody from '@/app/components/MarkdownPostBody';
 import ReaderTelemetry from '@/app/components/ReaderTelemetry';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
@@ -49,57 +44,6 @@ async function redirectIfNumeric(groupSlug: string, segment: string): Promise<vo
   const post = group?.posts[idx - 1];
   if (post) permanentRedirect(buildPostUrl(groupSlug, post.slug));
   notFound();
-}
-
-function postItemState(idx: number, currentPartIndex: number) {
-  if (currentPartIndex === idx) return 'current' as const;
-  if (currentPartIndex > idx) return 'read' as const;
-  return 'unread' as const;
-}
-
-function buildDrawerSections(
-  groupSlug: string,
-  groupTitle: string,
-  chapterSections: ChapterSection[],
-  currentPartIndex: number,
-): DrawerSection[] {
-  const introItem = {
-    num: '00',
-    label: groupSlug === 'queer-columns' ? groupTitle : 'Introduction',
-    href: groupSlug === 'queer-columns' ? '/queercolumns' : buildGroupIntroUrl(groupSlug),
-    state: currentPartIndex === 0 ? ('current' as const) : ('read' as const),
-  };
-
-  if (chapterSections.length === 0) {
-    return [{ title: groupTitle, items: [introItem] }];
-  }
-
-  const sections: DrawerSection[] = [];
-  const [first, ...rest] = chapterSections;
-  sections.push({
-    title: first.title ?? groupTitle,
-    items: [
-      introItem,
-      ...first.posts.map((p) => ({
-        num: partNum(p.partIndex),
-        label: p.post.title,
-        href: buildPostUrl(groupSlug, p.post.slug),
-        state: postItemState(p.partIndex, currentPartIndex),
-      })),
-    ],
-  });
-  for (const section of rest) {
-    sections.push({
-      title: section.title ?? groupTitle,
-      items: section.posts.map((p) => ({
-        num: partNum(p.partIndex),
-        label: p.post.title,
-        href: buildPostUrl(groupSlug, p.post.slug),
-        state: postItemState(p.partIndex, currentPartIndex),
-      })),
-    });
-  }
-  return sections;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -160,8 +104,6 @@ export default async function ProjectPostPage({ params }: Props) {
   const partIndex = idx + 1;
   const totalCount = posts.length;
 
-  const chapterSections = groupPostsByChapter(group);
-  const sections = buildDrawerSections(slug, project.title, chapterSections, partIndex);
   const introHref = slug === 'queer-columns' ? '/queercolumns' : buildGroupIntroUrl(slug);
   const prevPartHref =
     partIndex === 1 ? introHref : buildPostUrl(slug, posts[idx - 1].slug);
@@ -225,32 +167,12 @@ export default async function ProjectPostPage({ params }: Props) {
       ? 'essay'
       : 'build note';
   const readingPiece = readingCatalog.find((candidate) => candidate.canonicalPath === buildPostUrl(slug, postSlug))!;
-  // Essays and fiction sit under Read; build notes keep their plain back link.
-  const trailSection = project.category === 'fiction' ? 'fiction' : project.category === 'writing' ? 'essays' : null;
-  const trail = trailSection
-    ? buildPieceTrail({ section: trailSection, series: { title: project.title, href: introHref }, pieceTitle: post.title })
-    : null;
-
-  const drawer = (
-    <DocDrawer
-      eyebrow={categoryLabel ?? undefined}
-      groupTitle={project.title}
-      currentPosition={partIndex}
-      totalCount={totalCount}
-      sections={sections}
-      prevHref={prevPartHref}
-      nextHref={nextPartHref}
-    />
-  );
-
   const prevTitle = partIndex === 1 ? (slug === 'queer-columns' ? project.title : 'Introduction') : posts[idx - 1].title;
-  const postMainCls = 'dd-post-main has-drawer';
 
   return (
     <>
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      {drawer}
       <ReadingContinuityTracker piece={readingPiece} />
       <PieceBar
         backHref={introHref}
@@ -260,7 +182,7 @@ export default async function ProjectPostPage({ params }: Props) {
         total={totalCount}
         readingMinutes={readingPiece.readingMinutes}
       />
-      <main className={postMainCls}>
+      <main className="dd-post-main">
         <article className="longform-article">
           <header className="post-header">
             <Link className="post-header__series" href={introHref}><span aria-hidden="true">← </span>{project.title}</Link>

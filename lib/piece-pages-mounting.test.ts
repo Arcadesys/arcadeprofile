@@ -12,8 +12,9 @@ test('essay and series pieces show the sticky bar and a series header', () => {
   assert.match(essayRoute, /className="post-header__series" href=\{introHref\}/);
 });
 
-test('serial novel chapters show the trail and the sticky bar instead of the old back link', () => {
-  assert.match(zooRoute, /buildCollectionPieceTrail\(\{ collection: \{ title: ZOO_COLLECTION_TITLE, href: ZOO_COLLECTION_PATH \}, pieceTitle: chapter\.title \}\)/);
+test('serial novel chapters show one link back to the book and the sticky bar', () => {
+  assert.match(zooRoute, /className="post-header__series" href=\{ZOO_COLLECTION_PATH\}/);
+  assert.doesNotMatch(zooRoute, /Breadcrumb/);
   assert.match(zooRoute, /<PieceBar[\s\S]*?position=\{chapter\.order\}[\s\S]*?total=\{ZOO_CHAPTERS\.length\}[\s\S]*?readingMinutes=\{chapter\.readingMinutes\}/);
   assert.doesNotMatch(zooRoute, /All \{ZOO_CHAPTERS\.length\} chapters/);
 });
