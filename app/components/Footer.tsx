@@ -36,14 +36,10 @@ export default function Footer() {
             fontSize: '1rem',
               }}
         >
-          <Link href="/bio" style={{ color: 'var(--fg-muted)' }}>Bio</Link>
-          <Link href="/projects" style={{ color: 'var(--fg-muted)' }}>Projects</Link>
           <Link href="/portfolio" style={{ color: 'var(--fg-muted)' }}>Portfolio</Link>
           <a href={BUILDER_SITE_NAV_ITEM.href} style={{ color: 'var(--fg-muted)' }}>{BUILDER_SITE_NAV_ITEM.label} <span aria-hidden="true">↗</span></a>
           <Link href="/bookshelf" style={{ color: 'var(--fg-muted)' }}>Bookshelf</Link>
-          <Link href="/store" style={{ color: 'var(--fg-muted)' }}>Store</Link>
           <a href="https://freeplaypublishing.com" target="_blank" rel="noreferrer" style={{ color: 'var(--fg-muted)' }}>Books from Free Play Publishing</a>
-          <Link href="/latest" style={{ color: 'var(--fg-muted)' }}>Blog</Link>
           <a href="/feed.xml" style={{ color: 'var(--fg-muted)' }}>RSS</a>
         </nav>
 

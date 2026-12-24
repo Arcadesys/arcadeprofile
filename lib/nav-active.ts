@@ -1,9 +1,6 @@
 /**
- * Which rail destination is lit for a path.
- *
- * Essays and fiction live under /projects/<series>/<piece>, so a plain prefix
- * match lights "Watch me build" while the breadcrumb says Read. The rail's
- * Read item owns every reading route; build projects keep Watch me build.
+ * Essay and fiction series live under /projects, so a plain prefix match would
+ * miss them. The Read item owns every reading route.
  */
 
 /** Routes that belong to Read, apart from the project series the site tells us about. */

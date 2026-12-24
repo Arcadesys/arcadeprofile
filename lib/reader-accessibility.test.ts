@@ -53,7 +53,6 @@ test('project prose has an article landmark and mobile controls have accessible 
 
   assert.match(projectPost, /<article className="longform-article">/);
   assert.match(css, /\.reading-dock \.seg button[\s\S]*?min-height: 44px[\s\S]*?font-size: 1rem/);
-  assert.match(css, /\.dd-toggle[\s\S]*?position: static[\s\S]*?min-height: 56px/);
 });
 
 test('long-form routes put next steps before the end-of-piece signup', () => {

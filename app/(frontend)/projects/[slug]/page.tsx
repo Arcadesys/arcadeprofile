@@ -8,11 +8,9 @@ import { getProjectBySlug } from '@/lib/projects';
 import { getGroupBySlug } from '@/lib/blog';
 import MarkdownPostBody from '@/app/components/MarkdownPostBody';
 import { projectCategoryLabels, projectResourceLabels, projectStatusLabels } from '@/lib/project-model';
-import DocDrawer from '@/app/components/DocDrawer';
-import type { DrawerSection } from '@/app/components/DocDrawer';
 import { JsonLd } from '@/lib/structured-data';
 import { buildGroupIntroUrl, partNum } from '@/lib/post-url';
-import { groupPostsByChapter, type ChapterSection } from '@/lib/post-chapters';
+import { groupPostsByChapter } from '@/lib/post-chapters';
 import { formatSiteDate } from '@/lib/site-time';
 import { resolveCanonicalUrl } from '@/lib/canonical-url';
 import { SITE_URL } from '@/lib/site-url';
@@ -21,53 +19,6 @@ import { DEFAULT_SOCIAL_IMAGE } from '@/lib/social-image';
 export const dynamic = 'force-dynamic';
 
 type Props = { params: Promise<{ slug: string }> };
-
-function buildDrawerSections(
-  groupSlug: string,
-  groupTitle: string,
-  chapterSections: ChapterSection[],
-): DrawerSection[] {
-  const introItem = {
-    num: '00',
-    label: 'Introduction',
-    href: buildGroupIntroUrl(groupSlug),
-    state: 'current' as const,
-  };
-
-  if (chapterSections.length === 0) {
-    return [{ title: groupTitle, items: [introItem] }];
-  }
-
-  const sections: DrawerSection[] = [];
-  const [first, ...rest] = chapterSections;
-  const firstLabel = first.title ?? groupTitle;
-  sections.push({
-    title: firstLabel,
-    items: [
-      introItem,
-      ...first.posts.map((p) => ({
-        num: partNum(p.partIndex),
-        label: p.post.title,
-        href: buildPostDiscoveryUrl(groupSlug, p.post.slug),
-        state: 'unread' as const,
-      })),
-    ],
-  });
-
-  for (const section of rest) {
-    sections.push({
-      title: section.title ?? groupTitle,
-      items: section.posts.map((p) => ({
-        num: partNum(p.partIndex),
-        label: p.post.title,
-        href: buildPostDiscoveryUrl(groupSlug, p.post.slug),
-        state: 'unread' as const,
-      })),
-    });
-  }
-
-  return sections;
-}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
@@ -124,13 +75,10 @@ export default async function ProjectIntroPage({ params }: Props) {
   if (!project) notFound();
 
   const posts = group?.posts ?? [];
-  const totalCount = posts.length;
   const firstPost = posts[0];
   const chapterSections = group ? groupPostsByChapter(group) : [];
   const hasNamedChapters = chapterSections.some((s) => s.slug !== null);
 
-  const sections = buildDrawerSections(slug, project.title, chapterSections);
-  const nextPartHref = firstPost ? buildPostDiscoveryUrl(slug, firstPost.slug) : undefined;
   const canonicalUrl = resolveCanonicalUrl(
     null,
     buildGroupIntroUrl(slug),
@@ -163,26 +111,11 @@ export default async function ProjectIntroPage({ params }: Props) {
 
   const categoryLabel = project.category ? (projectCategoryLabels[project.category] ?? project.category) : null;
 
-  const drawer = (
-    <DocDrawer
-      eyebrow={categoryLabel ?? undefined}
-      groupTitle={project.title}
-      currentPosition={0}
-      totalCount={totalCount}
-      sections={sections}
-      prevHref={undefined}
-      nextHref={nextPartHref}
-    />
-  );
-
-  const mainCls = posts.length > 0 ? 'dd-intro-main has-drawer' : 'dd-intro-main';
-
   return (
     <>
       <JsonLd data={jsonLd} />
       <JsonLd data={breadcrumbJsonLd} />
-      {posts.length > 0 && drawer}
-      <main className={mainCls}>
+      <main className="dd-intro-main">
         <nav style={{ marginBottom: '2.5rem' }}>
           <Link href="/latest" style={navLinkStyle}>← Blog</Link>
         </nav>
