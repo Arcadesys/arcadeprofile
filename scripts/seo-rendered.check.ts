@@ -185,18 +185,32 @@ test('retired résumé routes redirect permanently and missing pages 404', async
 
 test('Estelle’s Children shows the cover and buy link on each entry point with accurate release metadata', async () => {
   const buyUrl = 'https://www.amazon.com/dp/B0HQ8NL2SX';
-  for (const path of ['/', '/books/estelles-children', '/novels/estelles-children']) {
+  for (const path of ['/', '/books', '/books/estelles-children', '/novels/estelles-children']) {
     const { status, body } = await get(path);
     assert.equal(status, 200);
     assert.ok(!/preorder|Releases November 30/i.test(body), `${path} must not read as a preorder`);
-    assert.ok(body.includes('Magic is real, and it belongs to the dolls.'), `${path} approved hook`);
-    assert.ok(body.includes('Then Glitter decides magic should belong to everyone.'), `${path} approved synopsis`);
-    assert.ok(body.includes(`href="${buyUrl}"`), `${path} buy link`);
-    assert.match(body, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
-    assert.ok(body.includes('estelles-children-approved-cover.webp'), `${path} approved cover`);
-    assert.ok(!body.includes('228474b0414dc1feaebb962b008679b8d100548db8d396725aa92a2496a9baa9'), `${path} must not show the superseded cover`);
+    if (path !== '/books') {
+      assert.ok(body.includes('Magic is real, and it belongs to the dolls.'), `${path} approved hook`);
+      assert.ok(body.includes('Then Glitter decides magic should belong to everyone.'), `${path} approved synopsis`);
+      assert.match(body, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
+      assert.ok(body.includes('estelles-children-approved-cover.webp'), `${path} approved cover`);
+      assert.ok(!body.includes('228474b0414dc1feaebb962b008679b8d100548db8d396725aa92a2496a9baa9'), `${path} must not show the superseded cover`);
+    }
+    for (const url of [
+      buyUrl,
+      'https://www.amazon.com/dp/B0HQ8SNBPK',
+      'https://www.goodreads.com/book/show/263161931-estelle-s-children',
+      'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions',
+      '/novels/estelles-children#opening-heading',
+    ]) assert.ok(body.includes(`href="${url}"`), `${path} should link to ${url}`);
+    assert.ok(body.includes('Get Broomsticks free by email'));
   }
   const { body } = await get('/books/estelles-children');
+  assert.ok(body.includes('Adult fantasy'));
+  assert.ok(body.includes('November 30, 2026'));
+  assert.ok(body.includes('Kindle · 263 pages'));
+  assert.ok(body.includes('Paperback · 316 pages'));
+  assert.ok(body.includes('Paperback ISBN 9798167387140'));
   const book = jsonLd(body).find((entity) => entity['@type'] === 'Book');
   assert.ok(book);
   assert.equal(book.datePublished, '2026-11-30');

@@ -32,7 +32,9 @@ export interface BookInfo {
   coverImage?: string;
   coverAlt?: string;
   editionNote?: string;
+  pageCounts?: { kindle: number; paperback: number };
   actions: readonly BookAction[];
+  showAllActionsOnCard?: boolean;
   nextSlug?: string;
 }
 
@@ -73,15 +75,19 @@ export const BOOKS: readonly BookInfo[] = [
     releaseYear: 2026,
     releaseDate: '2026-11-30',
     editionNote: 'Out now in ebook and paperback.',
+    pageCounts: { kindle: 263, paperback: 316 },
+    showAllActionsOnCard: true,
     coverImage: 'https://puhixbchomgvn0ti.public.blob.vercel-storage.com/images/b15b8caee1e94d28ee2cac9ea662f9a2fb0740ea1c3432ad8dea599cc579fddd/estelles-children-approved-cover.webp',
     coverAlt: 'Cover of Estelle’s Children by Austen Tucker: gold lettering above a brown journal with photographs, keys, a purple Emergency Hat charm, and a trans pride ribbon, surrounded by purple fabric, flowers, and a sleeping cat.',
-    format: 'Fiction',
+    format: 'Adult fantasy',
     publisher: 'Free Play Publishing',
     paperback: { isbn: '9798167387140', price: '14.99', status: 'available' },
     actions: [
       { label: 'Buy on Kindle · $4.99', href: 'https://www.amazon.com/dp/B0HQ8NL2SX', external: true, kind: 'purchase', bookFormat: 'EBook', price: '4.99', analyticsDestination: 'amazon_kindle' },
       { label: 'Buy the paperback · $14.99', href: 'https://www.amazon.com/dp/B0HQ8SNBPK', external: true, kind: 'purchase', bookFormat: 'Paperback', price: '14.99', analyticsDestination: 'amazon_paperback' },
-      { label: 'Read the preview', href: '/novels/estelles-children' },
+      { label: 'Save on Goodreads', href: 'https://www.goodreads.com/book/show/263161931-estelle-s-children', external: true },
+      { label: 'View editions on StoryGraph', href: 'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions', external: true },
+      { label: 'Get Broomsticks free by email', href: '/novels/estelles-children#opening-heading' },
     ],
     nextSlug: 'bait-and-switch',
   },

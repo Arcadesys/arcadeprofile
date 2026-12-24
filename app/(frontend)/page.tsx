@@ -131,7 +131,7 @@ export default async function HomePage() {
           <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
           {estelle.synopsis?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
           <p>Out now in ebook and paperback.</p>
-          <BookActions book={estelle} purchaseOnly placement="home_estelle" />
+          <BookActions book={estelle} placement="home_estelle" />
           <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
         </div>
       </section>
