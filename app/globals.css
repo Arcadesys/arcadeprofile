@@ -1938,14 +1938,21 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
   .site-nav > ul a { width: 100%; min-height: 52px; font-size: 1.125rem; }
   .site-nav > ul a.nav-cta { justify-content: center; margin-top: .5rem; }
 }
-@media (max-width: 380px) {
-  .site-nav { gap: .5rem; }
+/* Give the brand the remaining space, not a fixed single-line minimum.
+   Keep Search, Reading and Menu visible and full-size at 320 CSS px,
+   including viewports with a scrollbar or browser zoom. */
+@media (max-width: 480px) {
+  .site-nav { width: calc(100% - 1.5rem); gap: .5rem; }
   .nav-logo {
+    flex: 1 1 0;
+    min-width: 0;
     font-size: 1.25rem;
     line-height: 1.05;
     white-space: normal;
+    overflow-wrap: anywhere;
   }
-  .nav-tools { flex: none; }
+  .nav-tools { flex: none; gap: .375rem; }
+  .nav-mobile-toggle { min-width: 44px; padding-inline: .65rem; }
 }
 
 /* ── Essay header ───────────────────────────────────────── */
