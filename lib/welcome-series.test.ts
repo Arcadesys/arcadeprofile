@@ -234,3 +234,11 @@ test('welcome public stories use stable campaign labels; private gift and unsubs
     assert.doesNotMatch(message.html, /amazon\.com[^"]*utm_/);
   }
 });
+
+test('day seven purchase CTAs use email-specific Amazon tags in both formats', () => {
+  const result = buildWelcomeSeriesEmail(2, '#unsubscribe', CONFIGURED_GIFT);
+  for (const url of ['https://www.amazon.com/dp/B0HM8J2Z87?maas=maas_adg_69569FEC83266E75125328A5BAF4A522_afap_abs&ref_=aa_maas&tag=maas', 'https://www.amazon.com/dp/B0HMFDFVNH?maas=maas_adg_652653F04061601EB6F478780B40A2D0_afap_abs&ref_=aa_maas&tag=maas']) {
+    assert.ok(result.html.includes(url.replace(/&/g, '&amp;')));
+    assert.ok(result.text.includes(url));
+  }
+});
