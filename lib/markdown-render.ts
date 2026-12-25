@@ -131,15 +131,18 @@ export function markdownToSafeHtml(markdown: string, options: { allowEmbeds?: bo
   return blocks.join('\n');
 }
 
-export function markdownToPlaintext(markdown: string): string {
+export function markdownToPlaintext(markdown: string, linkTarget?: (href: string) => string | undefined): string {
   return markdown
     .replace(/@\[youtube(?:-watch)?\]\([A-Za-z0-9_-]{11} "([^"\n]+)"\)/g, '$1')
     .replace(/!\[([^\]]*)\]\([^\s)]*(?:\s+"[^"\n]*")?\)/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\(([^)]*)\)/g, (_match, label: string, href: string) => {
+      const target = linkTarget?.(href);
+      return target ? `${label} (${target})` : label;
+    })
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/^\s*(?:-|\d+\.)\s+/gm, '')
-    .replace(/[*_`~]/g, '')
+    .replace(/https:\/\/[^\s)]+|[*_`~]/g, (value) => value.startsWith('https://') ? value : '')
     .replace(/\s+/g, ' ')
     .trim();
 }
