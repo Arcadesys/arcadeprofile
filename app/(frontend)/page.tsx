@@ -23,7 +23,6 @@ import styles from './home.module.css';
 
 const RECENT_POSTS_MAX = 4;
 const estelle = getBook('estelles-children')!;
-const prices = estelle.actions.flatMap((action) => action.kind === 'purchase' && action.price ? [Number(action.price)] : []);
 const readingLists = estelle.actions.filter((action) => action.external && action.kind !== 'purchase');
 const homeTitle = `Austen Tucker — ${SITE_PROMISE_HEADLINE.replace(/\.$/, '')}`;
 const homepageDescription = "Discover Estelle’s Children, a queer fantasy by Austen Tucker. Get the book on Kindle or in paperback, or sign up to read the opening story, Broomsticks, free.";
@@ -74,12 +73,9 @@ export default async function HomePage() {
           <p className={styles.hook}>{estelle.synopsis?.[0]}</p>
           <p className={styles.synopsis}>{estelle.synopsis?.[1]}</p>
           <div className={styles.heroActions}>
-            <details className={styles.editions}>
-              <summary className={styles.button}>
-                Get the book{prices.length ? ` · from $${Math.min(...prices).toFixed(2)}` : ''}
-              </summary>
+            <div className={styles.editions}>
               <BookActions book={estelle} purchaseOnly placement="home_estelle" />
-            </details>
+            </div>
             <a className={styles.sample} href="#home-signup-heading" data-analytics-placement="home_sample">
               Read the opening story free <span aria-hidden="true">↓</span>
             </a>

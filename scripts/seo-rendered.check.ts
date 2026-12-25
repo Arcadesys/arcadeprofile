@@ -198,9 +198,10 @@ test('the homepage opens with Estelle, a format chooser and one local Broomstick
   assert.ok(hero);
   assert.match(hero, /<h1[^>]*id="estelle-release-heading"[^>]*>Estelle(?:&#x27;|')s Children<\/h1>/);
   assert.match(hero, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
-  const editions = hero.match(/<details[^>]*>([\s\S]*?)<\/details>/)?.[1];
-  assert.ok(editions);
-  assert.match(editions, /<summary[^>]*>Get the book.*from \$4\.99<\/summary>/);
+  const editions = hero;
+  assert.doesNotMatch(hero, /<details/, 'both prices show without a click');
+  assert.match(hero, /Buy on Kindle · \$4\.99/);
+  assert.match(hero, /Buy the paperback · \$14\.99/);
   for (const destination of ['amazon_kindle', 'amazon_paperback']) {
     assert.ok(editions.includes(`data-analytics-destination="${destination}"`), `tracked ${destination}`);
   }
