@@ -75,7 +75,7 @@ function BookCard({ book }: { book: BookInfo }) {
         <p>{book.description}</p>
         {book.author ? <p>Published as {book.author}</p> : null}
         {book.editionNote ? <p>{book.editionNote}</p> : null}
-        {book.showAllActionsOnCard ? <BookActions book={book} /> : (read || purchase) && (
+        {book.showAllActionsOnCard ? <BookActions book={book} placement={book.slug === 'estelles-children' ? 'estelle_shelf' : undefined} /> : (read || purchase) && (
           <div className={styles.actions}>
             {read && <Link href={read.href}>{read.label}</Link>}
             {purchase && (
