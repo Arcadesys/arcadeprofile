@@ -1,3 +1,4 @@
+import { channelAmazonHref, previewAmazonHref } from './amazon-attribution';
 import publicPaths from '../data/analytics-public-paths.json';
 import { SITE_URL } from './site-url';
 
@@ -34,4 +35,10 @@ export function tagPublishedEssayLink(href: string, group: string, slug: string,
   if (!LABEL.test(group) || !LABEL.test(slug)) return href;
   const expected = `/projects/${group}/${slug}`;
   return tagLink(href, preview ? 'analytics-verification' : 'editorial-newsletter', slug, (path) => path === expected);
+}
+
+/** Publishing CTA wrapper: keep first-party UTM logic distinct from Amazon-issued links. */
+export function tagEmailPublishingLink(href: string, campaign: EmailCampaign, creative: string): string {
+  const firstParty = tagPublicEmailLink(href, campaign, creative);
+  return firstParty === href ? (campaign === 'analytics-verification' ? previewAmazonHref(href) : channelAmazonHref(href, 'email')) : firstParty;
 }
