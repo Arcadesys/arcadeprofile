@@ -1,3 +1,4 @@
+import { isKnownAmazonPromotionHref } from './amazon-attribution';
 import { markdownToPlaintext, markdownToSafeHtml } from './markdown-render';
 import { buildPostUrl } from './post-url';
 import { SITE_URL } from './site-url';
@@ -61,7 +62,7 @@ export function buildPostNewsletterContent(
     // Decode only for exact-match lookup; preserve original markup if no match.
     const decoded = href.replace(/&amp;amp;/g, '&').replace(/&amp;/g, '&');
     const tagged = tagEmailPublishingLink(decoded, campaign, post.slug);
-    return tagged === decoded ? original : `<a href="${escapeHtml(tagged)}"`;
+    return tagged === decoded && !isKnownAmazonPromotionHref(decoded) ? original : `<a href="${escapeHtml(tagged)}"`;
   });
   const hero = post.hero ?? (
     post.group.image
@@ -96,7 +97,7 @@ export function buildPostNewsletterContent(
       markdownToPlaintext(post.markdownBody, (href) => {
         const tagged = tagEmailPublishingLink(href, campaign, post.slug);
         // Preserve the existing plain-text behavior except for changed Amazon links.
-        return href.startsWith('https://www.amazon.com/dp/') && tagged !== href ? tagged : undefined;
+        return isKnownAmazonPromotionHref(href) ? tagged : undefined;
       }),
       `Read on the site: ${postUrl}`,
     ].filter(Boolean).join('\n\n'),
