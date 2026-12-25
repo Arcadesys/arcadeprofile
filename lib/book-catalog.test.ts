@@ -4,6 +4,7 @@ import test from 'node:test';
 
 import { BOOKS, HOME_BOOKS, booksByAvailability, booksByReleaseDate, bookStatusLabel, getBook } from '../data/books';
 import { bookJsonLd } from './book-schema';
+import { websiteAmazonHref } from './amazon-attribution';
 import { COLLECTION } from './collection';
 
 test('books sort by stated release date descending, with undated books last', () => {
@@ -131,4 +132,27 @@ test('Estelle’s Children sells the ebook as InStock, and preorders still map t
   const preorder = bookJsonLd({ ...book, actions: [{ ...book.actions[0], availability: 'preorder' as const }] });
   assert.equal(preorder.offers?.[0].availability, 'https://schema.org/PreOrder');
   assert.ok(bookJsonLd(getBook('this-is-what-i-do-for-fun')!).offers?.every((offer) => offer.availability === 'https://schema.org/InStock'));
+});
+
+test('website Attribution covers six eligible offers and preserves canonical URLs', () => {
+  let count = 0;
+  for (const book of BOOKS) for (const action of book.actions) {
+    const tagged = websiteAmazonHref(action.href);
+    if (tagged === action.href) continue;
+    assert.equal(action.kind, 'purchase');
+    const original = new URL(action.href);
+    const destination = new URL(tagged);
+    assert.equal(destination.origin, original.origin);
+    assert.equal(destination.pathname, original.pathname);
+    assert.match(destination.searchParams.get('maas') ?? '', /^maas_adg_[A-F0-9]{32}_afap_abs$/);
+    assert.equal(destination.searchParams.get('ref_'), 'aa_maas');
+    assert.equal(destination.searchParams.get('tag'), 'maas');
+    assert.equal(websiteAmazonHref(tagged), tagged);
+    assert.ok(bookJsonLd(book).offers?.some(offer => offer.url === action.href));
+    count += 1;
+  }
+  assert.equal(count, 6);
+  for (const url of ['https://www.amazon.com/dp/145631890X', 'https://www.amazon.com/dp/B004XD9WZO', 'https://evil.example/dp/B0HQ8NL2SX', 'https://www.amazon.com/dp/B0HQ8NL2SX?existing=1']) {
+    assert.equal(websiteAmazonHref(url), url);
+  }
 });
