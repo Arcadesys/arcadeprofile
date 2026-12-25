@@ -122,6 +122,18 @@ export default async function HomePage() {
         ))}</ol> : <p>No recent publications are available yet.</p>}
       </section>
 
+      <section className={styles.release} aria-labelledby="estelle-release-heading">
+        {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 700px) 200px, 220px" /> : null}
+        <div className={styles.releaseCopy}>
+          <p className={styles.eyebrow}>Out now</p>
+          <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
+          {estelle.synopsis?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+          <p>Out now in ebook and paperback.</p>
+          <BookActions book={estelle} placement="home_estelle" />
+          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
       <FeaturedCollectionCard collection={ZOO_FEATURED_COLLECTION} placement="home" />
 
       <section className={styles.signup} aria-labelledby="home-signup-heading">
