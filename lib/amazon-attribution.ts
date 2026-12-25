@@ -1,3 +1,5 @@
+import channelTags from '../data/amazon-attribution-channels.json';
+
 /** Amazon-issued US Attribution links for thearcades.me website traffic only.
  * Created 2026-12-24 Chicago; Amazon classifies the owned website as Display.
  * Canonical catalog data and JSON-LD remain clean; don't use these in emails/social.
@@ -15,4 +17,23 @@ const websiteTags = new Map<string, string>([
 
 export function websiteAmazonHref(href: string): string {
   return websiteTags.get(href) ?? href;
+}
+
+export type AmazonPromotionChannel = 'email' | 'threads' | 'instagram' | 'linkedin';
+const promotionTags: Readonly<Record<string, Readonly<Record<AmazonPromotionChannel, string>>>> = channelTags;
+
+/** Replace only exact canonical or already-issued known URLs; no guessed tags or unknown query rewrites. */
+export function channelAmazonHref(href: string, channel: AmazonPromotionChannel): string {
+  for (const [canonical, tags] of Object.entries(promotionTags)) {
+    if (href === canonical || href === websiteTags.get(canonical) || Object.values(tags).includes(href)) return tags[channel] ?? href;
+  }
+  return href;
+}
+
+/** Preview a known attribution link without recording production clicks. */
+export function previewAmazonHref(href: string): string {
+  for (const [canonical, tags] of Object.entries(promotionTags)) {
+    if (href === websiteTags.get(canonical) || Object.values(tags).includes(href)) return canonical;
+  }
+  return href;
 }
