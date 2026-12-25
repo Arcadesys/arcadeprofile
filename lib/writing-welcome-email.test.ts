@@ -37,3 +37,12 @@ test('ambiguous outcome keeps the claim while a definite rejection releases it',
   assert.equal(await sendWritingWelcomeOnce({...second,audiences:[...second.audiences]}),'rejected'); mode='success';
   assert.equal(await sendWritingWelcomeOnce({...second,audiences:[...second.audiences]}),'sent');
 });
+
+test('writing welcome tags public navigation without sending audience or unsubscribe identity as a campaign', () => {
+  const unsubscribe = 'https://www.thearcades.me/subscribe/unsubscribe#test-token';
+  const message = buildWritingWelcomeEmail(['fiction'], unsubscribe);
+  assert.match(message.html, /https:\/\/www\.thearcades\.me\/stories\?utm_source=resend&amp;utm_medium=email&amp;utm_campaign=writing-welcome&amp;utm_content=welcome/);
+  assert.match(message.text, /utm_campaign=writing-welcome&utm_content=welcome/);
+  assert.ok(message.html.includes(unsubscribe));
+  assert.ok(message.text.includes(unsubscribe));
+});

@@ -39,3 +39,19 @@ estelles_children/estelles-children as reporting aliases without double-counting
 Restrict comparison to eligible production events and exclude whole QA sessions.
 Outbound Amazon clicks are purchase intent, not sales; verified KDP totals are
 separate aggregate outcomes. No identity joining or additional telemetry.
+
+## Automatic email campaigns
+
+The essay publisher adds `resend/email/editorial-newsletter/<public-essay-slug>`
+to the primary essay link and untagged public first-party links in the HTML
+body. Its dry run prints the campaign URL; explicit preview emails instead use
+`analytics-verification` so the existing whole-session QA exclusion applies.
+Existing query strings and fragments are left unchanged; the plain-text essay
+continues to include the tagged primary link.
+
+The legacy writing welcome uses `writing-welcome/welcome`; the existing
+three-message welcome series uses `welcome-series/day-3` and
+`welcome-series/day-7` on public reading links. The first message's private
+gift, all unsubscribe/verification links, external retailers, and unknown
+paths are untouched. The same labels apply to every recipient; there is no
+recipient-level attribution, new tracking, sending, or change to welcome gates.

@@ -1,10 +1,12 @@
 import { markdownToPlaintext, markdownToSafeHtml } from './markdown-render';
 import { buildPostUrl } from './post-url';
 import { SITE_URL } from './site-url';
+import { tagPublicEmailLink, tagPublishedEssayLink } from './email-campaign-links';
 
 export type NewsletterContent = {
   htmlBody: string;
   textBody: string;
+  campaignUrl: string;
 };
 
 type PostInput = {
@@ -45,13 +47,19 @@ function toAbsoluteUrl(url: string, siteUrl: string): string {
 export function buildPostNewsletterContent(
   post: PostInput,
   siteUrl = SITE_URL,
+  options: { preview?: boolean } = {},
 ): NewsletterContent {
   const baseUrl = siteUrl.replace(/\/+$/, '');
-  const postUrl = `${baseUrl}${buildPostUrl(post.group.slug, post.slug)}`;
+  const postUrl = tagPublishedEssayLink(`${baseUrl}${buildPostUrl(post.group.slug, post.slug)}`, post.group.slug, post.slug, options.preview);
+  const campaign = options.preview ? 'analytics-verification' : 'editorial-newsletter';
   const escapedTitle = escapeHtml(post.title);
   const excerpt = post.excerpt?.trim() || '';
   const escapedExcerpt = excerpt ? escapeHtml(excerpt) : '';
-  const contentHtml = markdownToSafeHtml(post.markdownBody);
+  // Only anchors emitted by the safe Markdown renderer, not images or raw HTML.
+  const contentHtml = markdownToSafeHtml(post.markdownBody).replace(/<a href="([^"]+)"/g, (original, href: string) => {
+    const tagged = tagPublicEmailLink(href, campaign, post.slug);
+    return tagged === href ? original : `<a href="${escapeHtml(tagged)}"`;
+  });
   const hero = post.hero ?? (
     post.group.image
       ? {
@@ -65,6 +73,7 @@ export function buildPostNewsletterContent(
     : '';
 
   return {
+    campaignUrl: postUrl,
     htmlBody: `
       <div style="margin:0; padding:24px 16px; background-color:${EMAIL_BACKGROUND}; color:${EMAIL_TEXT};">
         <article style="max-width:600px; margin:0 auto; font-family: Georgia, serif; color:${EMAIL_TEXT}; background-color:${EMAIL_BACKGROUND}; line-height:1.7;">
@@ -73,7 +82,7 @@ export function buildPostNewsletterContent(
           ${escapedExcerpt ? `<p style="font-size:1.05rem; color:${EMAIL_MUTED}; margin:0 0 1.5rem;">${escapedExcerpt}</p>` : ''}
           <div style="color:${EMAIL_TEXT};">${contentHtml}</div>
           <p style="margin-top:2rem;">
-            <a href="${postUrl}" style="color:${EMAIL_TEXT}; font-weight:700; font-size:1.05rem;">Read essay on the site</a>
+            <a href="${escapeHtml(postUrl)}" style="color:${EMAIL_TEXT}; font-weight:700; font-size:1.05rem;">Read essay on the site</a>
           </p>
         </article>
       </div>

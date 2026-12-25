@@ -161,6 +161,7 @@ async function main() {
       group: { slug: group.slug, title: group.title, image: group.project?.image },
     },
     siteUrl,
+    { preview: Boolean(options.previewTo) },
   );
 
   if (!options.previewTo && !options.send) {
@@ -169,6 +170,7 @@ async function main() {
       slug: post.slug,
       group: post.group,
       productionUrl,
+      campaignUrl: content.campaignUrl,
       targetSegments: ["All Subscribed Contacts"],
       topic: "Essays",
       subject: post.title,
