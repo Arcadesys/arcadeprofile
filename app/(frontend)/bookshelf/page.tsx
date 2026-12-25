@@ -78,10 +78,32 @@ export default async function BookshelfPage() {
       </section>
 
       <h2 className={styles.historyHeading}>Publication history</h2>
-      <p className={styles.groupIntro}>Earlier fiction, poetry, and live performances published under my pen names. For nonfiction publications, visit the <Link href="/latest#external-essays">Blog</Link>.</p>
+      <p className={styles.groupIntro}>Earlier fiction, poetry, live performances, and archival holdings. For nonfiction publications, visit the <Link href="/latest#external-essays">Blog</Link>.</p>
       <section className={styles.group}>
         <h2>As Austen Crowder</h2>
         <div>
+          <h3 id="archival-collections">Archival collections</h3>
+          <ul>
+            <li>
+              <strong>&ldquo;Videogame Censorship, LGBT, and Birdo&rdquo; (Parts I–III)</strong>{' '}
+              — Published in <em>The Bilerico Project</em> (2009). All three installments are preserved in the
+              LGBTQ Game Archive collection at the Brian Sutton-Smith Library and Archives of Play,
+              The Strong National Museum of Play (collection 120.4257, Series II;
+              Parts I–III: A205.pdf, A126.pdf, A204.pdf).
+              <br />
+              <span className={styles.note}>
+                The finding aid is public; consult the museum for access to the archived articles.{' '}
+                <Ext href="https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=13">Museum finding aid — Parts I and III (p. 13)</Ext>
+                {' · '}
+                <Ext href="https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=10">Museum finding aid — Part II (p. 10)</Ext>
+                {' · '}
+                <Ext href="https://lgbtqgamearchive.com/2015/09/11/birdo/">LGBTQ Video Game Archive — Birdo entry and citations</Ext>
+                {' · '}
+                <Ext href="https://www.museumofplay.org/collections/research-access/">Museum research access</Ext>.
+              </span>
+            </li>
+          </ul>
+
           <h3>Anthology contributions</h3>
           <ul>
             <li>

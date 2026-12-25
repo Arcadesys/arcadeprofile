@@ -32,6 +32,22 @@ export const SHELF_NAMES: readonly ShelfName[] = [
     name: 'As Austen Tucker',
     lists: [
       {
+        heading: 'Archival collections',
+        entries: [
+          {
+            title: '“Videogame Censorship, LGBT, and Birdo” (Parts I–III)',
+            detail:
+              'Published in The Bilerico Project (2009). All three installments are preserved in the LGBTQ Game Archive collection at the Brian Sutton-Smith Library and Archives of Play, The Strong National Museum of Play (collection 120.4257, Series II; Parts I–III: A205.pdf, A126.pdf, A204.pdf). The finding aid is public; consult the museum for access to the archived articles.',
+            links: [
+              { label: 'Museum finding aid — Parts I and III (p. 13)', href: 'https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=13' },
+              { label: 'Museum finding aid — Part II (p. 10)', href: 'https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=10' },
+              { label: 'LGBTQ Video Game Archive — Birdo entry and citations', href: 'https://lgbtqgamearchive.com/2015/09/11/birdo/' },
+              { label: 'Museum research access', href: 'https://www.museumofplay.org/collections/research-access/' },
+            ],
+          },
+        ],
+      },
+      {
         heading: 'Anthology contributions',
         entries: [
           {
