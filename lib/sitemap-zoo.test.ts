@@ -12,7 +12,8 @@ test('the static sitemap includes the Zoo collection and all published chapters'
   );
 });
 
-test('the static sitemap includes the writing index', () => {
+test('the static sitemap includes the merged bookshelf, not the legacy redirect', () => {
   const entries = buildStaticSitemapEntries('https://www.thearcades.me');
-  assert.ok(entries.some((entry) => entry.url === 'https://www.thearcades.me/writing'));
+  assert.ok(entries.some((entry) => entry.url === 'https://www.thearcades.me/bookshelf'));
+  assert.ok(!entries.some((entry) => entry.url === 'https://www.thearcades.me/writing'));
 });

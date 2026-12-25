@@ -7,7 +7,7 @@ import postcss, { type Rule } from 'postcss';
 const source = (file: string) => readFileSync(path.join(process.cwd(), file), 'utf8');
 const indexLayouts = [
   { name: 'Stories and Essays', file: 'app/components/EditorialIndex.module.css', maxWidth: '74rem' },
-  { name: 'Writing', file: 'app/(frontend)/writing/writing.module.css', maxWidth: '70rem' },
+  { name: 'Bookshelf', file: 'app/(frontend)/bookshelf/bookshelf.module.css', maxWidth: '70rem' },
 ] as const;
 
 function declarations(rule: Rule): Record<string, string> {

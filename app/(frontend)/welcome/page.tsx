@@ -48,9 +48,14 @@ const destinations = [
     detail: 'Current books, what is coming next, and where to buy.',
   },
   {
-    title: 'Read something now',
-    href: '/writing',
-    detail: 'Fiction, essays, and good places to begin.',
+    title: 'Bookshelf',
+    href: '/bookshelf',
+    detail: 'Published stories and good places to begin.',
+  },
+  {
+    title: 'Blog',
+    href: '/latest',
+    detail: 'Essays and Queer Columns.',
   },
   {
     title: 'Résumé',
@@ -127,11 +132,11 @@ export default function WelcomePage() {
       </section>
       <section className={styles.section} aria-labelledby="welcome-bookshelf-heading">
         <h2 id="welcome-bookshelf-heading">My bookshelf</h2>
-        <p className={styles.sectionIntro}>Every book, and what I&apos;ve published under three names since 2005: novels, short fiction, poetry, essays, and a live performance or two.</p>
+        <p className={styles.sectionIntro}>Published books, short fiction, poetry, and creative work under three names since 2005. For essays and columns, visit the Blog.</p>
 
         <h3 className={styles.shelfHeading}>Books</h3>
         <ul className={styles.books}>
-          {BOOKS.map((book) => (
+          {BOOKS.filter((book) => book.stage === 'available' || book.stage === 'out-of-print').map((book) => (
             <li key={book.slug} className={styles.book}>
               {book.coverImage
                 ? <Image className={styles.cover} src={book.coverImage} alt={book.coverAlt ?? `Cover of ${book.title}.`} width={600} height={900} sizes="8rem" />
@@ -150,7 +155,7 @@ export default function WelcomePage() {
           <section key={group.slug} className={styles.shelfGroup} aria-labelledby={`welcome-shelf-${group.slug}`}>
             <h3 id={`welcome-shelf-${group.slug}`} className={styles.shelfHeading}>{group.name}</h3>
             {group.intro ? <p className={styles.sectionIntro}>{group.intro}</p> : null}
-            {group.lists.map((list) => (
+            {group.lists.filter((list) => list.heading !== 'Essays').map((list) => (
               <div key={list.heading}>
                 <h4 className={styles.shelfSubheading}>{list.heading}</h4>
                 <ul className={styles.entries}>

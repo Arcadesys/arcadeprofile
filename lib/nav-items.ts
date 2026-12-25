@@ -6,7 +6,7 @@ export type NavItem = {
 };
 
 export const DEFAULT_NAV_ITEMS: NavItem[] = [
-  { id: 'writing', label: 'Read', href: '/writing', isPrimary: false },
+  { id: 'writing', label: 'Bookshelf', href: '/bookshelf', isPrimary: false },
   { id: 'projects', label: 'Watch me build', href: '/projects', isPrimary: false },
   { id: 'about', label: 'About', href: '/bio', isPrimary: false },
   { id: 'books', label: 'Books', href: '/books', isPrimary: false },
@@ -23,7 +23,7 @@ export const DEFAULT_NAV_ITEMS: NavItem[] = [
  * builder work (résumé, case studies, demos) lives on work.thearcades.me.
  */
 export const ORIENTATION_NAV_ITEMS: readonly NavItem[] = [
-  { id: 'writing', label: 'Read', href: '/writing', isPrimary: false },
+  { id: 'writing', label: 'Bookshelf', href: '/bookshelf', isPrimary: false },
   { id: 'blog', label: 'Blog', href: '/latest', isPrimary: false },
   { id: 'books', label: 'Books', href: '/books', isPrimary: false },
   { id: 'about', label: 'About', href: '/bio', isPrimary: false },

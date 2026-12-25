@@ -59,7 +59,7 @@ export default function UnsubscribeClient() {
         </div>
       ) : null}
       <div ref={statusRef} className="signup-verify__status" role={state === 'error' ? 'alert' : 'status'} aria-live={state === 'error' ? 'assertive' : 'polite'} tabIndex={-1}>{message}</div>
-      <p><Link href="/writing">Return to The Arcades</Link></p>
+      <p><Link href="/bookshelf">Return to The Arcades</Link></p>
     </main>
   );
 }

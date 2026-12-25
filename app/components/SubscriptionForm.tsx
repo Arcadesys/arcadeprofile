@@ -52,7 +52,7 @@ function readingLinkFor(audiences: ReadonlySet<Audience>): ReadingLink {
   if (audiences.has('lab')) return { href: 'https://work.thearcades.me/lab', label: 'Read case studies' };
   if (audiences.has('fiction')) return { href: '/stories', label: 'Read fiction' };
   if (audiences.has('essays')) return { href: '/essays', label: 'Read essays' };
-  return { href: '/writing', label: 'Browse the writing' };
+  return { href: '/bookshelf', label: 'Browse the bookshelf' };
 }
 
 const EMAIL_SIGNUPS_ENABLED = true;

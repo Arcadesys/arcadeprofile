@@ -1,41 +1,27 @@
-/**
- * Essay and fiction series live under /projects, so a plain prefix match would
- * miss them. The Read item owns every reading route.
- */
-
-/** Routes that belong to Read, apart from the project series the site tells us about. */
-const READ_ROUTES = [
-  '/writing',
-  '/stories',
-  '/essays',
-  '/queercolumns',
-  '/bookshelf',
-  '/novels',
-  '/this-is-what-i-do-for-fun',
-] as const;
-
-/** Project categories whose series are essays and fiction, not builds. */
-const READ_CATEGORIES: ReadonlySet<string> = new Set(['fiction', 'writing']);
-
-/** The rail's Read destination. */
-export const READ_HREF = '/writing';
+/** Fiction belongs to Bookshelf; essays and columns belong to Blog. */
+const BOOKSHELF_ROUTES = ['/bookshelf', '/writing', '/stories', '/novels', '/this-is-what-i-do-for-fun'] as const;
+const BLOG_ROUTES = ['/latest', '/essays', '/queercolumns'] as const;
+export type ReadingProjectSlugs = { fiction: readonly string[]; essays: readonly string[] };
+export const EMPTY_READING_PROJECT_SLUGS: ReadingProjectSlugs = { fiction: [], essays: [] };
 
 const underPath = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
-/** Slugs of the project series that are read, not built. */
-export function readProjectSlugs(projects: readonly { slug: string; category?: string | null }[]): string[] {
-  return projects.filter((project) => project.category && READ_CATEGORIES.has(project.category)).map((project) => project.slug);
+export function readProjectSlugs(projects: readonly { slug: string; category?: string | null }[]): ReadingProjectSlugs {
+  return {
+    fiction: projects.filter((project) => project.category === 'fiction').map((project) => project.slug),
+    essays: projects.filter((project) => project.category === 'writing').map((project) => project.slug),
+  };
 }
 
-export function isReadPath(pathname: string, readSlugs: readonly string[]): boolean {
-  if (READ_ROUTES.some((route) => underPath(pathname, route))) return true;
-  return readSlugs.some((slug) => underPath(pathname, `/projects/${slug}`));
+function belongsTo(pathname: string, routes: readonly string[], slugs: readonly string[]): boolean {
+  return routes.some((route) => underPath(pathname, route))
+    || slugs.some((slug) => underPath(pathname, `/projects/${slug}`));
 }
 
-export function isNavItemActive(href: string, pathname: string, readSlugs: readonly string[]): boolean {
+export function isNavItemActive(href: string, pathname: string, slugs: ReadingProjectSlugs): boolean {
   if (href === '/') return pathname === '/';
-  if (href === READ_HREF) return isReadPath(pathname, readSlugs);
-  // A reading route is lit under Read only, even when its path also starts with another item's href.
-  if (isReadPath(pathname, readSlugs)) return false;
+  if (href === '/bookshelf') return belongsTo(pathname, BOOKSHELF_ROUTES, slugs.fiction);
+  if (href === '/latest') return belongsTo(pathname, BLOG_ROUTES, slugs.essays);
+  if (belongsTo(pathname, BOOKSHELF_ROUTES, slugs.fiction) || belongsTo(pathname, BLOG_ROUTES, slugs.essays)) return false;
   return underPath(pathname, href);
 }

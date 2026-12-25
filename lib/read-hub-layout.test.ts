@@ -1,46 +1,29 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import test from 'node:test';
-import postcss from 'postcss';
 
-const read = (relativePath: string) => readFileSync(path.join(process.cwd(), relativePath), 'utf8');
-const cssPath = 'app/(frontend)/writing/writing.module.css';
-const css = read(cssPath);
-const styles = postcss.parse(css);
+const read = (file: string) => readFileSync(file, 'utf8');
 
-function declarationsFor(selector: string): Record<string, string> {
-  const values: Record<string, string> = {};
-  styles.walkRules((rule) => {
-    if (rule.parent?.type !== 'root' || !rule.selectors.includes(selector)) return;
-    rule.walkDecls((declaration) => { values[declaration.prop] = declaration.value; });
-  });
-  return values;
-}
-
-test('the Read hub links to the book catalog and keeps its doors accessible', () => {
-  const page = read('app/(frontend)/writing/page.tsx');
-  const doors = page.match(/\{ title: '[^']+', href: '[^']+', description: /g) ?? [];
-  assert.equal(doors.length, 5);
-  assert.match(page, /title: 'Books', href: '\/books'/);
-  assert.match(page, /<em>Enter <span aria-hidden="true">→<\/span><\/em>/);
+test('Bookshelf is the canonical fiction hub; the old Read URL redirects to it', () => {
+  const shelf = read('app/(frontend)/bookshelf/page.tsx');
+  assert.match(shelf, /title: 'Bookshelf'/);
+  assert.match(shelf, /<h1>Bookshelf<\/h1>/);
+  assert.match(shelf, /canonical: '\/bookshelf'/);
+  assert.match(shelf, /shelf\.filter\(\(piece\) => piece.kind === 'fiction'\)/);
+  assert.match(shelf, /book.stage === 'available' \|\| book.stage === 'out-of-print'/);
+  assert.match(shelf, /href="\/stories"/);
+  assert.match(shelf, /href="\/books"/);
+  assert.match(shelf, /Publication history/);
+  assert.match(read('app/(frontend)/writing/page.tsx'), /permanentRedirect\('\/bookshelf'\)/);
+  assert.match(read('lib/nav-items.ts'), /label: 'Bookshelf', href: '\/bookshelf'/);
 });
 
-test('door targets and text keep the design system floors', () => {
-  assert.equal(declarationsFor('.doors em')['min-height'], '44px');
-  assert.ok(Number.parseFloat(declarationsFor('.doors span')['font-size']) >= 1);
-  assert.ok(Number.parseFloat(declarationsFor('.doors em')['font-size']) >= 1);
-});
-
-test('the hub is called Read everywhere it names itself, matching the rail', () => {
-  const page = read('app/(frontend)/writing/page.tsx');
-  assert.match(page, /title: 'Read',/);
-  assert.match(page, /<h1>Read<\/h1>/);
-  assert.equal((page.match(/Read \| \$\{SITE_NAME\}/g) ?? []).length, 2, 'Open Graph and Twitter titles');
-  assert.doesNotMatch(page, /Writing \|/);
-  // The rail's label for /writing is the single source of the name.
-  const rail = read('lib/nav-items.ts').match(/label: '([^']+)', href: '\/writing'/);
-  assert.equal(rail?.[1], 'Read');
-  // The Queer Columns breadcrumb links back to this hub by the same name.
-  assert.match(read('app/(frontend)/queercolumns/page.tsx'), /<Link href="\/writing">Read<\/Link>/);
+test('Blog links to essays and columns, and filters fictional series out of its feed', () => {
+  const blog = read('app/(frontend)/latest/page.tsx');
+  assert.match(blog, /href="\/essays"/);
+  assert.match(blog, /href="\/queercolumns"/);
+  assert.match(blog, /!fictionGroups.has/);
+  assert.match(blog, /shelf\.filter\(\(piece\) => piece.kind === 'essay'\)/);
+  assert.match(blog, /id="external-essays"/);
+  assert.match(read('app/(frontend)/queercolumns/page.tsx'), /<Link href="\/latest">Blog<\/Link>/);
 });

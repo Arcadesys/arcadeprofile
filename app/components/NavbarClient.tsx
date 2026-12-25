@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-import { isNavItemActive } from '@/lib/nav-active';
+import { EMPTY_READING_PROJECT_SLUGS, isNavItemActive, type ReadingProjectSlugs } from '@/lib/nav-active';
 import { buildNavigationModel, type NavItem } from '@/lib/nav-items';
 import { SITE_NAME } from '@/lib/site-brand';
 import type { SearchItem } from '@/lib/search';
@@ -13,7 +13,7 @@ import SiteSearch from './SiteSearch';
 
 export type { NavItem };
 
-export default function NavbarClient({ items, searchItems, readProjectSlugs = [] }: { items: NavItem[]; searchItems: SearchItem[]; readProjectSlugs?: readonly string[] }) {
+export default function NavbarClient({ items, searchItems, readProjectSlugs = EMPTY_READING_PROJECT_SLUGS }: { items: NavItem[]; searchItems: SearchItem[]; readProjectSlugs?: ReadingProjectSlugs }) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const { primary } = buildNavigationModel(items);

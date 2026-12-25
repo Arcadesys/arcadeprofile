@@ -8,24 +8,30 @@ import { formatSiteDate } from '@/lib/site-time';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
 import { markdownToPlaintext } from '@/lib/markdown-render';
 import { DEFAULT_SOCIAL_IMAGE } from '@/lib/social-image';
+import { getAllProjectHubs } from '@/lib/projects';
+import { getReadingCatalog } from '@/lib/reading-catalog';
+import ContinueReadingBanner from '@/app/components/ContinueReadingBanner';
+import StartReadingShelf from '@/app/components/StartReadingShelf';
+import { getStartReadingShelf } from '@/lib/reader-discovery';
+import { SHELF_NAMES } from '@/data/bookshelf';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: `Everything from ${SITE_NAME}, newest first: fiction and essays by Austen Tucker.`,
+  description: `Essays, columns, and nonfiction by Austen Tucker, newest first.`,
   alternates: { canonical: '/latest' },
   openGraph: {
     type: 'website',
     title: `Blog | ${SITE_NAME}`,
-    description: `Everything from ${SITE_NAME}, newest first: fiction and essays by Austen Tucker.`,
+    description: `Essays, columns, and nonfiction by Austen Tucker, newest first.`,
     url: '/latest',
     images: [DEFAULT_SOCIAL_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: `Blog | ${SITE_NAME}`,
-    description: `Everything from ${SITE_NAME}, newest first: fiction and essays by Austen Tucker.`,
+    description: `Essays, columns, and nonfiction by Austen Tucker, newest first.`,
     images: [DEFAULT_SOCIAL_IMAGE.url],
   },
 };
@@ -37,17 +43,26 @@ function first100Words(text: string): string {
 }
 
 export default async function LatestPage() {
-  const posts = await getAllPosts();
-  const urlMap = await buildPostUrlMap();
-  const published = posts.filter(p => p.date && urlMap.has(p.slug));
+  const [posts, urlMap, hubs, catalog, shelf] = await Promise.all([getAllPosts(), buildPostUrlMap(), getAllProjectHubs(), getReadingCatalog(), getStartReadingShelf()]);
+  const fictionGroups = new Set(hubs.filter((hub) => hub.category === 'fiction').map((hub) => hub.slug));
+  const published = posts.filter(p => p.date && urlMap.has(p.slug) && !fictionGroups.has(urlMap.get(p.slug)!.groupSlug));
+  const externalEssays = SHELF_NAMES.flatMap((group) => group.lists.filter((list) => list.heading === 'Essays').flatMap((list) => list.entries));
 
   return (
     <main style={{ maxWidth: '680px', margin: '0 auto', padding: 'clamp(2rem, 5vw, 4rem) 1rem clamp(3rem, 8vw, 6rem)' }}>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', marginBottom: '0.25rem' }}>Blog</h1>
       <p style={{ color: 'var(--fg-muted)', marginBottom: '3rem', fontSize: '1rem' }}>
-        Everything I&apos;ve published, newest first. Tap a series name to read that series in order.
+        Essays, queer columns, and nonfiction, newest first. Tap a series name to read it in order.
       </p>
 
+      <nav aria-label="Explore the blog" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.5rem', marginBottom: '2rem' }}>
+        <Link href="/essays" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>Essays by series</Link>
+        <Link href="/queercolumns" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>Queer Columns</Link>
+        <a href="#external-essays" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>Earlier publications</a>
+      </nav>
+      <ContinueReadingBanner availablePaths={catalog.filter((piece) => piece.contentType === 'essay').map((piece) => piece.canonicalPath)} />
+      <StartReadingShelf items={shelf.filter((piece) => piece.kind === 'essay')} heading="Start with an essay" description="Two pieces to begin with." />
+      <h2 style={{ margin: '2.5rem 0 1.5rem' }}>Latest posts</h2>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '3rem' }}>
         {published.map(post => {
           const rawText = post.excerpt || markdownToPlaintext(post.markdownBody);
@@ -118,6 +133,21 @@ export default async function LatestPage() {
           </li>
         )}
       </ol>
+
+      <section id="external-essays" aria-labelledby="external-essays-heading" style={{ margin: '4rem 0 0' }}>
+        <h2 id="external-essays-heading">Earlier essays and columns</h2>
+        <ul style={{ display: 'grid', gap: '1.5rem', paddingLeft: '1.25rem' }}>
+          {externalEssays.map((entry) => (
+            <li key={entry.title}>
+              <h3>{entry.title}</h3>
+              <p>{entry.detail}</p>
+              <ul style={{ paddingLeft: '1.25rem' }}>
+                {entry.links?.map((link) => <li key={link.href}><a href={link.href} target="_blank" rel="noopener noreferrer">{link.label}</a></li>)}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </section>
 
       <section style={{ margin: '4rem 0 0' }}>
         <SubscriptionForm

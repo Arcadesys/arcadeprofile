@@ -1,7 +1,6 @@
-// External publishing, as listed on /bookshelf, in plain data so /welcome
-// can show the same shelf in its large, single-column layout.
-// lib/bookshelf.test.ts checks that every link here is also on /bookshelf,
-// so the two pages stay in step.
+// External publishing in plain data: /bookshelf and /welcome display the
+// creative history, and /latest displays essays and columns.
+// lib/bookshelf.test.ts checks that the partition preserves every link.
 
 export interface ShelfLink {
   label: string;

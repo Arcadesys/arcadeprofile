@@ -3,28 +3,32 @@ import { SITE_NAME } from '@/lib/site-brand';
 import Image from 'next/image';
 import Link from 'next/link';
 import FreePlayColophon from '@/app/components/FreePlayColophon';
+import ContinueReadingBanner from '@/app/components/ContinueReadingBanner';
+import StartReadingShelf from '@/app/components/StartReadingShelf';
+import { getReadingCatalog } from '@/lib/reading-catalog';
+import { getStartReadingShelf } from '@/lib/reader-discovery';
 import { DEFAULT_SOCIAL_IMAGE } from '@/lib/social-image';
 import { BOOKS, bookPath, bookStatusLabel } from '@/data/books';
 
 import styles from './bookshelf.module.css';
 
+const description = 'Published fiction by Austen Tucker: books, short stories to read online, and a publication history dating back to 2005.';
+
 export const metadata: Metadata = {
   title: 'Bookshelf',
-  description:
-    'External publishing by Austen Crowder (also Slyford T. Rabbit, Sly Rabbit) — novels, short fiction, poetry, and essays from 2005 to the present.',
+  description,
   alternates: { canonical: '/bookshelf' },
   openGraph: {
-    type: 'article',
+    type: 'website',
     title: `Bookshelf | ${SITE_NAME}`,
-    description:
-      'External publishing by Austen Crowder (also Slyford T. Rabbit, Sly Rabbit) — novels, short fiction, poetry, and essays from 2005 to the present.',
+    description,
     url: '/bookshelf',
     images: [DEFAULT_SOCIAL_IMAGE],
   },
   twitter: {
     card: 'summary_large_image',
     title: `Bookshelf | ${SITE_NAME}`,
-    description: 'External publishing under Austen Crowder, Slyford T. Rabbit, and Sly Rabbit.',
+    description,
     images: [DEFAULT_SOCIAL_IMAGE.url],
   },
 };
@@ -37,23 +41,24 @@ function Ext({ href, children }: { href: string; children: React.ReactNode }) {
   );
 }
 
-export default function BookshelfPage() {
+export default async function BookshelfPage() {
+  const [shelf, catalog] = await Promise.all([getStartReadingShelf(), getReadingCatalog()]);
   return (
     <main className={styles.main}>
       <header className={styles.header}>
         <h1>Bookshelf</h1>
-        <p>
-Every book, and external publishing under three names from 2005 to
-          the present — novels, short fiction, poetry, essays, and the occasional live performance. Pen names are grouped openly because the
-          underlying author is the same person and that fact is already public.
-        </p>
+        <p>Published books and stories, from my first pieces in print to fiction you can read right here.</p>
         <FreePlayColophon variant="lockup" size={200} />
       </header>
+
+      <ContinueReadingBanner availablePaths={catalog.filter((piece) => piece.contentType !== 'essay').map((piece) => piece.canonicalPath)} />
+      <StartReadingShelf items={shelf.filter((piece) => piece.kind === 'fiction')} heading="Read a story" description="Two places to start." />
+      <p className={styles.browse}><Link href="/stories">Browse all stories and serial fiction <span aria-hidden="true">→</span></Link></p>
 
       <section className={styles.shelf} aria-labelledby="bookshelf-books-heading">
         <h2 id="bookshelf-books-heading">Books</h2>
         <ul>
-          {BOOKS.map((book) => (
+          {BOOKS.filter((book) => book.stage === 'available' || book.stage === 'out-of-print').map((book) => (
             <li key={book.slug}>
               {book.coverImage
                 ? <Image className={styles.cover} src={book.coverImage} alt={book.coverAlt ?? `Cover of ${book.title}.`} width={600} height={900} sizes="(max-width: 720px) 60vw, 240px" />
@@ -67,9 +72,11 @@ Every book, and external publishing under three names from 2005 to
             </li>
           ))}
         </ul>
-        <p className={styles.shelfMore}><Link href="/books">Buy links and full details on the Books page <span aria-hidden="true">→</span></Link></p>
+        <p className={styles.shelfMore}><Link href="/books">Full book catalog, buy links, and forthcoming releases <span aria-hidden="true">→</span></Link></p>
       </section>
 
+      <h2 className={styles.historyHeading}>Publication history</h2>
+      <p className={styles.groupIntro}>Earlier fiction, poetry, and live performances published under my pen names. For nonfiction publications, visit the <Link href="/latest#external-essays">Blog</Link>.</p>
       <section className={styles.group}>
         <h2>As Austen Crowder</h2>
         <div>
@@ -96,39 +103,6 @@ Every book, and external publishing under three names from 2005 to
               <Ext href="https://www.amazon.com/Alone-Dark-Anthropomorphic-Tales-Things/dp/144043865X">Amazon</Ext>
               {' · '}
               <Ext href="http://www.anthrodreams.com/wordpress/2009/07/18/alone-in-the-dark/">publisher page</Ext>
-            </li>
-          </ul>
-
-          <h3>Essays</h3>
-          <ul>
-            <li>
-              <Ext href="http://bilerico.lgbtqnation.com/contributors/austen_crowder/">
-                Contributor archive at The Bilerico Project
-              </Ext>{' '}
-              — 106 essays from March 2009 through December 2012 on LGBTQ politics, trans issues, gaming,
-              and furry identity, now hosted by LGBTQ Nation.
-              <br />
-              <span className={styles.note}>
-                Selected pieces:{' '}
-                <Ext href="https://bilerico.lgbtqnation.com/2009/03/respect_versus_acceptance.php">Respect vs. Acceptance</Ext>
-                {' · '}
-                <Ext href="https://bilerico.lgbtqnation.com/2009/09/mind_the_gap_cross_the_valley.php">Mind the Gap, Cross the Valley</Ext>
-                {' · '}
-                <Ext href="http://bilerico.lgbtqnation.com/2009/10/inside_baseball_the_all-male_college_gay_problem.php">Inside Baseball: the all-male-college gay problem</Ext>
-                {' · '}
-                <Ext href="https://bilerico.lgbtqnation.com/2010/03/the_trans_mafia_stifles_allies.php">The &ldquo;Trans Mafia&rdquo; Stifles Allies</Ext>
-                {' · '}
-                <Ext href="https://bilerico.lgbtqnation.com/2010/07/an_interview_with_erin_vaught_about_her_experience.php">Interview with Erin Vaught</Ext>
-                {' · '}
-                <Ext href="https://bilerico.lgbtqnation.com/2010/01/nethacking_through_the_anti-lgbt_political_climate.php">Nethacking through the anti-LGBT political climate</Ext>
-                .
-              </span>
-            </li>
-            <li>
-              <Ext href="http://adjectivespecies.com/2014/10/31/austen-writes-her-furry-story/">
-                &ldquo;Austen Writes Her Furry Story&rdquo;
-              </Ext>{' '}
-              at [adjective][species] (October 2014). Also appears as a chapter in <em>A Fuzzy Place</em>.
             </li>
           </ul>
 
