@@ -4,17 +4,16 @@ import Image from 'next/image';
 import { connection } from 'next/server';
 
 import BookActions from '@/app/components/BookActions';
-
 import ContinueReadingBanner from '@/app/components/ContinueReadingBanner';
 import FeaturedCollectionCard from '@/app/components/FeaturedCollectionCard';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
 import { buildPostDiscoveryUrl } from '@/lib/post-canonical';
 import { getAllPosts, buildPostUrlMap } from '@/lib/blog';
 import { formatSiteDate } from '@/lib/site-time';
-import { SITE_NAME, SITE_PROMISE, SITE_PROMISE_HEADLINE, SITE_PROMISE_LINE } from '@/lib/site-brand';
+import { SITE_NAME, SITE_PROMISE_HEADLINE, SITE_PROMISE_LINE } from '@/lib/site-brand';
 import { SITE_URL } from '@/lib/site-url';
 import { ZOO_FEATURED_COLLECTION } from '@/lib/zoo-collection-meta';
-import { getBook } from '@/data/books';
+import { bookPath, getBook } from '@/data/books';
 import { getReadingCatalog } from '@/lib/reading-catalog';
 import moxieHero480 from '@/public/images/moxie/moxie-sitting-text-gaze-480.webp';
 import moxieHero960 from '@/public/images/moxie/moxie-sitting-text-gaze-960.webp';
@@ -24,8 +23,10 @@ import styles from './home.module.css';
 
 const RECENT_POSTS_MAX = 4;
 const estelle = getBook('estelles-children')!;
-const homeTitle = SITE_PROMISE_HEADLINE.replace(/\.$/, '');
-const homepageDescription = 'Strange fiction with heart by Austen Tucker. Everything here used to be something else. Find what to read next and get Carl free with the newsletter.';
+const prices = estelle.actions.flatMap((action) => action.kind === 'purchase' && action.price ? [Number(action.price)] : []);
+const readingLists = estelle.actions.filter((action) => action.external && action.kind !== 'purchase');
+const homeTitle = `Austen Tucker — ${SITE_PROMISE_HEADLINE.replace(/\.$/, '')}`;
+const homepageDescription = "Discover Estelle’s Children, a queer fantasy by Austen Tucker. Get the book on Kindle or in paperback, or sign up to read the opening story, Broomsticks, free.";
 
 export const metadata: Metadata = {
   title: homeTitle,
@@ -52,13 +53,73 @@ export default async function HomePage() {
 
   return (
     <main id="arcades-home" className={styles.main}>
-      <header className={styles.hero}>
+      <header className={styles.hero} aria-labelledby="estelle-release-heading">
+        <div className={styles.intro}>
+          <p className={styles.byline}>A fantasy novel by Austen Tucker</p>
+          <h1 id="estelle-release-heading" className={styles.title}>{estelle.title}</h1>
+        </div>
+        {estelle.coverImage ? (
+          <div className={styles.cover}>
+            <Image
+              src={estelle.coverImage}
+              alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`}
+              width={900}
+              height={1440}
+              sizes="(max-width: 700px) 32vw, (max-width: 1100px) 29vw, 320px"
+              preload
+            />
+          </div>
+        ) : null}
         <div className={styles.heroCopy}>
-          <p className={styles.byline}>Stories by Austen Tucker</p>
-          <h1 className={styles.title}>{SITE_PROMISE_LINE}</h1>
-          <p className={styles.subhead}>{SITE_PROMISE_HEADLINE} Speculative fiction and essays by Austen Tucker.</p>
+          <p className={styles.hook}>{estelle.synopsis?.[0]}</p>
+          <p className={styles.synopsis}>{estelle.synopsis?.[1]}</p>
           <div className={styles.heroActions}>
-            <Link className={styles.button} href="/books/estelles-children">Discover Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
+            <details className={styles.editions}>
+              <summary className={styles.button}>
+                Get the book{prices.length ? ` · from $${Math.min(...prices).toFixed(2)}` : ''}
+              </summary>
+              <BookActions book={estelle} purchaseOnly placement="home_estelle" />
+            </details>
+            <a className={styles.sample} href="#home-signup-heading" data-analytics-placement="home_sample">
+              Read the opening story free <span aria-hidden="true">↓</span>
+            </a>
+          </div>
+          <div className={styles.bookLinks}>
+            <Link href={bookPath(estelle)}>Book details</Link>
+            {readingLists.map((action) => (
+              <a key={action.href} href={action.href} target="_blank" rel="noreferrer">{action.label}</a>
+            ))}
+          </div>
+        </div>
+      </header>
+
+      <section className={styles.signup} aria-labelledby="home-signup-heading">
+        <div>
+          <h2 id="home-signup-heading" tabIndex={-1}>Read <em>Broomsticks</em> free</h2>
+          <p className={styles.signupCopy}>
+            Sign up for fiction updates and download the opening story of <em>{estelle.title}</em> in PDF and EPUB.
+            Confirm your subscription by email.
+          </p>
+        </div>
+        <SubscriptionForm
+          source="home-hero"
+          audiences={['fiction']}
+          updateMode="add"
+          magnet="subscriber-exclusive"
+          presentation="compact"
+          showGiftDetails={false}
+          submitLabel="Get Broomsticks free"
+          successMessage="Your copy of Broomsticks is ready to download."
+        />
+      </section>
+
+      <section className={styles.author} aria-labelledby="home-author-heading">
+        <div>
+          <h2 id="home-author-heading">Meet Austen Tucker</h2>
+          <p className={styles.promise}>{SITE_PROMISE_LINE}</p>
+          <p>I’m a Chicago writer of speculative fiction and essays. {SITE_PROMISE_HEADLINE}</p>
+          <div className={styles.authorLinks}>
+            <Link className={styles.latestLink} href="/bio">About me <span aria-hidden="true">→</span></Link>
             <Link className={styles.latestLink} href="/start">Start Here <span aria-hidden="true">→</span></Link>
             <Link className={styles.latestLink} href="/latest">Blog <span aria-hidden="true">→</span></Link>
           </div>
@@ -68,7 +129,7 @@ export default async function HomePage() {
             <source
               type="image/webp"
               srcSet={`${moxieHero480.src} 480w, ${moxieHero960.src} 960w, ${moxieHero1536.src} 1536w`}
-              sizes="(max-width: 800px) 100vw, 35vw"
+              sizes="(max-width: 700px) 65vw, 270px"
             />
             <img
               src={moxieHero960.src}
@@ -76,23 +137,9 @@ export default async function HomePage() {
               width="1536"
               height="1024"
               decoding="async"
-              fetchPriority="high"
+              loading="lazy"
             />
           </picture>
-        </div>
-      </header>
-
-      <section className={styles.release} aria-labelledby="estelle-release-heading">
-        <header className={styles.releaseHeader}>
-          <p className={styles.eyebrow}>Out now · ebook &amp; paperback</p>
-          <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
-        </header>
-        {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 420px) 96px, (max-width: 700px) 150px, 220px" /> : null}
-        <div className={styles.releaseCopy}>
-          {estelle.synopsis?.slice(0, 2).map((paragraph, index) => <p key={paragraph} className={index === 0 ? styles.releaseHook : undefined}>{paragraph}</p>)}
-          <p>{estelle.description}</p>
-          <BookActions book={estelle} placement="home_estelle" />
-          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
         </div>
       </section>
 
@@ -139,20 +186,6 @@ export default async function HomePage() {
             </div>
           </li>
         ))}</ol> : <p>No recent publications are available yet.</p>}
-      </section>
-
-      <section className={styles.signup} aria-labelledby="home-signup-heading">
-        <p className={styles.eyebrow}>A free story for your inbox</p>
-        <h2 id="home-signup-heading">Get <em>Carl</em> free</h2>
-        <p className={styles.signupCopy}>{SITE_PROMISE}</p>
-        <SubscriptionForm
-          source="home-hero"
-          audiences={['all']}
-          updateMode="add"
-          magnet="carl"
-          presentation="compact"
-          submitLabel="Get Carl free"
-        />
       </section>
 
       <FeaturedCollectionCard collection={ZOO_FEATURED_COLLECTION} placement="home" />

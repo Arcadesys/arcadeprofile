@@ -5,7 +5,7 @@ import path from 'node:path';
 import { BROOMSTICKS_GIFT, CARL_GIFT, giftForMagnet, SUBSCRIBER_GIFT, subscriberGiftFiles, type SubscriberGift } from './subscriber-gift';
 import { VALID_MAGNETS } from './subscribe-types';
 
-test('Carl is the sitewide gift with real files; Broomsticks stays on the Estelle page', () => {
+test('Carl remains the default gift and Broomsticks has real PDF and EPUB files', () => {
   assert.ok(VALID_MAGNETS.includes('subscriber-exclusive'));
   assert.ok(VALID_MAGNETS.includes('carl'));
   assert.ok(!VALID_MAGNETS.some((magnet: string) => magnet === 'story'));
@@ -38,15 +38,16 @@ function assertRealFiles(gift: SubscriberGift) {
   }
 }
 
-test('signup boxes offer Carl everywhere except the Estelle page', () => {
-  for (const page of ['app/(frontend)/page.tsx', 'app/(frontend)/subscribe/page.tsx', 'app/(frontend)/bio/page.tsx']) {
+test('the homepage offers the opening story while bio and subscribe retain Carl', () => {
+  for (const page of ['app/(frontend)/subscribe/page.tsx', 'app/(frontend)/bio/page.tsx']) {
     const source = fs.readFileSync(path.join(process.cwd(), page), 'utf8');
     assert.match(source, /magnet="carl"/, page);
     assert.doesNotMatch(source, /magnet="subscriber-exclusive"/, page);
   }
   const home = fs.readFileSync(path.join(process.cwd(), 'app/(frontend)/page.tsx'), 'utf8');
-  assert.match(home, /Get <em>Carl<\/em> free/);
-  assert.match(home, /submitLabel="Get Carl free"/);
+  assert.match(home, /<SubscriptionForm\s+source="home-hero"\s+audiences=\{\['fiction'\]\}\s+updateMode="add"\s+magnet="subscriber-exclusive"/);
+  assert.match(home, /submitLabel="Get Broomsticks free"/);
+  assert.doesNotMatch(home, /\bcarl\b|\/lead-magnets\/broomsticks/i);
 });
 
 test('the Estelle preview offers the opening by signup without publishing its body', () => {

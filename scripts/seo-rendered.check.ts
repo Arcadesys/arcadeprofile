@@ -189,24 +189,36 @@ test('retired résumé routes redirect permanently and missing pages 404', async
 });
 
 
-test('homepage foregrounds the current release before other reading paths', async () => {
+test('the homepage opens with Estelle, a format chooser and one local Broomsticks signup', async () => {
   const { status, body } = await get('/');
   assert.equal(status, 200);
   const main = body.match(/<main id="arcades-home"[^>]*>[\s\S]*?<\/main>/)?.[0];
   assert.ok(main, 'homepage main content');
-  const release = main.match(/<section[^>]*aria-labelledby="estelle-release-heading"[^>]*>[\s\S]*?<\/section>/)?.[0];
-  assert.ok(release, 'featured release section');
-  const hero = main.slice(0, main.indexOf('</header>'));
-  assert.match(hero, /href="\/books\/estelles-children"[^>]*>Discover Estelle/);
-  assert.ok(hero.indexOf('href="/books/estelles-children"') < hero.indexOf('href="/start"'));
-  for (const id of ['home-entry-paths-heading', 'recent-heading', 'home-signup-heading']) {
-    assert.ok(main.indexOf('id="estelle-release-heading"') < main.indexOf(`id="${id}"`), `release before ${id}`);
-  }
+  const hero = main.match(/^<main[^>]*>\s*<header[^>]*>([\s\S]*?)<\/header>/)?.[1];
+  assert.ok(hero);
+  assert.match(hero, /<h1[^>]*id="estelle-release-heading"[^>]*>Estelle(?:&#x27;|')s Children<\/h1>/);
+  assert.match(hero, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
+  const editions = hero.match(/<details[^>]*>([\s\S]*?)<\/details>/)?.[1];
+  assert.ok(editions);
+  assert.match(editions, /<summary[^>]*>Get the book.*from \$4\.99<\/summary>/);
   for (const destination of ['amazon_kindle', 'amazon_paperback']) {
-    assert.ok(release.includes(`data-analytics-destination="${destination}"`), `tracked ${destination}`);
+    assert.ok(editions.includes(`data-analytics-destination="${destination}"`), `tracked ${destination}`);
   }
-  assert.equal((release.match(/data-analytics-placement="home_estelle"/g) ?? []).length, 2);
-  assert.ok(release.includes('href="/novels/estelles-children#opening-heading"'), 'free sample');
+  assert.equal((editions.match(/data-analytics-placement="home_estelle"/g) ?? []).length, 2);
+  assert.match(hero, /href="#home-signup-heading"[^>]*data-analytics-placement="home_sample"/);
+  assert.ok(hero.includes('href="/books/estelles-children"'));
+  assert.doesNotMatch(hero, /href="\/(start|latest)"/);
+  const signup = main.match(/<section[^>]*aria-labelledby="home-signup-heading"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(signup);
+  assert.match(signup, /<h2[^>]*id="home-signup-heading"/);
+  assert.match(signup, /<input[^>]*type="email"/);
+  assert.match(signup, /<button[^>]*type="submit"[^>]*>Get Broomsticks free<\/button>/);
+  assert.equal((main.match(/<form\b/g) ?? []).length, 1);
+  assert.match(descriptions(body)[0], /Broomsticks/);
+  assert.doesNotMatch(main, /Get Carl free|\/lead-magnets\/broomsticks/i);
+  for (const id of ['home-author-heading', 'home-entry-paths-heading', 'recent-heading']) {
+    assert.ok(main.indexOf(signup) < main.indexOf(`id="${id}"`), `signup before ${id}`);
+  }
   assert.ok(main.includes('href="/bookshelf"'), 'Bookshelf remains discoverable');
 });
 
@@ -229,9 +241,9 @@ test('Estelle’s Children shows the cover and buy link on each entry point with
       'https://www.amazon.com/dp/B0HQ8SNBPK',
       'https://www.goodreads.com/book/show/263161931-estelle-s-children',
       'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions',
-      '/novels/estelles-children#opening-heading',
+      path === '/' ? '#home-signup-heading' : '/novels/estelles-children#opening-heading',
     ]) assert.ok(body.includes(`href="${htmlPurchaseHref(url)}"`), `${path} should link to ${url}`);
-    assert.ok(body.includes('Get Broomsticks free by email'));
+    assert.ok(body.includes(path === '/' ? 'Get Broomsticks free' : 'Get Broomsticks free by email'));
   }
   const { body } = await get('/books/estelles-children');
   assert.ok(body.includes('Adult fantasy'));

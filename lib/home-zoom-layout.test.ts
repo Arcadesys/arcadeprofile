@@ -31,14 +31,16 @@ test('homepage centres its column without reserving a navigation gutter', () => 
 test('book-first homepage controls keep readable text and full-size touch targets', () => {
   const home = source('app/(frontend)/home.module.css');
   const purchase = source('app/components/BookActions.module.css');
-  const book = source('app/components/BookPurchaseBlock.module.css');
   const feature = source('app/components/FeaturedCollectionCard.module.css');
 
-  for (const selector of ['.button', '.latestLink', '.entryPathAction', '.entryPathMore a']) {
+  for (const selector of ['.sample', '.bookLinks a', '.latestLink', '.entryPathAction', '.entryPathMore a']) {
     const rule = firstRule(home, selector);
     assert.ok(remValue(rule, 'font-size') >= 1, `${selector} text must stay readable`);
     assert.ok(Number(rule.match(/min-height:\s*(\d+)px/)?.[1]) >= 44, `${selector} needs a full-size target`);
   }
+  assert.match(home, /\.button,\s*\.sample\s*\{/);
+  assert.match(home, /scroll-margin-block-start:\s*calc\(var\(--navbar-height\)/);
+  assert.match(firstRule(purchase, '.actions a.purchase'), /min-height:\s*52px/);
   assert.ok(remValue(firstRule(feature, '.secondaryAction'), 'font-size') >= 1);
 });
 
