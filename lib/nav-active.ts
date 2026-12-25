@@ -1,5 +1,5 @@
 /** Fiction belongs to Bookshelf; essays and columns belong to Blog. */
-const BOOKSHELF_ROUTES = ['/bookshelf', '/writing', '/stories', '/novels', '/this-is-what-i-do-for-fun'] as const;
+const BOOKSHELF_ROUTES = ['/bookshelf', '/books', '/writing', '/stories', '/novels', '/this-is-what-i-do-for-fun'] as const;
 const BLOG_ROUTES = ['/latest', '/essays', '/queercolumns'] as const;
 export type ReadingProjectSlugs = { fiction: readonly string[]; essays: readonly string[] };
 export const EMPTY_READING_PROJECT_SLUGS: ReadingProjectSlugs = { fiction: [], essays: [] };

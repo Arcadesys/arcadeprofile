@@ -80,12 +80,13 @@ test('buildNavigationModel uses the requested orientation destinations for fallb
   const expected = [
     ['Bookshelf', '/bookshelf'],
     ['Blog', '/latest'],
-    ['Books', '/books'],
     ['About', '/bio'],
   ];
 
   assert.deepEqual(fallback.primary.map(({ label, href }) => [label, href]), expected);
   assert.deepEqual(cms.primary.map(({ label, href }) => [label, href]), expected);
+  assert.ok(!fallback.primary.some((item) => item.href === '/books'));
+  assert.ok(fallback.more.some((item) => item.href === '/books'));
   const navbar = readFileSync(resolve(process.cwd(), 'app/components/NavbarClient.tsx'), 'utf8');
   const globalStyles = readFileSync(resolve(process.cwd(), 'app/globals.css'), 'utf8');
   assert.doesNotMatch(navbar, /nav-more|More navigation/);
@@ -114,7 +115,7 @@ test('buildNavigationModel reserves the compact header for editorial essentials'
   // '/subscribe' no longer has a reserved primary slot while email signups
   // are paused site-wide; a passed-in subscribe item now lands in "more".
   assert.deepEqual(model.primary.map((item) => item.href), [
-    '/bookshelf', '/latest', '/books', '/bio',
+    '/bookshelf', '/latest', '/bio',
   ]);
   assert.deepEqual(model.more.map((item) => item.href), ['/projects', '/stories', '/essays', '/lab', '/subscribe', '/toys']);
 });

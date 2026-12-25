@@ -13,6 +13,8 @@ test('Bookshelf is the canonical fiction hub; the old Read URL redirects to it',
   assert.match(shelf, /book.stage === 'available' \|\| book.stage === 'out-of-print'/);
   assert.match(shelf, /href="\/stories"/);
   assert.match(shelf, /href="\/books"/);
+  assert.match(shelf, /<BookActions book=\{book\} purchaseOnly \/>/);
+  assert.match(shelf, /Full book catalog and forthcoming releases/);
   assert.match(shelf, /Publication history/);
   assert.match(read('app/(frontend)/writing/page.tsx'), /permanentRedirect\('\/bookshelf'\)/);
   assert.match(read('lib/nav-items.ts'), /label: 'Bookshelf', href: '\/bookshelf'/);

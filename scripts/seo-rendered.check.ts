@@ -238,3 +238,19 @@ test('legacy Read URL redirects and Bookshelf and Blog have distinct contents', 
   assert.ok(blog.body.includes('href="/queercolumns"'));
   assert.ok(blog.body.includes('href="/essays"'));
 });
+
+
+test('the main menu has one fiction destination, and the secondary book catalog remains reachable', async () => {
+  const shelf = await get('/bookshelf');
+  const menu = shelf.body.match(/<ul[^>]*id="main-nav-links"[^>]*>[\s\S]*?<\/ul>/)?.[0] ?? '';
+  assert.ok(menu.includes('href="/bookshelf"'));
+  assert.ok(menu.includes('href="/latest"'));
+  assert.ok(menu.includes('href="/bio"'));
+  assert.ok(menu.includes('href="/contact"'));
+  assert.ok(!menu.includes('href="/books"'));
+  assert.ok(shelf.body.includes('href="/books"'));
+  assert.ok(shelf.body.includes('https://www.amazon.com/dp/B0HQ8NL2SX'));
+  const catalog = await get('/books');
+  assert.equal(catalog.status, 200);
+  assert.match(catalog.body, /href="\/bookshelf"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/bookshelf"/);
+});

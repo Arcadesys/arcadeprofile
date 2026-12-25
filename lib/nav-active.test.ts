@@ -17,7 +17,7 @@ test('an essay in a series lights Blog', () => {
 });
 
 test('fiction routes light Bookshelf', () => {
-  for (const pathname of ['/writing', '/stories', '/bookshelf', '/novels/it-takes-a-zoo/cold-boot', '/this-is-what-i-do-for-fun/carl', '/projects/it-takes-a-zoo/anything']) {
+  for (const pathname of ['/writing', '/stories', '/bookshelf', '/books', '/books/estelles-children', '/novels/it-takes-a-zoo/cold-boot', '/this-is-what-i-do-for-fun/carl', '/projects/it-takes-a-zoo/anything']) {
     assert.deepEqual(lit(pathname), ['Bookshelf'], pathname);
   }
 });
@@ -35,13 +35,13 @@ test('other destinations are unchanged', () => {
   assert.deepEqual(lit('/queercolumns'), ['Blog']);
   assert.deepEqual(lit('/latest/anything'), ['Blog']);
   assert.deepEqual(lit('/bio'), ['About']);
-  assert.deepEqual(lit('/books/estelles-children'), ['Books']);
   assert.equal(isNavItemActive('/', '/', slugs), true);
   assert.equal(isNavItemActive('/', '/writing', slugs), false);
 });
 
 test('a path that only shares a prefix with a reading route does not light either destination', () => {
   assert.deepEqual(lit('/writingdesk'), []);
+  assert.deepEqual(lit('/bookstore'), []);
   assert.deepEqual(lit('/projects/the-singularity-log-two/post'), []);
 });
 
