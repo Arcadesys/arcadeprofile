@@ -1,4 +1,5 @@
 import { SUBSCRIBER_GIFT, subscriberGiftFiles, type SubscriberGift } from './subscriber-gift';
+import { tagPublicEmailLink } from './email-campaign-links';
 
 type Link = { label: string; url: string };
 type Paragraph = Array<string | Link>;
@@ -62,7 +63,12 @@ export function buildWelcomeSeriesEmail(step: number, unsubscribeUrl: string, gi
   const email = emails[step];
   if (!email || !Number.isInteger(step)) throw new Error('Unknown welcome series step');
   if (step === 0 && !subscriberGiftFiles(gift).length) throw new Error('Welcome gift is not configured');
-  const paragraphs = [...email.paragraphs, [link('Unsubscribe from these emails', unsubscribeUrl)]];
+  // Step zero carries subscriber gifts; leave their URLs entirely untouched.
+  const publicParagraphs = step === 0 ? email.paragraphs : email.paragraphs.map((paragraph) =>
+    paragraph.map((part) => typeof part === 'string' ? part : {
+      ...part, url: tagPublicEmailLink(part.url, 'welcome-series', step === 1 ? 'day-3' : 'day-7'),
+    }));
+  const paragraphs = [...publicParagraphs, [link('Unsubscribe from these emails', unsubscribeUrl)]];
   return {
     subject: email.subject,
     preview: email.preview,

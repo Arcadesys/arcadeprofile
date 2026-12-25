@@ -1,6 +1,7 @@
 import { createResendUnsubscribeToken, newProcessingToken, redisCommand, verificationSiteUrl } from './writing-signup';
 import { MailRejectedError, readMailConfig, sendMail } from './mail-transport';
 import type { Audience } from './subscribe-types';
+import { tagPublicEmailLink } from './email-campaign-links';
 
 type WelcomeLink = { label: string; url: string };
 type WelcomeCopy = {
@@ -72,12 +73,15 @@ export function buildWritingWelcomeEmail(audiences: Audience[], unsubscribeUrl?:
   if (!audience) throw new Error('A writing welcome email needs a selected audience');
   const message = copy[audience];
   if (!message) throw new Error('Writing welcome copy is unavailable');
+  // A fixed label for the welcome, not the reader's chosen topic or identity.
+  const paragraphs = message.paragraphs.map((paragraph) => paragraph.map((part) =>
+    typeof part === 'string' ? part : { ...part, url: tagPublicEmailLink(part.url, 'writing-welcome', 'welcome') }));
   const unsubscribeAnchor = unsubscribeUrl ? `<a href="${unsubscribeUrl}">unsubscribe from any email</a>` : 'unsubscribe from any email';
   const renderText = (value: string) => unsubscribeUrl ? value.replace('unsubscribe from any email', `unsubscribe from any email (${unsubscribeUrl})`) : value;
   const renderHtml = (value: string) => value.replace('unsubscribe from any email', unsubscribeAnchor);
   const html = `<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent">${message.preview}</div>`
-    + message.paragraphs.map((paragraph) => `<p>${paragraph.map((part) => typeof part === 'string' ? renderHtml(part) : `<a href="${part.url}">${part.label}</a>`).join('')}</p>`).join('');
-  const text = `${message.preview}\n\n${message.paragraphs.map((paragraph) => paragraph.map((part) => typeof part === 'string' ? renderText(part) : `${part.label} (${part.url})`).join('')).join('\n\n')}`;
+    + paragraphs.map((paragraph) => `<p>${paragraph.map((part) => typeof part === 'string' ? renderHtml(part) : `<a href="${part.url.replace(/&/g, '&amp;')}">${part.label}</a>`).join('')}</p>`).join('');
+  const text = `${message.preview}\n\n${paragraphs.map((paragraph) => paragraph.map((part) => typeof part === 'string' ? renderText(part) : `${part.label} (${part.url})`).join('')).join('\n\n')}`;
   return { audience, subject: message.subject, preview: message.preview, html, text };
 }
 

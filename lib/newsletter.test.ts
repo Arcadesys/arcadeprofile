@@ -14,7 +14,8 @@ test('buildPostNewsletterContent renders Markdown and the canonical essay URL', 
 
   assert.match(result.htmlBody, /<h2>Hello<\/h2>/);
   assert.match(result.htmlBody, /<strong>bold<\/strong>/);
-  assert.match(result.htmlBody, /https:\/\/thearcades\.me\/projects\/arcade-blog\/a-small-test/);
+  assert.match(result.htmlBody, /https:\/\/www\.thearcades\.me\/projects\/arcade-blog\/a-small-test\?utm_source=resend&amp;utm_medium=email&amp;utm_campaign=editorial-newsletter&amp;utm_content=a-small-test/);
+  assert.match(result.textBody, /utm_campaign=editorial-newsletter&utm_content=a-small-test/);
   assert.match(result.textBody, /A bold paragraph\./);
   assert.doesNotMatch(result.htmlBody, /Lexical|Payload/);
 });
@@ -31,4 +32,16 @@ test('buildPostNewsletterContent prefers a post hero and escapes its alt text', 
   assert.match(result.htmlBody, /src="https:\/\/thearcades\.me\/hero\.png"/);
   assert.match(result.htmlBody, /alt="A &lt;bright&gt; image"/);
   assert.doesNotMatch(result.htmlBody, /group\.png/);
+});
+
+test('preview email marks eligible links as QA and preserves external and transactional links', () => {
+  const result = buildPostNewsletterContent({
+    title: 'Preview', slug: 'preview', group: { slug: 'arcade-blog' },
+    markdownBody: '[Book](/books/estelles-children) [External](https://www.amazon.com/dp/B0HQ8NL2SX) [Private](/subscribe/verify#secret) [Gift](/lead-magnets/carl.pdf)',
+  }, 'https://www.thearcades.me', { preview: true });
+  assert.match(result.htmlBody, /https:\/\/www\.thearcades\.me\/books\/estelles-children\?utm_source=resend&amp;utm_medium=email&amp;utm_campaign=analytics-verification&amp;utm_content=preview/);
+  assert.match(result.htmlBody, /href="https:\/\/www\.amazon\.com\/dp\/B0HQ8NL2SX"/);
+  assert.match(result.htmlBody, /href="\/subscribe\/verify#secret"/);
+  assert.match(result.htmlBody, /href="\/lead-magnets\/carl\.pdf"/);
+  assert.match(result.textBody, /utm_campaign=analytics-verification/);
 });

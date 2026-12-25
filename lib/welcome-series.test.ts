@@ -220,3 +220,17 @@ test('rendered series copy has the gift, free stories, pitch and unsubscribe in 
   assert.match(live.text, /https:\/\/www\.thearcades\.me\/lead-magnets\/carl\.epub/);
   assert.throws(() => buildWelcomeSeriesEmail(3, '#unsubscribe'));
 });
+
+test('welcome public stories use stable campaign labels; private gift and unsubscribe links are unchanged', () => {
+  const unsubscribe = 'https://www.thearcades.me/subscribe/unsubscribe#test-token';
+  const gift = buildWelcomeSeriesEmail(0, unsubscribe, CONFIGURED_GIFT);
+  assert.doesNotMatch(gift.html, /utm_/);
+  for (const step of [1, 2]) {
+    const message = buildWelcomeSeriesEmail(step, unsubscribe, CONFIGURED_GIFT);
+    assert.match(message.html, new RegExp('utm_source=resend&amp;utm_medium=email&amp;utm_campaign=welcome-series&amp;utm_content=day-' + (step === 1 ? '3' : '7')));
+    assert.match(message.text, /utm_campaign=welcome-series/);
+    assert.ok(message.html.includes(unsubscribe));
+    assert.ok(message.text.includes(unsubscribe));
+    assert.doesNotMatch(message.html, /amazon\.com[^"]*utm_/);
+  }
+});
