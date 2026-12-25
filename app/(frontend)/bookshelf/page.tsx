@@ -3,6 +3,7 @@ import { SITE_NAME } from '@/lib/site-brand';
 import Image from 'next/image';
 import Link from 'next/link';
 import FreePlayColophon from '@/app/components/FreePlayColophon';
+import BookActions from '@/app/components/BookActions';
 import ContinueReadingBanner from '@/app/components/ContinueReadingBanner';
 import StartReadingShelf from '@/app/components/StartReadingShelf';
 import { getReadingCatalog } from '@/lib/reading-catalog';
@@ -48,6 +49,7 @@ export default async function BookshelfPage() {
       <header className={styles.header}>
         <h1>Bookshelf</h1>
         <p>Published books and stories, from my first pieces in print to fiction you can read right here.</p>
+        <Link className={styles.catalogLink} href="/books">Full book catalog and forthcoming releases <span aria-hidden="true">→</span></Link>
         <FreePlayColophon variant="lockup" size={200} />
       </header>
 
@@ -68,11 +70,11 @@ export default async function BookshelfPage() {
                 <h3><Link href={bookPath(book)}>{book.title}</Link></h3>
                 {book.publisher ? <p className={styles.bookPublisher}>{book.publisher}</p> : null}
                 <p className={styles.bookPublisher}>{book.description}</p>
+                <BookActions book={book} purchaseOnly />
               </div>
             </li>
           ))}
         </ul>
-        <p className={styles.shelfMore}><Link href="/books">Full book catalog, buy links, and forthcoming releases <span aria-hidden="true">→</span></Link></p>
       </section>
 
       <h2 className={styles.historyHeading}>Publication history</h2>

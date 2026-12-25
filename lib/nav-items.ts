@@ -25,7 +25,6 @@ export const DEFAULT_NAV_ITEMS: NavItem[] = [
 export const ORIENTATION_NAV_ITEMS: readonly NavItem[] = [
   { id: 'writing', label: 'Bookshelf', href: '/bookshelf', isPrimary: false },
   { id: 'blog', label: 'Blog', href: '/latest', isPrimary: false },
-  { id: 'books', label: 'Books', href: '/books', isPrimary: false },
   { id: 'about', label: 'About', href: '/bio', isPrimary: false },
 ];
 
