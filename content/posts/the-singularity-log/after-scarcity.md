@@ -95,3 +95,7 @@ The market is the experiment. Three centuries old, built on manufactured scarcit
 Campfire logic is the default. It was here first. It will be here after.
 
 The tools changed. The fire didn't. Sit down. Make something. Pass it on.
+
+---
+
+*In my novel [Estelle’s Children](/books/estelles-children), the thing you’re supposed to pass on is magic. Then Glitter asks the obvious question. Why stop at family?*

@@ -248,4 +248,8 @@ They will rebuild the other map.
 
 And someday, when the panic burns itself out, somebody will discover us again and act amazed that we were here the whole time.
 
+---
+
+*In my novel [Estelle’s Children](/books/estelles-children), the safe door belongs to Lady Estelle Extravaganza. If you’re a trans kid and you find it, there’s a hot meal and a spellbook waiting for you.*
+
 New to my work? [Start here](/start).

@@ -222,6 +222,37 @@ test('the homepage opens with Estelle, a format chooser and one local Broomstick
   assert.ok(main.includes('href="/bookshelf"'), 'Bookshelf remains discoverable');
 });
 
+test('the author bio and related essays lead readers to the Estelle edition chooser', async () => {
+  const book = 'href="/books/estelles-children"';
+  const bio = await get('/bio');
+  assert.equal(bio.status, 200);
+  assert.deepEqual(canonicals(bio.body), [expectedUrl('/bio')]);
+  const [description] = descriptions(bio.body);
+  assert.match(description, /Estelle(?:&#x27;|')s Children/);
+  assert.ok(bio.body.includes(`property="og:description" content="${description}"`));
+  assert.ok(bio.body.includes(`name="twitter:description" content="${description}"`));
+  const sections = all(bio.body, /<section\b[^>]*>([\s\S]*?)<\/section>/g);
+  for (const heading of ['Writer', 'Bibliography']) {
+    const section = sections.find((content) => content.includes(`>${heading}</h2>`));
+    assert.ok(section?.includes(book), heading);
+  }
+
+  for (const essay of [
+    'on-writing/novel-writing-is-just-engineering-with-more-steps',
+    'on-writing/the-dream-space',
+    'queer-columns/the-safe-door',
+    'pride-essays/wicked-little-town',
+    'arcade-blog/communities-are-magic-spells-and-spells-can-be-broken',
+    'the-singularity-log/after-scarcity',
+  ]) {
+    const { status, body } = await get(`/projects/${essay}`);
+    assert.equal(status, 200, essay);
+    const article = body.match(/<article\b[^>]*>([\s\S]*?)<\/article>/)?.[1];
+    assert.ok(article && article.includes(book), essay);
+    assert.doesNotMatch(article, /amazon\.com\/s\?/, essay);
+  }
+});
+
 test('Estelle’s Children shows the cover and buy link on each entry point with accurate release metadata', async () => {
   const buyUrl = 'https://www.amazon.com/dp/B0HQ8NL2SX';
   for (const path of ['/', '/books', '/books/estelles-children', '/novels/estelles-children']) {

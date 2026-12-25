@@ -182,3 +182,7 @@ The building is still standing. The music is still playing. The people I love ar
 I'll keep making things. I'll keep finding my people. I'll keep casting the spell wherever I can.
 
 I just won't mistake the institution for the magic again.
+
+---
+
+*What happens when the people who opened the door for you start deciding who else gets in? I gave a family of witches a century to wrestle with that question in [Estelle’s Children](/books/estelles-children).*
