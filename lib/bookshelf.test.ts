@@ -58,3 +58,16 @@ test('the welcome shelf shows Austen Tucker, not Austen Crowder, in visible text
     }
   }
 });
+
+test('the Birdo series identifies all three archived installments and the Strong collection', () => {
+  const archival = SHELF_NAMES[0].lists.find((list) => list.heading === 'Archival collections');
+  const entry = archival?.entries.find((item) => item.title.includes('Birdo'));
+  assert.ok(entry);
+  for (const value of ['120.4257', 'A205.pdf', 'A126.pdf', 'A204.pdf']) {
+    assert.ok(entry.detail.includes(value));
+    assert.ok(bookshelfPage.includes(value));
+  }
+  assert.ok(entry.links?.some((link) => link.href.endsWith('#page=13')));
+  assert.ok(entry.links?.some((link) => link.href.endsWith('#page=10')));
+  assert.match(bookshelfPage, /id="archival-collections"/);
+});
