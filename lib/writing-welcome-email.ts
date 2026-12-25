@@ -1,7 +1,7 @@
 import { createResendUnsubscribeToken, newProcessingToken, redisCommand, verificationSiteUrl } from './writing-signup';
 import { MailRejectedError, readMailConfig, sendMail } from './mail-transport';
 import type { Audience } from './subscribe-types';
-import { tagPublicEmailLink } from './email-campaign-links';
+import { tagEmailPublishingLink } from './email-campaign-links';
 
 type WelcomeLink = { label: string; url: string };
 type WelcomeCopy = {
@@ -75,7 +75,7 @@ export function buildWritingWelcomeEmail(audiences: Audience[], unsubscribeUrl?:
   if (!message) throw new Error('Writing welcome copy is unavailable');
   // A fixed label for the welcome, not the reader's chosen topic or identity.
   const paragraphs = message.paragraphs.map((paragraph) => paragraph.map((part) =>
-    typeof part === 'string' ? part : { ...part, url: tagPublicEmailLink(part.url, 'writing-welcome', 'welcome') }));
+    typeof part === 'string' ? part : { ...part, url: tagEmailPublishingLink(part.url, 'writing-welcome', 'welcome') }));
   const unsubscribeAnchor = unsubscribeUrl ? `<a href="${unsubscribeUrl}">unsubscribe from any email</a>` : 'unsubscribe from any email';
   const renderText = (value: string) => unsubscribeUrl ? value.replace('unsubscribe from any email', `unsubscribe from any email (${unsubscribeUrl})`) : value;
   const renderHtml = (value: string) => value.replace('unsubscribe from any email', unsubscribeAnchor);
