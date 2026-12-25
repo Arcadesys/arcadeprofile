@@ -51,3 +51,26 @@ test('homepage leaves focus rings to the global rule', () => {
     assert.match(source(path), /./);
   }
 });
+
+
+test('narrow navigation lets the brand reflow while retaining all full-size controls', () => {
+  const globals = source('app/globals.css');
+  const search = source('app/search.css');
+  const narrowBreakpoint = globals.indexOf('@media (max-width: 480px) {');
+  assert.ok(narrowBreakpoint >= 0, 'compact navigation must apply at both 390px and 320px');
+  const narrow = globals.slice(narrowBreakpoint, globals.indexOf('/* ── Essay header', narrowBreakpoint));
+  assert.match(firstRule(narrow, '.site-nav'), /width:\s*calc\(100% - 1\.5rem\)/);
+  const brand = firstRule(narrow, '.nav-logo');
+  assert.match(brand, /flex:\s*1 1 0/);
+  assert.match(brand, /min-width:\s*0/);
+  assert.match(brand, /white-space:\s*normal/);
+  assert.match(brand, /overflow-wrap:\s*anywhere/);
+  assert.ok(remValue(brand, 'font-size') >= 1.25);
+  assert.match(firstRule(narrow, '.nav-tools'), /flex:\s*none/);
+  assert.match(firstRule(narrow, '.nav-mobile-toggle'), /min-width:\s*44px/);
+  assert.match(firstRule(globals, '.nav-mobile-toggle'), /min-height:\s*44px/);
+  for (const rule of [firstRule(globals, '.site-nav .reading-dock .dock-trigger'), firstRule(search, '.site-search__trigger')]) {
+    assert.match(rule, /(?:^|;|\s)width:\s*44px/);
+    assert.match(rule, /(?:^|;|\s)height:\s*44px/);
+  }
+});
