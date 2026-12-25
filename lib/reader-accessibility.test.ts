@@ -111,3 +111,15 @@ test('reader telemetry initializes Vercel before cold-load reader effects', () =
   assert.match(telemetry, /initializeReaderAnalytics\(\)/);
   assert.match(telemetry, /injectAnalytics\(\{ framework: 'react', beforeSend: sanitizeVercelAnalyticsEvent \}\)/);
 });
+
+
+test('footer navigation links only to the wider ecosystem, not the main menu', () => {
+  const footer = source('app/components/Footer.tsx');
+  assert.match(footer, /href=\{BUILDER_SITE_NAV_ITEM.href\}/);
+  assert.match(footer, /href="https:\/\/freeplaypublishing.com"/);
+  assert.match(footer, />Free Play Publishing /);
+  assert.match(footer, /href="\/feed.xml"/);
+  assert.doesNotMatch(footer, /href="\/(portfolio|bookshelf|latest|bio|books|contact)"/);
+  assert.match(footer, /minHeight: 44/);
+  assert.match(footer, /<FooterSubscribe\s*\/>/);
+});

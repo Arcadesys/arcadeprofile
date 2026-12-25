@@ -254,3 +254,17 @@ test('the main menu has one fiction destination, and the secondary book catalog 
   assert.equal(catalog.status, 200);
   assert.match(catalog.body, /href="\/bookshelf"[^>]*aria-current="page"|aria-current="page"[^>]*href="\/bookshelf"/);
 });
+
+
+test('footer keeps three ecosystem destinations and the newsletter signup', async () => {
+  const { status, body } = await get('/bookshelf');
+  assert.equal(status, 200);
+  const footer = body.match(/<nav[^>]*aria-label="Footer"[^>]*>[\s\S]*?<\/nav>/)?.[0] ?? '';
+  const links = all(footer, /<a[^>]*href="([^"]+)"/g);
+  assert.equal(links.length, 3);
+  assert.ok(links.some((href) => href.startsWith('https://work.thearcades.me/')));
+  assert.ok(links.includes('https://freeplaypublishing.com'));
+  assert.ok(links.includes('/feed.xml'));
+  assert.ok(footer.includes('Free Play Publishing'));
+  assert.ok(body.includes('Get new writing by email'));
+});
