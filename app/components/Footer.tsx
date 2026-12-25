@@ -1,7 +1,15 @@
-import Link from 'next/link';
+import type { CSSProperties } from 'react';
 import FooterSubscribe from './FooterSubscribe';
 import { SITE_NAME } from '@/lib/site-brand';
 import { BUILDER_SITE_NAV_ITEM } from '@/lib/nav-items';
+
+const footerLinkStyle: CSSProperties = {
+  color: 'var(--fg-muted)',
+  display: 'inline-flex',
+  alignItems: 'center',
+  gap: '0.25rem',
+  minHeight: 44,
+};
 
 export default function Footer() {
   return (
@@ -34,13 +42,11 @@ export default function Footer() {
             gap: '0.5rem 1.25rem',
             justifyContent: 'center',
             fontSize: '1rem',
-              }}
+          }}
         >
-          <Link href="/portfolio" style={{ color: 'var(--fg-muted)' }}>Portfolio</Link>
-          <a href={BUILDER_SITE_NAV_ITEM.href} style={{ color: 'var(--fg-muted)' }}>{BUILDER_SITE_NAV_ITEM.label} <span aria-hidden="true">↗</span></a>
-          <Link href="/bookshelf" style={{ color: 'var(--fg-muted)' }}>Bookshelf</Link>
-          <a href="https://freeplaypublishing.com" target="_blank" rel="noreferrer" style={{ color: 'var(--fg-muted)' }}>Books from Free Play Publishing</a>
-          <a href="/feed.xml" style={{ color: 'var(--fg-muted)' }}>RSS</a>
+          <a href={BUILDER_SITE_NAV_ITEM.href} style={footerLinkStyle}>{BUILDER_SITE_NAV_ITEM.label} <span aria-hidden="true">↗</span></a>
+          <a href="https://freeplaypublishing.com" target="_blank" rel="noreferrer" style={footerLinkStyle}>Free Play Publishing <span aria-hidden="true">↗</span></a>
+          <a href="/feed.xml" style={footerLinkStyle}>RSS</a>
         </nav>
 
         <p
@@ -49,7 +55,7 @@ export default function Footer() {
             textAlign: 'center',
             fontSize: '0.9375rem',
             color: 'var(--fg-muted)',
-              }}
+          }}
         >
           © {new Date().getFullYear()} Austen Tucker · {SITE_NAME}
         </p>
