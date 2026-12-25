@@ -37,3 +37,8 @@ export function previewAmazonHref(href: string): string {
   }
   return href;
 }
+
+/** Exact registry membership (canonical or issued link) for rendering and QA. */
+export function isKnownAmazonPromotionHref(href: string): boolean {
+  return Object.entries(promotionTags).some(([canonical, tags]) => href === canonical || href === websiteTags.get(canonical) || Object.values(tags).includes(href));
+}
