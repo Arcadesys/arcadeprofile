@@ -1,6 +1,7 @@
 import Link from 'next/link';
 
 import type { BookInfo } from '@/data/books';
+import { websiteAmazonHref } from '@/lib/amazon-attribution';
 import styles from './BookActions.module.css';
 
 export default function BookActions({ book, purchaseOnly = false, placement }: { book: BookInfo; purchaseOnly?: boolean; placement?: string }) {
@@ -13,7 +14,7 @@ export default function BookActions({ book, purchaseOnly = false, placement }: {
           <a
             className={action.kind === 'purchase' ? styles.purchase : styles.secondary}
             key={action.href}
-            href={action.href}
+            href={action.kind === 'purchase' ? websiteAmazonHref(action.href) : action.href}
             target="_blank"
             rel="noreferrer"
             data-analytics-placement={placement && action.kind === 'purchase' ? placement : undefined}
