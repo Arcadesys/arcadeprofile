@@ -18,7 +18,7 @@ Filter the current `pathname` to that exact list, never a broad prefix or `landi
 | End reached | `end-reached`, `canonicalId`, `contentType`, `placement` | The end marker became visible; it does not prove the whole piece was read. |
 | Next read | `onward-reading`, `canonicalId`, `destination` | Reader activated a next-reading link; this is intent to continue. |
 | Public reader PDF click | `site link clicked`, `destination_kind=public_pdf`, `conversion_stage=public_pdf_download_intent` | Activation of a reader's own public `/pdf` route. This is click intent; it does not prove a file was saved. The receiver retains no PDF route, query, or fragment for this classification. |
-| Book purchase click | `site link clicked`, `destination_kind=amazon_kindle|amazon_paperback`, `placement=home_hero` | Activation of a homepage Amazon offer. This is outbound purchase intent; no Amazon order or sale receipt is available here. |
+| Book purchase click | `site link clicked`, `destination_kind` of `amazon_kindle` or `amazon_paperback`, fixed `placement` | Activation of an Amazon offer; Estelle’s Children placements are `home_estelle`, `estelle_preview`, `estelle_detail`, and `estelle_shelf`. Legacy `home_hero` remains separate. This is outbound purchase intent; no Amazon order or sale receipt is available here. |
 | Signup request submitted | `signup request submitted`, `canonicalId`, `placement` | The form was submitted; this is request intent and does not mean the server accepted it. |
 | Signup confirmation requested | `signup confirmation requested`, `canonicalId`, `placement` | The first-party request returned an accepted confirmation step. It does not establish that the reader clicked the confirmation link or became subscribed. |
 | Professional handoff click | `site link clicked`, `destination_host=work.thearcades.me`, `link_kind=external` | Activation of a professional-work link; this is intent. Compare its aggregate count with work-site arrivals tagged by the handoff campaign, without joining visitors. |
@@ -49,7 +49,8 @@ Resolve each period to explicit half-open bounds, `start_utc <= timestamp < end_
 | Ends reached | — | — | `end-reached` |
 | Next-reading clicks (intent) | — | — | `onward-reading` |
 | Public reader PDF clicks (intent) | — | — | `site link clicked`, `destination_kind=public_pdf` |
-| Homepage book clicks (intent) | — | — | `site link clicked`, `placement=home_hero`, `destination_kind=amazon_kindle|amazon_paperback` |
+| Legacy homepage book clicks (intent) | — | — | `site link clicked`, `placement=home_hero`, fixed Kindle/paperback kind |
+| Estelle’s Children book clicks (intent) | — | — | `site link clicked`, Estelle-specific placement, fixed Kindle/paperback kind |
 | Signup form submissions (intent) | — | — | `signup request submitted` |
 | Accepted confirmation requests | — | — | `signup confirmation requested`; accepted request, not confirmed subscription |
 | Professional handoff clicks (intent) | — | — | `site link clicked`, destination host `work.thearcades.me` |
