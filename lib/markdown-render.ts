@@ -47,8 +47,8 @@ function figureHtml(alt: string, src: string, caption: string | undefined): stri
   return `<figure>${image}${figcaption}</figure>`;
 }
 
-function youtubeLink(id: string, label: string): string {
-  const videoUrl = `https://www.youtube.com/shorts/${id}`;
+function youtubeLink(id: string, label: string, isWatch: boolean): string {
+  const videoUrl = isWatch ? `https://www.youtube.com/watch?v=${id}` : `https://www.youtube.com/shorts/${id}`;
   const safeLabel = escapeHtml(label);
   return `<a href="${videoUrl}" target="_blank" rel="noopener noreferrer">${safeLabel}</a>`;
 }
@@ -67,7 +67,7 @@ export function markdownToSafeHtml(markdown: string, options: { allowEmbeds?: bo
     const line = lines[index] ?? '';
     const heading = /^(#{1,6})\s+(.+)$/.exec(line);
     const list = /^(\s*)(-|\d+\.)\s+(.+)$/.exec(line);
-    const youtube = /^@\[youtube\]\(([A-Za-z0-9_-]{11}) "([^"\n]+)"\)$/.exec(line);
+    const youtube = /^@\[youtube(-watch)?\]\(([A-Za-z0-9_-]{11}) "([^"\n]+)"\)$/.exec(line);
     const figure = /^!\[([^\]]+)\]\(([^\s)]+)(?:\s+"([^"\n]*)")?\)$/.exec(line.trim());
     const figureBlock = figure ? figureHtml(figure[1], figure[2], figure[3]) : null;
     if (!line.trim()) {
@@ -77,9 +77,10 @@ export function markdownToSafeHtml(markdown: string, options: { allowEmbeds?: bo
       blocks.push(figureBlock);
     } else if (youtube) {
       flushParagraph();
-      const link = youtubeLink(youtube[1], youtube[2]);
+      const [, watch, id, label] = youtube;
+      const link = youtubeLink(id, label, Boolean(watch));
       blocks.push(options.allowEmbeds
-        ? `<figure class="prose-video"><div class="prose-video__frame"><iframe src="https://www.youtube-nocookie.com/embed/${youtube[1]}" title="${escapeHtml(youtube[2])}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${link}</figcaption></figure>`
+        ? `<figure class="prose-video"><div class="prose-video__frame"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHtml(label)}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div><figcaption>${link}</figcaption></figure>`
         : `<p>${link}</p>`);
     } else if (heading) {
       flushParagraph();
@@ -132,7 +133,7 @@ export function markdownToSafeHtml(markdown: string, options: { allowEmbeds?: bo
 
 export function markdownToPlaintext(markdown: string): string {
   return markdown
-    .replace(/@\[youtube\]\([A-Za-z0-9_-]{11} "([^"\n]+)"\)/g, '$1')
+    .replace(/@\[youtube(?:-watch)?\]\([A-Za-z0-9_-]{11} "([^"\n]+)"\)/g, '$1')
     .replace(/!\[([^\]]*)\]\([^\s)]*(?:\s+"[^"\n]*")?\)/g, '$1')
     .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')

@@ -3,6 +3,8 @@ import { buildMarkdownSitemapEntries, buildStaticSitemapEntries } from '@/lib/si
 import { loadMarkdownGroups, loadMarkdownPosts, selectPublicMarkdownPosts } from '@/lib/markdown-posts';
 import { SITE_URL } from '@/lib/site-url';
 
+export const dynamic = 'force-dynamic';
+
 type Entry = MetadataRoute.Sitemap[number];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
