@@ -10,7 +10,7 @@ test('the business-card destination is a real branded page with public next step
   assert.match(page, /export default function WelcomePage/);
   assert.match(page, /<h1>Austen Tucker<\/h1>/);
   assert.match(page, /Builder · Leader · Writer/);
-  for (const destination of ['https://work.thearcades.me/', '/books', '/writing', '/bio', 'mailto:austen@thearcades.me']) {
+  for (const destination of ['https://work.thearcades.me/', '/books', '/bookshelf', '/latest', '/bio', 'mailto:austen@thearcades.me']) {
     assert.ok(page.includes(destination), destination);
   }
   assert.match(page, /href: WORK_RESUME_URL/);

@@ -5,20 +5,20 @@ import test from 'node:test';
 
 import { getAllProjectHubs } from './projects';
 import { ORIENTATION_NAV_ITEMS } from './nav-items';
-import { isNavItemActive, isReadPath, readProjectSlugs } from './nav-active';
+import { isNavItemActive, readProjectSlugs } from './nav-active';
 
-const slugs = ['the-singularity-log', 'it-takes-a-zoo', 'queer-columns'];
+const slugs = { fiction: ['it-takes-a-zoo'], essays: ['the-singularity-log', 'queer-columns'] };
 const lit = (pathname: string) => ORIENTATION_NAV_ITEMS.filter((item) => isNavItemActive(item.href, pathname, slugs)).map((item) => item.label);
 
-test('an essay in a series lights Read', () => {
-  assert.deepEqual(lit('/projects/the-singularity-log/campfire-logic'), ['Read']);
-  assert.deepEqual(lit('/projects/the-singularity-log'), ['Read']);
-  assert.deepEqual(lit('/projects/queer-columns/the-safe-door'), ['Read']);
+test('an essay in a series lights Blog', () => {
+  assert.deepEqual(lit('/projects/the-singularity-log/campfire-logic'), ['Blog']);
+  assert.deepEqual(lit('/projects/the-singularity-log'), ['Blog']);
+  assert.deepEqual(lit('/projects/queer-columns/the-safe-door'), ['Blog']);
 });
 
-test('fiction and the other reading routes light Read', () => {
-  for (const pathname of ['/writing', '/stories', '/essays', '/queercolumns', '/bookshelf', '/novels/it-takes-a-zoo/cold-boot', '/this-is-what-i-do-for-fun/carl', '/projects/it-takes-a-zoo/anything']) {
-    assert.deepEqual(lit(pathname), ['Read'], pathname);
+test('fiction routes light Bookshelf', () => {
+  for (const pathname of ['/writing', '/stories', '/bookshelf', '/novels/it-takes-a-zoo/cold-boot', '/this-is-what-i-do-for-fun/carl', '/projects/it-takes-a-zoo/anything']) {
+    assert.deepEqual(lit(pathname), ['Bookshelf'], pathname);
   }
 });
 
@@ -31,6 +31,8 @@ test('build projects light nothing, since the header has no door for them', () =
 test('other destinations are unchanged', () => {
   assert.deepEqual(lit('/'), []);
   assert.deepEqual(lit('/latest'), ['Blog']);
+  assert.deepEqual(lit('/essays'), ['Blog']);
+  assert.deepEqual(lit('/queercolumns'), ['Blog']);
   assert.deepEqual(lit('/latest/anything'), ['Blog']);
   assert.deepEqual(lit('/bio'), ['About']);
   assert.deepEqual(lit('/books/estelles-children'), ['Books']);
@@ -38,16 +40,17 @@ test('other destinations are unchanged', () => {
   assert.equal(isNavItemActive('/', '/writing', slugs), false);
 });
 
-test('a path that only shares a prefix with a reading route does not light Read', () => {
-  assert.equal(isReadPath('/writingdesk', slugs), false);
-  assert.equal(isReadPath('/projects/the-singularity-log-two/post', slugs), false);
+test('a path that only shares a prefix with a reading route does not light either destination', () => {
+  assert.deepEqual(lit('/writingdesk'), []);
+  assert.deepEqual(lit('/projects/the-singularity-log-two/post'), []);
 });
 
 test('the real project data splits essays and fiction from builds', async () => {
   const hubs = await getAllProjectHubs();
   const reading = readProjectSlugs(hubs);
-  for (const slug of ['the-singularity-log', 'it-takes-a-zoo', 'queer-columns', 'on-writing']) assert.ok(reading.includes(slug), slug);
-  for (const slug of ['reaction-stickers', 'ai-art-experiments']) assert.ok(!reading.includes(slug), slug);
+  assert.ok(reading.fiction.includes('it-takes-a-zoo'));
+  for (const slug of ['the-singularity-log', 'queer-columns', 'on-writing']) assert.ok(reading.essays.includes(slug), slug);
+  for (const slug of ['reaction-stickers', 'ai-art-experiments']) assert.ok(![...reading.fiction, ...reading.essays].includes(slug), slug);
 });
 
 test('the rail asks this helper and is told which series are read', () => {

@@ -16,7 +16,7 @@ const copy: Partial<Record<Audience, WelcomeCopy>> = {
     preview: 'Fiction, essays, and a place to start reading.',
     paragraphs: [
       ['Thanks for joining the writing list. This is where I share new fiction and essays from The Arcades when they are ready.'],
-      ['You can ', { label: 'browse the writing shelf', url: 'https://thearcades.me/writing' }, ', find ', { label: 'stories and serial work', url: 'https://thearcades.me/stories' }, ', or explore ', { label: 'essays on creativity, access, technology, and being human', url: 'https://thearcades.me/essays' }, '.'],
+      ['You can ', { label: 'browse the bookshelf', url: 'https://thearcades.me/bookshelf' }, ', find ', { label: 'stories and serial work', url: 'https://thearcades.me/stories' }, ', or explore ', { label: 'essays on creativity, access, technology, and being human', url: 'https://thearcades.me/essays' }, '.'],
       ['Read at your own pace. You can unsubscribe from any email.'],
       ['Austen'],
     ],

@@ -83,7 +83,7 @@ test('reader start/end, onward/resume and signup intent retain one receipt per m
       track('onward-reading', next); track('onward-reading', next);
       track('onward-reading', { ...next, destination: '/essays' });
       track('resume-click', { ...reader, contentType: 'reading-hub', placement: 'resume-banner', destination: '/stories' });
-      track('signup-success', { ...reader, contentType: 'subscription', placement: 'footer', destination: '/writing' });
+      track('signup-success', { ...reader, contentType: 'subscription', placement: 'footer', destination: '/bookshelf' });
     }, [track]);
     return null;
   }

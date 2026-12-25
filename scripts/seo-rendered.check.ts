@@ -35,6 +35,8 @@ const PAGES: Array<{ path: string; schema?: string }> = [
   { path: '/contact' },
   { path: '/stories' },
   { path: '/essays' },
+  { path: '/bookshelf' },
+  { path: '/latest' },
   { path: '/books/this-is-what-i-do-for-fun', schema: 'Book' },
   { path: '/this-is-what-i-do-for-fun', schema: 'CollectionPage' },
   { path: '/this-is-what-i-do-for-fun/carl', schema: 'ShortStory' },
@@ -53,7 +55,7 @@ test('the welcome QR destination identifies Austen and offers working public nex
   assert.equal(status, 200);
   assert.match(body, /<h1[^>]*>Austen Tucker<\/h1>/);
   assert.match(body, /Builder · Leader · Writer/);
-  for (const href of ['https://work.thearcades.me/', 'https://work.thearcades.me/resume', '/books', '/writing', '/bio', 'mailto:austen@thearcades.me']) {
+  for (const href of ['https://work.thearcades.me/', 'https://work.thearcades.me/resume', '/books', '/bookshelf', '/latest', '/bio', 'mailto:austen@thearcades.me']) {
     assert.ok(body.includes(`href="${href}"`), `welcome link: ${href}`);
   }
   assert.match(body, />My bookshelf</);
@@ -222,4 +224,17 @@ test('Estelle’s Children shows the cover and buy link on each entry point with
   assert.equal(offers[1].url, 'https://www.amazon.com/dp/B0HQ8SNBPK');
   assert.ok(offers.every((offer) => offer.availability === 'https://schema.org/InStock'));
   assert.deepEqual(canonicals(body), [`${SITE_URL}/books/estelles-children`]);
+});
+
+
+test('legacy Read URL redirects and Bookshelf and Blog have distinct contents', async () => {
+  const legacy = await get('/writing');
+  assert.equal(legacy.status, 308);
+  assert.match(legacy.headers.get('location') ?? '', /\/bookshelf$/);
+  const shelf = await get('/bookshelf');
+  const blog = await get('/latest');
+  assert.match(shelf.body, /<h1[^>]*>Bookshelf<\/h1>/);
+  assert.ok(shelf.body.includes('href="/this-is-what-i-do-for-fun/carl"'));
+  assert.ok(blog.body.includes('href="/queercolumns"'));
+  assert.ok(blog.body.includes('href="/essays"'));
 });

@@ -78,7 +78,7 @@ test('buildNavigationModel uses the requested orientation destinations for fallb
   // The primary lane no longer carries Subscribe while email signups are
   // paused site-wide (ORIENTATION_NAV_ITEMS has dropped it).
   const expected = [
-    ['Read', '/writing'],
+    ['Bookshelf', '/bookshelf'],
     ['Blog', '/latest'],
     ['Books', '/books'],
     ['About', '/bio'],
@@ -114,7 +114,7 @@ test('buildNavigationModel reserves the compact header for editorial essentials'
   // '/subscribe' no longer has a reserved primary slot while email signups
   // are paused site-wide; a passed-in subscribe item now lands in "more".
   assert.deepEqual(model.primary.map((item) => item.href), [
-    '/writing', '/latest', '/books', '/bio',
+    '/bookshelf', '/latest', '/books', '/bio',
   ]);
   assert.deepEqual(model.more.map((item) => item.href), ['/projects', '/stories', '/essays', '/lab', '/subscribe', '/toys']);
 });

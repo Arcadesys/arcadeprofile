@@ -15,16 +15,20 @@ test('the shared shelf covers all three pen names', () => {
   assert.deepEqual(SHELF_NAMES.map((group) => group.name), ['As Austen Tucker', 'As Slyford T. Rabbit', 'As Sly Rabbit']);
 });
 
-test('every shelf link on /welcome is also on /bookshelf, so the two pages stay in step', () => {
+test('fiction, poetry and historical creative links stay on Bookshelf; external essays move to Blog', () => {
+  const proseLinks = SHELF_NAMES.flatMap((group) => group.lists.filter((list) => list.heading === 'Essays').flatMap((list) => list.entries.flatMap((entry) => entry.links ?? [])));
+  const essayHrefs = new Set(proseLinks.map((link) => link.href));
   for (const link of allLinks) {
-    assert.ok(bookshelfPage.includes(`href="${link.href}"`), link.href);
+    if (essayHrefs.has(link.href)) assert.ok(!bookshelfPage.includes(`href="${link.href}"`), link.href);
+    else assert.ok(bookshelfPage.includes(`href="${link.href}"`), link.href);
   }
+  assert.match(readFileSync('app/(frontend)/latest/page.tsx', 'utf8'), /SHELF_NAMES.flatMap/);
 });
 
-test('every external link on /bookshelf is in the shared shelf', () => {
+test('every external link on Bookshelf is in the shared data', () => {
   const shelfHrefs = new Set(allLinks.map((link) => link.href));
   const pageHrefs = [...bookshelfPage.matchAll(/<Ext href="([^"]+)"/g)].map((match) => match[1]);
-  assert.ok(pageHrefs.length > 20);
+  assert.ok(pageHrefs.length > 10);
   for (const href of pageHrefs) assert.ok(shelfHrefs.has(href), href);
 });
 
@@ -35,7 +39,8 @@ test('every shelf link has words, not just an icon', () => {
 test('welcome shows the books and the shared shelf in its own labeled section', () => {
   assert.match(welcomePage, /aria-labelledby="welcome-bookshelf-heading"/);
   assert.match(welcomePage, /id="welcome-bookshelf-heading">My bookshelf</);
-  assert.match(welcomePage, /BOOKS\.map/);
+  assert.match(welcomePage, /BOOKS\.filter/);
+  assert.match(welcomePage, /list.heading !== 'Essays'/);
   assert.match(welcomePage, /SHELF_NAMES\.map/);
   assert.match(welcomePage, /href=\{bookPath\(book\)\}/);
 });

@@ -13,8 +13,8 @@ export type SearchItem = {
 };
 
 const PAGES: SearchItem[] = [
-  { title: 'Read', href: '/writing', kind: 'Page', preview: 'Stories, essays, collections, and places to begin reading.', searchText: 'read writing stories essays collections' },
-  { title: 'Blog', href: '/latest', kind: 'Page', preview: 'Everything Austen Tucker has published, newest first.', searchText: 'blog latest new writing essays stories series projects' },
+  { title: 'Bookshelf', href: '/bookshelf', kind: 'Page', preview: 'Published fiction, books, and short stories to read online.', searchText: 'bookshelf read published fiction stories collections books' },
+  { title: 'Blog', href: '/latest', kind: 'Page', preview: 'Essays, queer columns, and nonfiction by Austen Tucker, newest first.', searchText: 'blog latest new writing essays stories series projects' },
   { title: 'About', href: '/bio', kind: 'Page', preview: 'About Austen, the Arcades, and the work made here.', searchText: 'about bio Austen Arcades' },
   { title: 'Contact us', href: '/contact', kind: 'Page', preview: 'Send Austen a message.', searchText: 'contact email message let’s let\'s lets talk chat hello get in touch write reach Austen' },
   { title: 'Books', href: '/books', kind: 'Page', preview: 'Current releases, forthcoming books, and the backlist.', searchText: 'books catalog Free Play Publishing novels collections buy' },

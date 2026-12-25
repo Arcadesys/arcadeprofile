@@ -47,12 +47,10 @@ test('site-owned signup surfaces use one first-party form implementation', () =>
   }
 });
 
-test('writing is an accessible section door to fiction, essays, and the bookshelf', () => {
-  const writing = source('app/(frontend)/writing/page.tsx');
-
-  assert.match(writing, /title: 'Fiction', href: '\/stories'/);
-  assert.match(writing, /title: 'Essays', href: '\/essays'/);
-  assert.match(writing, /title: 'Bookshelf', href: '\/bookshelf'/);
+test('Bookshelf and Blog provide distinct section doors', () => {
+  assert.match(source('app/(frontend)/bookshelf/page.tsx'), /href="\/stories"/);
+  assert.match(source('app/(frontend)/latest/page.tsx'), /href="\/essays"/);
+  assert.match(source('app/(frontend)/latest/page.tsx'), /href="\/queercolumns"/);
 });
 
 test('homepage mounts the resume banner under the hero with the public reading catalog', () => {
