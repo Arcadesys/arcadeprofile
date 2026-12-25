@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { isPublicReaderPdfDestination, shouldTrackSiteAnalytics } from '@/lib/site-analytics';
 import { captureSiteEvent, createPageVisitSender } from '@/lib/posthog-client';
 import { observePageLifecycle } from '@/lib/page-lifecycle';
+import { catalogOutbound } from '@/lib/catalog-outbound-analytics';
 
 export function PostHogAnalytics() {
   const pathname = usePathname();
@@ -55,7 +56,7 @@ export function PostHogAnalytics() {
             ? url.pathname
             : url.hostname === 'work.thearcades.me'
               ? url.origin
-              : url.hostname === 'www.amazon.com' && /^\/dp\/[A-Z0-9]{10}$/i.test(url.pathname)
+              : (url.hostname === 'www.amazon.com' && /^\/dp\/[A-Z0-9]{10}$/i.test(url.pathname)) || catalogOutbound(url)
                 ? url.href
               : undefined,
           link_kind: url.hostname === window.location.hostname ? 'internal' : 'external',

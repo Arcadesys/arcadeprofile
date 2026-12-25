@@ -5,6 +5,7 @@ import { VALID_SOURCES } from '@/lib/subscribe-types';
 import { POST_CANONICAL_EDITIONS } from '@/lib/post-canonical';
 import { isAnalyticsSessionId } from '@/lib/analytics-session';
 import { sanitizeEngagement } from '@/lib/reading-engagement';
+import { sanitizeCatalogOutbound } from '@/lib/catalog-outbound-analytics';
 
 export type AnalyticsSurface = 'sitewide' | 'mff_manifesto';
 export type AnalyticsProperties = Record<string, string | number | boolean>;
@@ -121,6 +122,8 @@ export function sanitizeAnalyticsLink(input: Record<string, unknown>, surface: A
     result.destination_kind = purchaseKind as string;
     result.placement = estellePlacement;
   }
+  // New catalog labels are additive: historical destination_kind/placement keep their definitions.
+  if (surface === 'sitewide') Object.assign(result, sanitizeCatalogOutbound(input, url, result.destination_host, result.link_kind));
   // Reader PDF routes are deliberately outside pageview eligibility. Classify
   // only an internal /pdf link whose parent is an exact allowlisted public page;
   // never retain the route itself or claim that a file was saved.
