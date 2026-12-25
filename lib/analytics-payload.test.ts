@@ -222,3 +222,42 @@ test('reader completion and recommendations to the creative originals remain mea
     assert.equal(sanitizeReaderProperties({ ...reader, canonicalId: creativePath, placement: 'recommended-reading', destination: workCopyUrl }), null);
   }
 });
+
+test('catalog outbound intent covers every current public offer and directory link, without retaining the URL', () => {
+  const offers = [
+    ['this-is-what-i-do-for-fun', 'https://www.amazon.com/dp/B0HM8J2Z87', 'amazon_kindle'],
+    ['this-is-what-i-do-for-fun', 'https://www.amazon.com/dp/B0HMFDFVNH', 'amazon_paperback'],
+    ['estelles-children', 'https://www.amazon.com/dp/B0HQ8NL2SX', 'amazon_kindle'],
+    ['estelles-children', 'https://www.amazon.com/dp/B0HQ8SNBPK', 'amazon_paperback'],
+    ['bait-and-switch', 'https://www.amazon.com/dp/145631890X', 'amazon_paperback'],
+    ['bait-and-switch', 'https://www.amazon.com/dp/B004XD9WZO', 'amazon_kindle'],
+    ['a-fuzzy-place', 'https://www.amazon.com/dp/B00H7K7EYQ', 'amazon_kindle'],
+    ['closet-cats', 'https://www.amazon.com/dp/B0B311T8P1', 'amazon_kindle'],
+    ['estelles-children', 'https://www.goodreads.com/book/show/263161931-estelle-s-children', 'goodreads'],
+    ['estelles-children', 'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions', 'storygraph'],
+  ];
+  for (const [book, href, destination] of offers) {
+    const sanitized = sanitizeAnalyticsPayload(payload('site link clicked', { $current_url: site + '/books', href: href + '?secret=private#token' }), 'sitewide');
+    assert.ok(sanitized);
+    assert.equal(sanitized.properties.catalog_book, book);
+    assert.equal(sanitized.properties.catalog_destination, destination);
+    assert.equal(sanitized.properties.catalog_action, destination.startsWith('amazon_') ? 'purchase_intent' : 'reading_list_intent');
+    assert.equal(sanitized.properties.catalog_version, 'book_catalog_v1');
+    assert.equal(sanitized.properties.href, undefined);
+    assert.doesNotMatch(JSON.stringify(sanitized), /secret|private|token|\/dp\//);
+    assert.deepEqual(sanitizeAnalyticsPayload(sanitized, 'sitewide'), sanitized);
+  }
+});
+
+test('catalog outbound rejects unknown URLs and forged minimized or mislabeled tuples', () => {
+  for (const input of [
+    { href: 'https://www.amazon.com/dp/AAAAAAAAAA' },
+    { href: 'https://evil.example/dp/B0HQ8NL2SX' },
+    { href: 'https://www.goodreads.com/book/show/12345' },
+    { link_kind: 'external', destination_host: 'www.amazon.com', catalog_book: 'private@example.com', catalog_destination: 'amazon_kindle', catalog_action: 'purchase_intent', catalog_version: 'book_catalog_v1' },
+    { link_kind: 'external', destination_host: 'www.goodreads.com', catalog_book: 'estelles-children', catalog_destination: 'amazon_kindle', catalog_action: 'purchase_intent', catalog_version: 'book_catalog_v1' },
+  ]) {
+    const result = sanitizeAnalyticsPayload(payload('site link clicked', { $current_url: site + '/books', ...input }), 'sitewide');
+    assert.equal(result?.properties.catalog_book, undefined);
+  }
+});

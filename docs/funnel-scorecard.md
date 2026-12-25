@@ -65,3 +65,18 @@ The table reports raw receipt or request-transition counts, not a conversion fun
 The existing professional cards on this site link to `https://work.thearcades.me` with `utm_campaign=professional_handoff`; `utm_content` distinguishes `home_header`, `home_entry`, and `start_entry`. These are retained campaign labels; this scorecard changes neither existing links nor campaign behavior. The top bar's button now opens `/contact` on this site, so it no longer sends `site_header` arrivals to the work site; expect handoff clicks to step down from that release.
 
 Report creative handoff activations separately from work-site arrival receipts, using the work site's own verified filters and current-page/entry-context definitions. Do not assume the creative `analytics_surface` filter applies to the work collector. Campaign labels and `referring_domain=www.thearcades.me` can describe aggregate arrival attribution where received; a missing label is unknown, not proof of another source. Do not assume the sites' session units match, join identities across them, or call a handoff click a professional conversion. The work-site scorecard is in its repository at `docs/funnel-scorecard.md`.
+
+## Catalog outbound intent (book_catalog_v1)
+
+Catalog clicks now carry fixed `catalog_book`, `catalog_destination`,
+`catalog_action` and `catalog_version=book_catalog_v1` labels derived from the
+public book data, for Amazon Kindle/paperback offers and Goodreads/StoryGraph
+listing links. No destination path, product ID, query, or fragment survives.
+The receiver revalidates the minimized tuple against the catalog; new catalog
+offers on the existing supported hosts gain labels without per-book analytics
+code. Existing destination_kind/placement reports remain historical definitions.
+Use new-version receipts only, after observed deployment; never backfill labels
+or interpret absence as zero. Count catalog purchase intent and directory intent
+separately; neither establishes a transaction, a saved reading-list item or
+completed subscription. Book-detail page views use public /books/{slug} paths;
+preview opens are separate public preview page views (or internal link intent).

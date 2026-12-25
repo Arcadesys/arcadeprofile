@@ -169,3 +169,10 @@ Rollback is a reviewed code revert/deployment to the prior commit. No database,
 provider setting, subscriber record or storage-schema migration is required. A
 revert would restore the broader collection, so choose it deliberately rather than
 using a preview-capture or path wildcard bypass.
+
+Catalog outbound intent adds only fixed public book slug, destination category,
+action category and catalog version to sitewide click receipts. Exact current
+catalog URLs are classified before transport; the minimized label tuple is
+revalidated against the same catalog at receipt. URLs/ASINs, raw query and
+fragment values, names and visitor-provided labels are not retained. Directory
+clicks are intent only, not proof of saves or purchases.
