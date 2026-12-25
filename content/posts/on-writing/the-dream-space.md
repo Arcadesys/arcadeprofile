@@ -116,4 +116,8 @@ Put their head on the pillow.
 
 And invite them into the dream.
 
+---
+
+*In my novel [Estelle’s Children](/books/estelles-children), the people who take you in and teach you magic can hurt you, too. That’s the part of chosen family worth staying in the room for.*
+
 New to my work? [Start here](/start).

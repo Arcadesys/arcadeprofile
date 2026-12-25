@@ -5,21 +5,25 @@ import Link from 'next/link';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
 import StartReadingShelf from '@/app/components/StartReadingShelf';
 import { getStartReadingShelf } from '@/lib/reader-discovery';
+import { bookPath, getBook } from '@/data/books';
+
+const estelle = getBook('estelles-children')!;
+const description = `Austen Tucker-Crowder is a Chicago novelist, artist, and AI enablement leader. Their fantasy novel ${estelle.title} follows a century of trans magic and chosen family.`;
 
 export const metadata: Metadata = {
   title: 'Bio',
-  description: 'Austen Tucker-Crowder: builder, AI enablement leader, program manager, agile coach, writer, and artist.',
+  description,
   alternates: { canonical: '/bio' },
   openGraph: {
     type: 'profile',
     title: `Bio | ${SITE_NAME}`,
-    description: 'Who is Austen Tucker-Crowder? A builder, accessibility-first facilitator, writer, artist, and maker.',
+    description,
     url: '/bio',
   },
   twitter: {
     card: 'summary_large_image',
     title: `Bio | ${SITE_NAME}`,
-    description: 'Who is Austen Tucker-Crowder? A builder, accessibility-first facilitator, writer, artist, and maker.',
+    description,
   },
 };
 
@@ -67,7 +71,7 @@ export default async function BioPage() {
           Austen Tucker-Crowder
         </h1>
         <p style={{ color: 'var(--fg-muted)', fontSize: '1.05rem', margin: '0 0 0.5rem' }}>
-          builder &middot; AI enablement &middot; program manager &middot; agile coach
+          novelist &middot; builder &middot; AI enablement &middot; program manager &middot; agile coach
         </p>
         <p style={{ color: 'var(--fg-muted)', fontSize: '0.9rem', margin: '0 0 1rem' }}>
           Chicago, IL
@@ -76,6 +80,11 @@ export default async function BioPage() {
 
       <section style={{ marginBottom: '2.5rem' }} aria-labelledby="writer-reading-heading">
         <h2 id="writer-reading-heading" style={sectionHeadingStyle}>Writer</h2>
+        <p style={{ fontSize: '1.05rem', lineHeight: 1.7, margin: '0 0 1rem' }}>
+          In my novel <Link href={bookPath(estelle)}><em>{estelle.title}</em></Link>, every trans kid
+          who finds Lady Estelle’s door gets a hot meal and a spellbook. A century later, the family
+          is still arguing about who gets to learn magic.
+        </p>
         <p style={{ color: 'var(--fg-muted)', fontSize: '1.05rem', lineHeight: 1.7, margin: '0 0 1.25rem' }}>
           I write fiction and essays about work, access, technology, and the strange ways people make a life.
         </p>
@@ -203,6 +212,10 @@ export default async function BioPage() {
             A few highlights from twenty years of writing under several names:
           </p>
           <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 1rem' }}>
+            <li style={{ marginBottom: '0.6rem', lineHeight: 1.6 }}>
+              <strong><Link href={bookPath(estelle)}>{estelle.title}</Link></strong>{' '}
+              <span style={{ color: 'var(--fg-muted)' }}>({estelle.releaseYear}, {estelle.publisher}) — novel</span>
+            </li>
             <li style={{ marginBottom: '0.6rem', lineHeight: 1.6 }}>
               <strong>
                 <a href="https://furplanet.com/shop/item.aspx?itemid=778" target="_blank" rel="noopener noreferrer">

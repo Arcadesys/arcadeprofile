@@ -61,3 +61,7 @@ I wish I had told her that night. I wish I had spilled my guts onto that bar, sl
 It would have been so easy to tell her everything. But I can say this now:
 
 Thanks, Kristi. For giving me the words. For giving me the hope. For giving me the dream. You may not remember talking to me about it, but I'll never stop passing that kindness forward.
+
+---
+
+*In my novel [Estelle’s Children](/books/estelles-children), Lady Estelle asks just one thing of the kids she takes in. Pass it on.*
