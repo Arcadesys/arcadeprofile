@@ -78,6 +78,23 @@ export default async function BioPage() {
         <p style={{ color: 'var(--fg-muted)', fontSize: '1.05rem', lineHeight: 1.7, margin: '0 0 1.25rem' }}>
           I write fiction and essays about work, access, technology, and the strange ways people make a life.
         </p>
+        <div id="birdo" style={cardStyle}>
+          <p style={{ lineHeight: 1.8, margin: '0 0 1rem' }}>
+            Some weird trivia about me: I am, apparently, the preeminent scholar of Birdo’s gender identity.
+          </p>
+          <p style={{ lineHeight: 1.8, margin: '0 0 1rem' }}>
+            In 2009, I wrote a three-part series following Birdo through the years, examining how Nintendo handled her gender identity across games and cultures.
+          </p>
+          <p style={{ lineHeight: 1.8, margin: '0 0 1rem' }}>
+            All three installments are now preserved in the archives of the Strong National Museum of Play.
+          </p>
+          <p style={{ lineHeight: 1.8, margin: '0 0 1rem' }}>
+            Of all the ways I could have secured my place in history, I’m delighted that it involves a pink dinosaur with a bow.
+          </p>
+          <p style={{ margin: 0 }}>
+            <Link href="/bookshelf#archival-collections">See the museum’s archival record on my Bookshelf.</Link>
+          </p>
+        </div>
         <StartReadingShelf items={shelf} heading="Read something" headingId="bio-start-reading" compact />
       </section>
 
