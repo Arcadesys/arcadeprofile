@@ -67,10 +67,13 @@ The event names and units remain:
   pageview-eligible. A repeated sanitizer pass preserves this minimized pair only
   with an internal same-host destination and an exact source path in the reader
   manifest. This records a click, not a saved file.
-  homepage book buttons may additionally retain only `placement=home_hero` and
-  `destination_kind=amazon_kindle|amazon_paperback` when the source href is a
-  public Amazon `/dp/{ASIN}` link. The product path, query, fragment, and ASIN
-  are never retained.
+  Legacy homepage book buttons retain `placement=home_hero` and the fixed
+  Kindle/paperback destination kind for a public Amazon `/dp/{ASIN}` link.
+  Estelle’s Children purchase buttons retain only the same fixed format kind and
+  exact placement (`home_estelle`, `estelle_preview`, `estelle_detail`, or
+  `estelle_shelf`) at the corresponding public page and exact edition link.
+  The product path, query, fragment, and ASIN are never retained. Both
+  sanitizer passes accept the minimized fixed labels for the correct page.
   Homepage internal sample, shelf and browse links may retain only the fixed `home_sample`, `home_shelf`, `home_browse` placements and `reading_navigation_intent`; no link text or arbitrary placement is retained. BUY → SIGN UP → READ, copy and styling are unchanged.
 - `reading-start`, `end-reached`, `onward-reading`, `resume-click` and
   `signup confirmation requested`: existing public `canonicalId`, content type,

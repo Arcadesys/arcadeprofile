@@ -131,7 +131,7 @@ export default async function BookPage({ params }: Props) {
             {book.editionNote ? <p className={styles.editionNote}>{book.editionNote}</p> : null}
             {permanentHomeCopy ? <p className={styles.permanentHome}>{permanentHomeCopy}</p> : null}
 
-            <BookActions book={book} />
+            <BookActions book={book} placement={book.slug === 'estelles-children' ? 'estelle_detail' : undefined} />
           </div>
         </article>
 
