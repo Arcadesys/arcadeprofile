@@ -62,16 +62,22 @@ test('homepage mounts the resume banner under the hero with the public reading c
   assert.match(source('app/components/ContinueReadingBanner.tsx'), /availablePaths = \[\]/);
 });
 
-test('homepage carries the promise, the Carl gift, and no toy banner', () => {
+test('the homepage leads with Estelle, then the opening story and the author', () => {
   const home = source('app/(frontend)/page.tsx');
   const brand = source('lib/site-brand.ts');
 
   assert.match(brand, /SITE_PROMISE_HEADLINE = 'Strange fiction with heart\.'/);
   assert.match(brand, /SITE_PROMISE_LINE = 'Everything here used to be something else\.'/);
-  assert.match(home, /<h1 className=\{styles\.title\}>\{SITE_PROMISE_LINE\}<\/h1>/);
-  assert.match(home, /\{SITE_PROMISE_HEADLINE\} Speculative fiction and essays/);
+  assert.match(home, /<h1 [^>]*>\{estelle\.title\}<\/h1>/);
   assert.equal((home.match(/<h1/g) ?? []).length, 1);
-  assert.match(home, /<SubscriptionForm[\s\S]*audiences=\{\['all'\]\}[\s\S]*magnet="carl"/);
-  assert.ok(home.indexOf('className={styles.recent}') < home.indexOf('className={styles.signup}'));
+  assert.match(home, /<BookActions book=\{estelle\} purchaseOnly placement="home_estelle"/);
+  assert.match(home, /href="#home-signup-heading" data-analytics-placement="home_sample"/);
+  const heroEnd = home.indexOf('</header>');
+  const signup = home.indexOf('className={styles.signup}');
+  const author = home.indexOf('className={styles.author}');
+  assert.ok(heroEnd > 0 && heroEnd < signup && signup < author);
+  assert.ok(author < home.indexOf('className={styles.entryPaths}'));
+  assert.match(home.slice(author), /\{SITE_PROMISE_LINE\}/);
+  assert.match(home.slice(author), /\{SITE_PROMISE_HEADLINE\}/);
   assert.doesNotMatch(home, /ContinueToyBanner|build notes/);
 });

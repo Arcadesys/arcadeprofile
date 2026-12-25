@@ -4,7 +4,7 @@ export type SubscriberGift = { title: string; offerLabel: string; description: s
 /** Magnets that hand the reader a story file on signup. */
 export type GiftMagnet = 'carl' | 'subscriber-exclusive';
 
-// Estelle's Children page only: its opening story, free for subscribers.
+// The opening story of Estelle's Children, free for subscribers.
 export const BROOMSTICKS_GIFT: SubscriberGift = {
   title: 'Broomsticks',
   offerLabel: 'Subscriber-only',
