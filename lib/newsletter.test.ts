@@ -45,3 +45,10 @@ test('preview email marks eligible links as QA and preserves external and transa
   assert.match(result.htmlBody, /href="\/lead-magnets\/carl\.pdf"/);
   assert.match(result.textBody, /utm_campaign=analytics-verification/);
 });
+
+ test('production newsletter tags direct Amazon links in HTML and plain text', () => {
+  const result = buildPostNewsletterContent({ title: 'Book', slug: 'book', group: { slug: 'arcade-blog' }, markdownBody: '[Book](https://www.amazon.com/dp/B0HQ8NL2SX)' }, 'https://www.thearcades.me');
+  const expected = 'https://www.amazon.com/dp/B0HQ8NL2SX?maas=maas_adg_3FB55DA2FDB72E01860112FCF7960851_afap_abs&ref_=aa_maas&tag=maas';
+  assert.ok(result.htmlBody.includes(expected.replace(/&/g, '&amp;')));
+  assert.ok(result.textBody.includes(expected));
+});
