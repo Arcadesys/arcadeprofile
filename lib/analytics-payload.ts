@@ -107,6 +107,20 @@ export function sanitizeAnalyticsLink(input: Record<string, unknown>, surface: A
     result.destination_kind = String(purchaseKind);
     result.placement = 'home_hero';
   }
+  // Exact Estelle's Children controls and public edition links only. Preserve
+  // fixed labels on the server's second pass, without collecting product URLs.
+  const estellePlacement = input.$pathname === '/' ? 'home_estelle'
+    : input.$pathname === '/novels/estelles-children' ? 'estelle_preview'
+    : input.$pathname === '/books/estelles-children' ? 'estelle_detail'
+    : input.$pathname === '/books' ? 'estelle_shelf' : null;
+  const estelleAsin = purchaseKind === 'amazon_kindle' ? 'B0HQ8NL2SX'
+    : purchaseKind === 'amazon_paperback' ? 'B0HQ8SNBPK' : null;
+  if (surface === 'sitewide' && estellePlacement && input.placement === estellePlacement
+    && estelleAsin && result.destination_host === 'www.amazon.com' && result.link_kind === 'external'
+    && ((publicPurchaseUrl && url?.origin === 'https://www.amazon.com' && url.pathname === `/dp/${estelleAsin}`) || minimizedPurchase)) {
+    result.destination_kind = purchaseKind as string;
+    result.placement = estellePlacement;
+  }
   // Reader PDF routes are deliberately outside pageview eligibility. Classify
   // only an internal /pdf link whose parent is an exact allowlisted public page;
   // never retain the route itself or claim that a file was saved.
