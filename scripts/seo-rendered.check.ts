@@ -189,6 +189,27 @@ test('retired résumé routes redirect permanently and missing pages 404', async
 });
 
 
+test('homepage foregrounds the current release before other reading paths', async () => {
+  const { status, body } = await get('/');
+  assert.equal(status, 200);
+  const main = body.match(/<main id="arcades-home"[^>]*>[\s\S]*?<\/main>/)?.[0];
+  assert.ok(main, 'homepage main content');
+  const release = main.match(/<section[^>]*aria-labelledby="estelle-release-heading"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(release, 'featured release section');
+  const hero = main.slice(0, main.indexOf('</header>'));
+  assert.match(hero, /href="\/books\/estelles-children"[^>]*>Discover Estelle/);
+  assert.ok(hero.indexOf('href="/books/estelles-children"') < hero.indexOf('href="/start"'));
+  for (const id of ['home-entry-paths-heading', 'recent-heading', 'home-signup-heading']) {
+    assert.ok(main.indexOf('id="estelle-release-heading"') < main.indexOf(`id="${id}"`), `release before ${id}`);
+  }
+  for (const destination of ['amazon_kindle', 'amazon_paperback']) {
+    assert.ok(release.includes(`data-analytics-destination="${destination}"`), `tracked ${destination}`);
+  }
+  assert.equal((release.match(/data-analytics-placement="home_estelle"/g) ?? []).length, 2);
+  assert.ok(release.includes('href="/novels/estelles-children#opening-heading"'), 'free sample');
+  assert.ok(main.includes('href="/bookshelf"'), 'Bookshelf remains discoverable');
+});
+
 test('Estelle’s Children shows the cover and buy link on each entry point with accurate release metadata', async () => {
   const buyUrl = 'https://www.amazon.com/dp/B0HQ8NL2SX';
   for (const path of ['/', '/books', '/books/estelles-children', '/novels/estelles-children']) {
@@ -197,7 +218,8 @@ test('Estelle’s Children shows the cover and buy link on each entry point with
     assert.ok(!/preorder|Releases November 30/i.test(body), `${path} must not read as a preorder`);
     if (path !== '/books') {
       assert.ok(body.includes('Magic is real, and it belongs to the dolls.'), `${path} approved hook`);
-      assert.ok(body.includes('Then Glitter decides magic should belong to everyone.'), `${path} approved synopsis`);
+      if (path !== '/') assert.ok(body.includes('Then Glitter decides magic should belong to everyone.'), `${path} approved synopsis`);
+      else assert.ok(body.includes('For every trans kid who finds Lady Estelle Extravaganza'), 'homepage approved short synopsis');
       assert.match(body, /<img[^>]+alt="Cover of Estelle’s Children by Austen Tucker:/);
       assert.ok(body.includes('estelles-children-approved-cover.webp'), `${path} approved cover`);
       assert.ok(!body.includes('228474b0414dc1feaebb962b008679b8d100548db8d396725aa92a2496a9baa9'), `${path} must not show the superseded cover`);

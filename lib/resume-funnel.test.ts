@@ -27,7 +27,9 @@ test('the homepage keeps one door to the work site and no résumé links', () =>
 test('the reader funnel keeps its homepage entry points', () => {
   const home = source('app/(frontend)/page.tsx');
 
-  assert.match(home, /<Link className=\{styles\.button\} href="\/start">Start Here/);
+  assert.match(home, /<Link className=\{styles\.button\} href="\/books\/estelles-children">Discover Estelle/);
+  assert.match(home, /<Link className=\{styles\.latestLink\} href="\/start">Start Here/);
+  assert.match(home, /href="\/bookshelf">Bookshelf/);
   assert.match(home, /<Link className=\{styles\.latestLink\} href="\/latest">Blog/);
   assert.match(home, /href="\/stories">All fiction/);
   assert.match(home, /href="\/essays">All essays/);

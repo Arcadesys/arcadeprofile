@@ -58,7 +58,8 @@ export default async function HomePage() {
           <h1 className={styles.title}>{SITE_PROMISE_LINE}</h1>
           <p className={styles.subhead}>{SITE_PROMISE_HEADLINE} Speculative fiction and essays by Austen Tucker.</p>
           <div className={styles.heroActions}>
-            <Link className={styles.button} href="/start">Start Here <span aria-hidden="true">→</span></Link>
+            <Link className={styles.button} href="/books/estelles-children">Discover Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
+            <Link className={styles.latestLink} href="/start">Start Here <span aria-hidden="true">→</span></Link>
             <Link className={styles.latestLink} href="/latest">Blog <span aria-hidden="true">→</span></Link>
           </div>
         </div>
@@ -81,6 +82,20 @@ export default async function HomePage() {
         </div>
       </header>
 
+      <section className={styles.release} aria-labelledby="estelle-release-heading">
+        <header className={styles.releaseHeader}>
+          <p className={styles.eyebrow}>Out now · ebook &amp; paperback</p>
+          <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
+        </header>
+        {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 420px) 96px, (max-width: 700px) 150px, 220px" /> : null}
+        <div className={styles.releaseCopy}>
+          {estelle.synopsis?.slice(0, 2).map((paragraph, index) => <p key={paragraph} className={index === 0 ? styles.releaseHook : undefined}>{paragraph}</p>)}
+          <p>{estelle.description}</p>
+          <BookActions book={estelle} placement="home_estelle" />
+          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
+        </div>
+      </section>
+
       <section className={styles.entryPaths} aria-labelledby="home-entry-paths-heading">
         <h2 id="home-entry-paths-heading">Choose what brought you here</h2>
         <ul>
@@ -88,7 +103,7 @@ export default async function HomePage() {
             <h3>Read fiction</h3>
             <p>Start <em>It Takes a Zoo</em> with “Cold Boot.”</p>
             <Link className={styles.entryPathAction} href="/novels/it-takes-a-zoo/cold-boot">Read Cold Boot <span aria-hidden="true">→</span></Link>
-            <p className={styles.entryPathMore}><Link href="/stories">All fiction</Link></p>
+            <p className={styles.entryPathMore}><Link href="/bookshelf">Bookshelf</Link><Link href="/stories">All fiction</Link></p>
           </li>
           <li>
             <h3>Read essays and columns</h3>
@@ -124,18 +139,6 @@ export default async function HomePage() {
             </div>
           </li>
         ))}</ol> : <p>No recent publications are available yet.</p>}
-      </section>
-
-      <section className={styles.release} aria-labelledby="estelle-release-heading">
-        {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 700px) 200px, 220px" /> : null}
-        <div className={styles.releaseCopy}>
-          <p className={styles.eyebrow}>Out now</p>
-          <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
-          {estelle.synopsis?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          <p>Out now in ebook and paperback.</p>
-          <BookActions book={estelle} placement="home_estelle" />
-          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
-        </div>
       </section>
 
       <section className={styles.signup} aria-labelledby="home-signup-heading">
