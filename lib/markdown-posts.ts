@@ -6,7 +6,7 @@ import { z } from 'zod';
 
 /**
  * This module intentionally uses Node's filesystem APIs. Keep it in server
- * code: Markdown files are the source of truth, not client-bundle data.
+ * code: Markdown content must stay on the server until its publication date.
  */
 
 export const DEFAULT_MARKDOWN_POSTS_DIRECTORY = path.join(process.cwd(), 'content', 'posts');
@@ -250,6 +250,23 @@ export function loadMarkdownPosts(options: LoadMarkdownPostsOptions = {}): Markd
       seenSlugs.set(parsed.data.slug, filePath);
       posts.push({ ...parsed.data, body: content.trim(), filePath });
     }
+  }
+
+  const scheduledMarkdown = options.contentDirectory === undefined
+    ? process.env.SCHEDULED_ESSAY_MARKDOWN
+    : undefined;
+  if (scheduledMarkdown) {
+    const { data, content } = matter(scheduledMarkdown);
+    const metadata = markdownPostFrontmatterSchema.parse(data);
+    const filePath = 'SCHEDULED_ESSAY_MARKDOWN';
+    if (!content.trim()) throw new Error(`${filePath} must have a nonempty Markdown body.`);
+    if (seenIds.has(metadata.id) || seenSlugs.has(metadata.slug)) {
+      throw new Error(`${filePath} duplicates a Markdown post id or slug.`);
+    }
+    if (!statSync(path.join(contentDirectory, metadata.group, MARKDOWN_GROUP_MANIFEST), { throwIfNoEntry: false })?.isFile()) {
+      throw new Error(`${filePath} refers to a missing group manifest.`);
+    }
+    posts.push({ ...metadata, body: content.trim(), filePath });
   }
 
   return posts.sort(compareMarkdownPosts);

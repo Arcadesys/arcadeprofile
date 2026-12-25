@@ -40,8 +40,10 @@ prints a figure line. Browse it locally at `/media` (404 in production). In post
 Markdown, a standalone `![alt](url "caption")` line renders as a captioned figure.
 
 Frontmatter is strict and validated by `lib/markdown-posts.ts`.
-`publishDate` is the only public visibility control. Future-dated files require
-a later commit/deployment; there is no scheduler or preview-token backend.
+`publishDate` is the only public visibility control. To stage one essay privately
+for timed release, set `SCHEDULED_ESSAY_MARKDOWN` in the production deployment
+with the full Markdown and frontmatter. Readers see it at the specified instant
+on request-time surfaces. Keep the slot clear before committing the same essay.
 
 The essay groups are defined in `lib/newsletter-post.ts`. Do not add chat
 fiction to the essay/project index. Independent fiction stays in the portfolio,

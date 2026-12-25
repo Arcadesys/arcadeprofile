@@ -34,6 +34,14 @@ test('renders underscore emphasis and accessible privacy-enhanced YouTube embeds
   assert.equal(markdownToPlaintext(markdown).endsWith('Watch Katsura Sunshine explain the idea.'), true);
 });
 
+test('links full-length YouTube embeds to the watch page', () => {
+  const markdown = '@[youtube-watch](zCWjoe5nzWI "Watch the premiere")';
+  const html = markdownToSafeHtml(markdown, { allowEmbeds: true });
+  assert.match(html, /href="https:\/\/www\.youtube\.com\/watch\?v=zCWjoe5nzWI"/);
+  assert.match(html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/zCWjoe5nzWI"/);
+  assert.equal(markdownToPlaintext(markdown), 'Watch the premiere');
+});
+
 test('produces readable plaintext for teasers', () => {
   assert.equal(markdownToPlaintext('## Hello\n\nRead [this](https://example.test) **now**.'), 'Hello Read this now.');
 });

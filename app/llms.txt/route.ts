@@ -2,7 +2,7 @@ import { loadMarkdownGroups, loadMarkdownPosts, selectPublicMarkdownPosts } from
 import { buildLlmsIndex } from '@/lib/llms';
 import { SITE_URL } from '@/lib/site-url';
 
-export const dynamic = 'force-static';
+export const dynamic = 'force-dynamic';
 
 export function GET(): Response {
   const body = buildLlmsIndex(

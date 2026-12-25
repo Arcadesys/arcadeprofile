@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { connection } from 'next/server';
 
 import BookActions from '@/app/components/BookActions';
 
@@ -41,6 +42,7 @@ export const metadata: Metadata = {
 };
 
 export default async function HomePage() {
+  if (process.env.SCHEDULED_ESSAY_MARKDOWN) await connection();
   const [posts, urlMap, readingCatalog] = await Promise.all([getAllPosts(), buildPostUrlMap(), getReadingCatalog()]);
   const recentPosts = posts.filter((post) => urlMap.has(post.slug)).slice(0, RECENT_POSTS_MAX).map((post) => {
     const location = urlMap.get(post.slug)!;
