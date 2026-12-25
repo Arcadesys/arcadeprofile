@@ -45,3 +45,22 @@ test('preview email marks eligible links as QA and preserves external and transa
   assert.match(result.htmlBody, /href="\/lead-magnets\/carl\.pdf"/);
   assert.match(result.textBody, /utm_campaign=analytics-verification/);
 });
+
+ test('production newsletter tags direct Amazon links in HTML and plain text', () => {
+  const result = buildPostNewsletterContent({ title: 'Book', slug: 'book', group: { slug: 'arcade-blog' }, markdownBody: '[Book](https://www.amazon.com/dp/B0HQ8NL2SX)' }, 'https://www.thearcades.me');
+  const expected = 'https://www.amazon.com/dp/B0HQ8NL2SX?maas=maas_adg_3FB55DA2FDB72E01860112FCF7960851_afap_abs&ref_=aa_maas&tag=maas';
+  assert.ok(result.htmlBody.includes(expected.replace(/&/g, '&amp;')));
+  assert.ok(result.textBody.includes(expected));
+});
+
+ test('newsletter reuses already-issued email URLs without double-escaping and previews safely', () => {
+  const url = 'https://www.amazon.com/dp/B0HQ8NL2SX?maas=maas_adg_3FB55DA2FDB72E01860112FCF7960851_afap_abs&ref_=aa_maas&tag=maas';
+  const post = { title: 'Book', slug: 'book', group: { slug: 'arcade-blog' }, markdownBody: `[Book](${url})` };
+  const production = buildPostNewsletterContent(post, 'https://www.thearcades.me');
+  assert.ok(production.htmlBody.includes(url.replace(/&/g, '&amp;')));
+  assert.ok(production.textBody.includes(url));
+  const preview = buildPostNewsletterContent(post, 'https://www.thearcades.me', { preview: true });
+  assert.doesNotMatch(preview.htmlBody, /maas_adg_/);
+  assert.doesNotMatch(preview.textBody, /maas_adg_/);
+  assert.ok(preview.textBody.includes('https://www.amazon.com/dp/B0HQ8NL2SX'));
+});

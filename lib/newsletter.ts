@@ -1,7 +1,8 @@
+import { isKnownAmazonPromotionHref } from './amazon-attribution';
 import { markdownToPlaintext, markdownToSafeHtml } from './markdown-render';
 import { buildPostUrl } from './post-url';
 import { SITE_URL } from './site-url';
-import { tagPublicEmailLink, tagPublishedEssayLink } from './email-campaign-links';
+import { tagEmailPublishingLink, tagPublishedEssayLink } from './email-campaign-links';
 
 export type NewsletterContent = {
   htmlBody: string;
@@ -57,8 +58,11 @@ export function buildPostNewsletterContent(
   const escapedExcerpt = excerpt ? escapeHtml(excerpt) : '';
   // Only anchors emitted by the safe Markdown renderer, not images or raw HTML.
   const contentHtml = markdownToSafeHtml(post.markdownBody).replace(/<a href="([^"]+)"/g, (original, href: string) => {
-    const tagged = tagPublicEmailLink(href, campaign, post.slug);
-    return tagged === href ? original : `<a href="${escapeHtml(tagged)}"`;
+    // The Markdown renderer escapes ampersands twice in existing hrefs.
+    // Decode only for exact-match lookup; preserve original markup if no match.
+    const decoded = href.replace(/&amp;amp;/g, '&').replace(/&amp;/g, '&');
+    const tagged = tagEmailPublishingLink(decoded, campaign, post.slug);
+    return tagged === decoded && !isKnownAmazonPromotionHref(decoded) ? original : `<a href="${escapeHtml(tagged)}"`;
   });
   const hero = post.hero ?? (
     post.group.image
@@ -90,7 +94,11 @@ export function buildPostNewsletterContent(
     textBody: [
       post.title,
       excerpt,
-      markdownToPlaintext(post.markdownBody),
+      markdownToPlaintext(post.markdownBody, (href) => {
+        const tagged = tagEmailPublishingLink(href, campaign, post.slug);
+        // Preserve the existing plain-text behavior except for changed Amazon links.
+        return isKnownAmazonPromotionHref(href) ? tagged : undefined;
+      }),
       `Read on the site: ${postUrl}`,
     ].filter(Boolean).join('\n\n'),
   };

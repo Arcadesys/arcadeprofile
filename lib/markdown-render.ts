@@ -131,15 +131,21 @@ export function markdownToSafeHtml(markdown: string, options: { allowEmbeds?: bo
   return blocks.join('\n');
 }
 
-export function markdownToPlaintext(markdown: string): string {
+export function markdownToPlaintext(markdown: string, linkTarget?: (href: string) => string | undefined): string {
+  const targets: string[] = [];
   return markdown
     .replace(/@\[youtube(?:-watch)?\]\([A-Za-z0-9_-]{11} "([^"\n]+)"\)/g, '$1')
     .replace(/!\[([^\]]*)\]\([^\s)]*(?:\s+"[^"\n]*")?\)/g, '$1')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')
+    .replace(/\[([^\]]+)\]\(([^)]*)\)/g, (_match, label: string, href: string) => {
+      const target = linkTarget?.(href);
+      if (!target) return label;
+      return `${label} (\uE100${targets.push(target) - 1}\uE101)`;
+    })
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/^\s*(?:-|\d+\.)\s+/gm, '')
     .replace(/[*_`~]/g, '')
     .replace(/\s+/g, ' ')
-    .trim();
+    .trim()
+    .replace(/\uE100(\d+)\uE101/g, (token, index: string) => targets[Number(index)] ?? token);
 }
