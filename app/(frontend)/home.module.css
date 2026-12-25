@@ -3,9 +3,12 @@
   margin: 0 auto;
   padding: 0 0 4rem;
   color: var(--fg);
-  font-size: 1.0625rem;
+  font-size: 1.25rem;
   line-height: 1.55;
 }
+
+/* 20px paragraphs by default, still scaled by the reader's text-size setting. */
+:global(html[data-reading-scale]) .main p { font-size: calc(1.25rem * var(--reading-scale, 1)) !important; }
 
 .main a:hover { text-shadow: none; }
 .main a:focus-visible { outline: 3px solid var(--fg); outline-offset: 4px; }
@@ -20,32 +23,37 @@
   text-transform: uppercase;
 }
 
-/* ── Hero ───────────────────────────────────────────────── */
+/* ── Hero: the book, both prices, then the free story ───── */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 2.5rem 3.5rem;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 2rem 3rem;
   align-items: center;
-  padding: clamp(3rem, 8vw, 6rem) 0;
+  padding: 1.25rem 0 2.5rem;
 }
 
-.heroCopy { display: grid; gap: 1.25rem; min-width: 0; }
-.byline { color: var(--accent); }
+.heroCopy { display: grid; gap: .75rem; min-width: 0; }
+.heroCopy > div:not(.heroSignup) { margin-top: 0; }
+.heroCopy div a[data-analytics-destination='amazon_paperback'] { background: transparent; color: var(--fg); }
+.heroSignup input { border-color: var(--fg); }
+.byline { color: var(--accent); letter-spacing: 0; text-transform: none; font-size: 1.25rem; }
 
 .title {
   margin: 0;
   font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: clamp(2.75rem, 7vw, 5.25rem);
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
   font-weight: 700;
-  letter-spacing: .005em;
-  line-height: .98;
+  line-height: 1;
   text-transform: uppercase;
   text-wrap: balance;
 }
 
-.subhead { max-width: 34em; margin: 0; color: var(--fg-muted); font-size: 1.1875rem; }
+.subhead { max-width: 34em; margin: 0; color: var(--fg); font-size: 1.25rem; }
 
-.heroActions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.75rem; margin-top: .5rem; }
+.heroSignup { padding: 1rem 1.25rem; border: 3px solid var(--fg); border-radius: 12px; }
+.heroSignup > p { margin: 0 0 .5rem; font-size: 1.25rem; font-weight: 700; }
+
+.heroCover { display: block; width: 100%; max-width: 380px; height: auto; justify-self: center; border-radius: 6px; }
 
 .button {
   display: inline-flex;
@@ -80,7 +88,15 @@
 
 /* ── Entry paths ────────────────────────────────────────── */
 .entryPaths { padding: 2.5rem 0 3.5rem; border-top: 1px solid var(--border); }
-.entryPaths h2 { margin-bottom: 1.5rem; color: var(--fg-faint); }
+.entryPaths h2 {
+  margin-bottom: .5rem;
+  font-family: var(--font-barlow-condensed), sans-serif;
+  font-size: 2.75rem;
+  line-height: 1;
+  letter-spacing: 0;
+}
+.entryIntro { margin: 0 0 1.5rem; }
+.entryPaths > a { margin-top: 2rem; }
 .entryPaths ul {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -98,7 +114,7 @@
   line-height: 1.1;
   text-transform: uppercase;
 }
-.entryPaths p { margin: 0; color: var(--fg-muted); }
+.entryPaths li p { margin: 0; color: var(--fg); }
 
 .entryPathAction {
   display: inline-flex;
@@ -172,50 +188,34 @@
   .button { width: 100%; justify-content: center; }
 }
 
-/* ── Carl gift signup ─────────────────────────────────────── */
+/* ── Carl gift ──────────────────────────────────────────── */
 .signup {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(280px, .95fr);
-  gap: .5rem 2rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 2rem;
+  align-items: center;
   padding: 3rem 0 3.5rem;
   border-top: 1px solid var(--border);
 }
-.signup .eyebrow { grid-column: 1 / -1; }
+.signupCopy { display: grid; justify-items: start; gap: .75rem; }
 .signup h2 {
   margin: 0;
   font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  font-size: 2.75rem;
   line-height: 1.1;
+  text-transform: uppercase;
 }
-.signupCopy { grid-column: 1; margin: 0; color: var(--fg-muted); }
-.signup form { grid-column: 2; grid-row: 2 / span 2; }
+.signupCopy p { margin: 0; }
 
-@media (max-width: 700px) {
+@media (max-width: 800px) {
   .signup { grid-template-columns: minmax(0, 1fr); }
-  .signupCopy, .signup form { grid-column: 1; grid-row: auto; }
+  .heroCover { order: -1; max-width: 130px; }
 }
 
-/* ── Estelle's Children release ───────────────────────────── */
-.release {
-  display: grid;
-  grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(1.25rem, 3vw, 2.5rem);
-  padding: 3rem 0 3.5rem;
-  border-top: 1px solid var(--border);
-}
-.release h2 {
-  margin: .5rem 0 0;
-  font-family: var(--font-barlow-condensed), sans-serif;
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  line-height: 1.1;
-}
-.releaseCopy { display: grid; gap: .75rem; min-width: 0; }
-.releaseCopy > p:not(.eyebrow) { max-width: 40em; margin: 0; color: var(--fg-muted); }
-.releaseCover { display: block; width: 100%; height: auto; border-radius: 6px; }
-
-@media (max-width: 700px) {
-  .release { grid-template-columns: minmax(0, 1fr); }
-  .releaseCover { width: min(100%, 200px); }
+/* Email field and button share a row so the whole offer fits the first screen. */
+@media (min-width: 801px) {
+  .heroSignup form { width: 100%; grid-template-columns: minmax(0, 1fr) auto; align-items: end; }
+  .heroSignup form > * { grid-column: 1 / -1; }
+  .heroSignup form > div:first-of-type { grid-column: 1; grid-row: 1; }
+  .heroSignup form > button[type='submit'] { grid-column: 2; grid-row: 1; }
 }

@@ -11,7 +11,7 @@ import SubscriptionForm from '@/app/components/SubscriptionForm';
 import { buildPostDiscoveryUrl } from '@/lib/post-canonical';
 import { getAllPosts, buildPostUrlMap } from '@/lib/blog';
 import { formatSiteDate } from '@/lib/site-time';
-import { SITE_NAME, SITE_PROMISE, SITE_PROMISE_HEADLINE, SITE_PROMISE_LINE } from '@/lib/site-brand';
+import { SITE_NAME, SITE_PROMISE_HEADLINE, SITE_PROMISE_LINE } from '@/lib/site-brand';
 import { SITE_URL } from '@/lib/site-url';
 import { ZOO_FEATURED_COLLECTION } from '@/lib/zoo-collection-meta';
 import { getBook } from '@/data/books';
@@ -54,35 +54,30 @@ export default async function HomePage() {
     <main id="arcades-home" className={styles.main}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.byline}>Stories by Austen Tucker</p>
-          <h1 className={styles.title}>{SITE_PROMISE_LINE}</h1>
-          <p className={styles.subhead}>{SITE_PROMISE_HEADLINE} Speculative fiction and essays by Austen Tucker.</p>
-          <div className={styles.heroActions}>
-            <Link className={styles.button} href="/start">Start Here <span aria-hidden="true">→</span></Link>
-            <Link className={styles.latestLink} href="/latest">Blog <span aria-hidden="true">→</span></Link>
+          <p className={styles.byline}>Out now: Estelle&apos;s Children, by Austen Tucker</p>
+          <h1 className={styles.title}>{estelle.synopsis?.[0]}</h1>
+          <p className={styles.subhead}>A novel about trans inheritance, chosen family, and what happens when the people who opened the door become the ones holding the keys.</p>
+          <BookActions book={estelle} purchaseOnly placement="home_estelle" />
+          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
+          <div className={styles.heroSignup} id="carl-signup">
+            <p>Not ready to buy? Get the story “Carl” free.</p>
+            <SubscriptionForm
+              source="home-hero"
+              audiences={['all']}
+              updateMode="add"
+              magnet="carl"
+              presentation="compact"
+              showGiftDetails={false}
+              submitLabel="Get Carl free"
+            />
           </div>
         </div>
-        <div className={styles.portrait}>
-          <picture>
-            <source
-              type="image/webp"
-              srcSet={`${moxieHero480.src} 480w, ${moxieHero960.src} 960w, ${moxieHero1536.src} 1536w`}
-              sizes="(max-width: 800px) 100vw, 35vw"
-            />
-            <img
-              src={moxieHero960.src}
-              alt="Moxie, an orange fox with purple glasses and a magenta forelock, sits and glances to the side."
-              width="1536"
-              height="1024"
-              decoding="async"
-              fetchPriority="high"
-            />
-          </picture>
-        </div>
+        {estelle.coverImage ? <Image className={styles.heroCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 800px) 140px, 380px" loading="eager" fetchPriority="high" /> : null}
       </header>
 
       <section className={styles.entryPaths} aria-labelledby="home-entry-paths-heading">
-        <h2 id="home-entry-paths-heading">Choose what brought you here</h2>
+        <h2 id="home-entry-paths-heading">{SITE_PROMISE_LINE}</h2>
+        <p className={styles.entryIntro}>{SITE_PROMISE_HEADLINE} Speculative fiction and essays by Austen Tucker. Choose what brought you here.</p>
         <ul>
           <li>
             <h3>Read fiction</h3>
@@ -104,6 +99,7 @@ export default async function HomePage() {
             </a>
           </li>
         </ul>
+        <Link className={styles.button} href="/start">Start Here <span aria-hidden="true">→</span></Link>
       </section>
 
       <div className={styles.resume}>
@@ -126,33 +122,32 @@ export default async function HomePage() {
         ))}</ol> : <p>No recent publications are available yet.</p>}
       </section>
 
-      <section className={styles.release} aria-labelledby="estelle-release-heading">
-        {estelle.coverImage ? <Image className={styles.releaseCover} src={estelle.coverImage} alt={estelle.coverAlt ?? `Cover of ${estelle.title}.`} width={900} height={1440} sizes="(max-width: 700px) 200px, 220px" /> : null}
-        <div className={styles.releaseCopy}>
-          <p className={styles.eyebrow}>Out now</p>
-          <h2 id="estelle-release-heading">Estelle&apos;s Children</h2>
-          {estelle.synopsis?.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
-          <p>Out now in ebook and paperback.</p>
-          <BookActions book={estelle} placement="home_estelle" />
-          <Link className={styles.entryPathAction} href="/books/estelles-children">Explore Estelle&apos;s Children <span aria-hidden="true">→</span></Link>
-        </div>
-      </section>
+      <FeaturedCollectionCard collection={ZOO_FEATURED_COLLECTION} placement="home" />
 
       <section className={styles.signup} aria-labelledby="home-signup-heading">
-        <p className={styles.eyebrow}>A free story for your inbox</p>
-        <h2 id="home-signup-heading">Get <em>Carl</em> free</h2>
-        <p className={styles.signupCopy}>{SITE_PROMISE}</p>
-        <SubscriptionForm
-          source="home-hero"
-          audiences={['all']}
-          updateMode="add"
-          magnet="carl"
-          presentation="compact"
-          submitLabel="Get Carl free"
-        />
+        <div className={styles.portrait}>
+          <picture>
+            <source
+              type="image/webp"
+              srcSet={`${moxieHero480.src} 480w, ${moxieHero960.src} 960w, ${moxieHero1536.src} 1536w`}
+              sizes="(max-width: 800px) 100vw, 30rem"
+            />
+            <img
+              src={moxieHero960.src}
+              alt="Moxie, an orange fox with purple glasses and a magenta forelock, sits and glances to the side."
+              width="1536"
+              height="1024"
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
+        </div>
+        <div className={styles.signupCopy}>
+          <h2 id="home-signup-heading">Get <em>Carl</em> free</h2>
+          <p>An aging android who only knows how to keep working. PDF and EPUB, free with your signup.</p>
+          <a className={styles.button} href="#carl-signup">Sign up above <span aria-hidden="true">↑</span></a>
+        </div>
       </section>
-
-      <FeaturedCollectionCard collection={ZOO_FEATURED_COLLECTION} placement="home" />
     </main>
   );
 }

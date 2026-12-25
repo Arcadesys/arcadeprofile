@@ -26,6 +26,7 @@ export type SubscriptionFormProps = {
   magnet?: Magnet;
   presentation?: 'default' | 'compact';
   showPreferences?: boolean;
+  showGiftDetails?: boolean;
   submitLabel?: string;
   successMessage?: string;
   postSuccessDownload?: Download;
@@ -69,6 +70,7 @@ function EnabledSubscriptionForm({
   magnet,
   presentation = 'default',
   showPreferences = false,
+  showGiftDetails = true,
   submitLabel = 'Subscribe',
   successMessage = 'Check your inbox to confirm your subscription.',
   postSuccessDownload,
@@ -174,7 +176,7 @@ function EnabledSubscriptionForm({
 
   return (
     <form className={`${styles.form} ${presentation === 'compact' ? styles.compact : ''}`} onSubmit={submit} noValidate={false}>
-      {gift ? (
+      {gift && showGiftDetails ? (
         <div className={styles.gift}>
           <p><strong>{gift.offerLabel}: {gift.title}</strong></p>
           <p>{gift.description}</p>

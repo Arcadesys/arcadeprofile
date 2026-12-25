@@ -28,7 +28,7 @@ test('the reader funnel keeps its homepage entry points', () => {
   const home = source('app/(frontend)/page.tsx');
 
   assert.match(home, /<Link className=\{styles\.button\} href="\/start">Start Here/);
-  assert.match(home, /<Link className=\{styles\.latestLink\} href="\/latest">Blog/);
+  assert.match(home, /<Link className=\{styles\.latestLink\} href="\/latest">Read the whole blog/);
   assert.match(home, /href="\/stories">All fiction/);
   assert.match(home, /href="\/essays">All essays/);
 });
