@@ -169,6 +169,34 @@ test('homepage Amazon book clicks retain only fixed placement and format labels'
   }
 });
 
+test("Estelle's Children purchase intent retains exact placement and edition across both sanitizer passes", () => {
+  for (const [path, placement] of [
+    ['/', 'home_estelle'], ['/novels/estelles-children', 'estelle_preview'],
+    ['/books/estelles-children', 'estelle_detail'], ['/books', 'estelle_shelf'],
+  ]) {
+    for (const [asin, destination_kind] of [
+      ['B0HQ8NL2SX', 'amazon_kindle'], ['B0HQ8SNBPK', 'amazon_paperback'],
+    ]) {
+      const input = { $current_url: site + path, href: `https://www.amazon.com/dp/${asin}?tag=private#offer`, destination_kind, placement };
+      const sanitized = sanitizeAnalyticsPayload(payload('site link clicked', input), 'sitewide');
+      assert.equal(sanitized?.properties.destination_kind, destination_kind);
+      assert.equal(sanitized?.properties.placement, placement);
+      assert.equal(sanitized?.properties.href, undefined);
+      assert.deepEqual(sanitizeAnalyticsPayload(sanitized, 'sitewide'), sanitized);
+      for (const invalid of [
+        { placement: 'footer' }, { $current_url: site + '/stories' },
+        { href: 'https://www.amazon.com/dp/B0HM8J2Z87' },
+        { href: 'https://evil.test/dp/' + asin },
+        { destination_kind: destination_kind === 'amazon_kindle' ? 'amazon_paperback' : 'amazon_kindle' },
+      ]) {
+        const result = sanitizeAnalyticsPayload(payload('site link clicked', { ...input, ...invalid }), 'sitewide');
+        assert.equal(result?.properties.destination_kind, undefined);
+        assert.equal(result?.properties.placement, undefined);
+      }
+    }
+  }
+});
+
 test('MFF events preserve numeric milestones and exact public labels with separate property allowlists', () => {
   const mff = (event: string, properties: Record<string, unknown> = {}) => sanitizeAnalyticsPayload(payload(event, { $current_url: `${site}/mff?secret#token`, ...properties }), 'mff_manifesto');
   for (const percent of [25, 50, 75, 90, 100]) assert.equal(mff('mff scroll reached', { percent })?.properties.percent, percent);
