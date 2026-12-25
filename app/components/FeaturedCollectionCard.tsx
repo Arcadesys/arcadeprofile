@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import type { FeaturedCollectionMetadata } from '@/lib/zoo-collection-meta';
+import { websiteAmazonHref } from '@/lib/amazon-attribution';
 
 import styles from './FeaturedCollectionCard.module.css';
 
@@ -72,7 +73,7 @@ export default function FeaturedCollectionCard({ collection, placement }: Props)
         <div className={styles.actions}>
           <Link className={styles.primaryAction} href={primaryAction.href}>{primaryAction.label}</Link>
           <Link className={styles.secondaryAction} href={secondaryAction.href}>{secondaryAction.label}</Link>
-          {isPurchaseUrl(collection.purchaseAction?.href) ? <a className={styles.secondaryAction} href={collection.purchaseAction.href} target="_blank" rel="noreferrer">Buy the paperback <span aria-hidden="true">→</span></a> : null}
+          {isPurchaseUrl(collection.purchaseAction?.href) ? <a className={styles.secondaryAction} href={websiteAmazonHref(collection.purchaseAction.href)} target="_blank" rel="noreferrer">Buy the paperback <span aria-hidden="true">→</span></a> : null}
           {incentiveAction ? <Link className={styles.secondaryAction} href={incentiveAction.href}>{incentiveAction.label}</Link> : null}
         </div>
       </div>

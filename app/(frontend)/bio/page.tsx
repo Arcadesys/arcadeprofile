@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { SITE_NAME } from '@/lib/site-brand';
+import { websiteAmazonHref } from '@/lib/amazon-attribution';
 import Link from 'next/link';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
 import StartReadingShelf from '@/app/components/StartReadingShelf';
@@ -212,7 +213,7 @@ export default async function BioPage() {
             </li>
             <li style={{ marginBottom: '0.6rem', lineHeight: 1.6 }}>
               <strong>
-                <a href="https://www.amazon.com/Fuzzy-Place-Stories-Shaped-Subculture-ebook/dp/B00H7K7EYQ" target="_blank" rel="noopener noreferrer">
+                <a href={websiteAmazonHref('https://www.amazon.com/dp/B00H7K7EYQ')} target="_blank" rel="noopener noreferrer">
                   A Fuzzy Place
                 </a>
               </strong>{' '}

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { CREATIVE_ORIGINALS_WITH_WORK_COPIES } from './post-canonical-originals.fixture';
 import { sanitizeAnalyticsPayload, sanitizeEntryContext, sanitizeReaderProperties } from './analytics-payload';
 import { readAnalyticsSession } from './analytics-session';
+import { websiteAmazonHref } from './amazon-attribution';
 
 const id = '9e833036-9f38-44d9-9d26-3d9c1b332f94';
 const site = 'https://www.thearcades.me';
@@ -260,4 +261,18 @@ test('catalog outbound rejects unknown URLs and forged minimized or mislabeled t
     const result = sanitizeAnalyticsPayload(payload('site link clicked', { $current_url: site + '/books', ...input }), 'sitewide');
     assert.equal(result?.properties.catalog_book, undefined);
   }
+});
+
+test('Amazon Attribution tags stay on the destination URL and never enter event receipts', () => {
+  const href = websiteAmazonHref('https://www.amazon.com/dp/B0HQ8NL2SX');
+  const sanitized = sanitizeAnalyticsPayload(payload('site link clicked', {
+    $current_url: site + '/books/estelles-children',
+    href, placement: 'estelle_detail', destination_kind: 'amazon_kindle',
+  }), 'sitewide');
+  assert.ok(sanitized);
+  assert.equal(sanitized.properties.catalog_book, 'estelles-children');
+  assert.equal(sanitized.properties.catalog_destination, 'amazon_kindle');
+  assert.equal(sanitized.properties.destination_kind, 'amazon_kindle');
+  assert.doesNotMatch(JSON.stringify(sanitized), /maas|aa_maas|B0HQ8NL2SX/);
+  assert.deepEqual(sanitizeAnalyticsPayload(sanitized, 'sitewide'), sanitized);
 });

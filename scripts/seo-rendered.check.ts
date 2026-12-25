@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { SITE_URL } from '../lib/site-url';
 import { COLLECTION } from '../lib/collection';
+import { websiteAmazonHref } from '../lib/amazon-attribution';
+
+const htmlPurchaseHref = (href: string) => websiteAmazonHref(href).replace(/&/g, '&amp;');
 
 const BASE = (process.env.SEO_BASE_URL ?? 'http://localhost:3000').replace(/\/$/, '');
 
@@ -142,8 +145,8 @@ test('every free story points to the book above the story and before newsletter 
     assert.equal(status, 200);
     assert.match(body, /From the collection/);
     assert.match(body, /href="\/books\/this-is-what-i-do-for-fun">Buy<\/a>/);
-    assert.match(body, /href="https:\/\/www.amazon.com\/dp\/B0HM8J2Z87"/);
-    assert.match(body, /href="https:\/\/www.amazon.com\/dp\/B0HMFDFVNH"/);
+    assert.ok(body.includes(`href="${htmlPurchaseHref('https://www.amazon.com/dp/B0HM8J2Z87')}"`));
+    assert.ok(body.includes(`href="${htmlPurchaseHref('https://www.amazon.com/dp/B0HMFDFVNH')}"`));
     assert.doesNotMatch(body, /Paperback coming soon/);
     assert.ok(body.indexOf('id="story-book-heading"') < body.indexOf('id="end-of-piece-subscribe-heading"'));
     assert.doesNotMatch(body, /All seven stories/);
@@ -205,7 +208,7 @@ test('Estelle’s Children shows the cover and buy link on each entry point with
       'https://www.goodreads.com/book/show/263161931-estelle-s-children',
       'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions',
       '/novels/estelles-children#opening-heading',
-    ]) assert.ok(body.includes(`href="${url}"`), `${path} should link to ${url}`);
+    ]) assert.ok(body.includes(`href="${htmlPurchaseHref(url)}"`), `${path} should link to ${url}`);
     assert.ok(body.includes('Get Broomsticks free by email'));
   }
   const { body } = await get('/books/estelles-children');
