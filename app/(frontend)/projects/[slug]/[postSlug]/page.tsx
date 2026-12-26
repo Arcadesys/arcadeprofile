@@ -231,7 +231,7 @@ export default async function ProjectPostPage({ params }: Props) {
                 <p>One essay a month, sent to your inbox.</p>
               </div>
               <div className={queerColumnsStyles.signupForm}>
-                <SubscriptionForm source="post" audiences={['queer-columns']} updateMode="add" submitLabel="Send confirmation email" successMessage="Check your inbox to confirm your subscription." />
+                <SubscriptionForm source="post" audiences={['queer-columns']} updateMode="add" magnet="carl" submitLabel="Send confirmation email" successMessage="Check your inbox to confirm your subscription." />
               </div>
             </section>
           )}

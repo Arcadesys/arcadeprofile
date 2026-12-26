@@ -38,8 +38,16 @@ function assertRealFiles(gift: SubscriberGift) {
   }
 }
 
-test('the homepage offers the opening story while bio and subscribe retain Carl', () => {
-  for (const page of ['app/(frontend)/subscribe/page.tsx', 'app/(frontend)/bio/page.tsx']) {
+test('every signup outside the Estelle pages offers Carl; the homepage offers the opening story', () => {
+  for (const page of [
+    'app/(frontend)/subscribe/page.tsx',
+    'app/(frontend)/bio/page.tsx',
+    'app/(frontend)/latest/page.tsx',
+    'app/(frontend)/queercolumns/page.tsx',
+    'app/(frontend)/projects/[slug]/[postSlug]/page.tsx',
+    'app/components/EndOfPieceSubscribe.tsx',
+    'app/components/FooterSubscribe.tsx',
+  ]) {
     const source = fs.readFileSync(path.join(process.cwd(), page), 'utf8');
     assert.match(source, /magnet="carl"/, page);
     assert.doesNotMatch(source, /magnet="subscriber-exclusive"/, page);

@@ -136,7 +136,7 @@ export default async function QueerColumnsPage() {
               <p>One essay a month. Queer Columns is its own email topic.</p>
             </div>
             <div className={styles.signupForm}>
-              <SubscriptionForm source="projects" audiences={['queer-columns']} updateMode="add" submitLabel="Send confirmation email" successMessage="Check your inbox to confirm your subscription." />
+              <SubscriptionForm source="projects" audiences={['queer-columns']} updateMode="add" magnet="carl" submitLabel="Send confirmation email" successMessage="Check your inbox to confirm your subscription." />
               <Link className={styles.signupLink} href="/subscribe">Choose from all email topics <span aria-hidden="true">→</span></Link>
             </div>
           </section>

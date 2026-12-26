@@ -12,8 +12,9 @@ node --test scripts/promo-link.test.mjs
 ```
 
 Destination keys are `estelles-children` (book detail), `estelles-preview`
-(preview and signup), `this-is-what-i-do-for-fun` (book detail), and
-`it-takes-a-zoo` (public first draft). Add future titles only once an eligible
+(preview and signup), `this-is-what-i-do-for-fun` (book detail),
+`it-takes-a-zoo` (public first draft), and `free-story` (the signup page, which offers Carl;
+use it for profile bios). Add future titles only once an eligible
 public destination exists. Sources are threads, instagram, linkedin, resend,
 and partner. Content identifies a *public creative*, e.g. a post slug or date;
 never use a person, recipient, email address, or private token as a label.
