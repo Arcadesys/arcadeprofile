@@ -155,10 +155,11 @@ export async function sendVerificationEmail(input: { email: string; token: strin
     .filter((audience) => !selectedAudiences.has('all') || (audience !== 'fiction' && audience !== 'essays'))
     .map((audience) => audience === 'all' ? 'All writing (fiction and essays)' : labels[audience]);
   const verifyUrl = `${site}/subscribe/verify#${input.token}`;
-  const html = `<p>You requested email updates from The Arcades.</p><p><strong>Your topics:</strong> ${selected.join(', ')}.</p><p>To start receiving them, confirm your request:</p><p><a href="${verifyUrl}">Confirm my subscription</a></p><p>This link expires in 24 hours. We will not send a second confirmation email.</p><p>If you didn’t make this request, ignore this message. We won’t add these choices from it.</p>`;
-  const text = `You requested email updates from The Arcades.\n\nYour topics: ${selected.join(', ')}.\n\nTo start receiving them, confirm your request:\n${verifyUrl}\n\nThis link expires in 24 hours. We will not send a second confirmation email.\n\nIf you didn’t make this request, ignore this message. We won’t add these choices from it.`;
+  // Large type, real contrast and one oversized link: this is the only step that adds a reader to the list.
+  const html = `<div style="font:20px/1.6 Arial,sans-serif;color:#111;background:#fff"><p>You asked for emails from Austen Tucker at The Arcades. You are not on the list until you confirm.</p><p><a href="${verifyUrl}" style="display:inline-block;padding:16px 28px;background:#111;color:#fff;font-size:22px;font-weight:bold;text-decoration:underline">Confirm my subscription</a></p><p>The page that opens has one button. Press it and you are done.</p><p><strong>Your topics:</strong> ${selected.join(', ')}.</p><p>This link expires in 24 hours. We will not send a second confirmation email.</p><p>If you didn’t make this request, ignore this message. We won’t add these choices from it.</p></div>`;
+  const text = `You asked for emails from Austen Tucker at The Arcades. You are not on the list until you confirm.\n\nConfirm my subscription:\n${verifyUrl}\n\nThe page that opens has one button. Press it and you are done.\n\nYour topics: ${selected.join(', ')}.\n\nThis link expires in 24 hours. We will not send a second confirmation email.\n\nIf you didn’t make this request, ignore this message. We won’t add these choices from it.`;
   await sendMail({
-    to: input.email, subject: 'Confirm your updates from The Arcades', html, text,
+    to: input.email, subject: 'One step left: confirm your emails from Austen Tucker', html, text,
     category: 'signup-verification', disableTracking: true,
     // Stable per challenge; neither a raw token nor an address reaches provider metadata.
     idempotencyKey: `signup-verification/${createHash('sha256').update(input.token).digest('hex')}`,

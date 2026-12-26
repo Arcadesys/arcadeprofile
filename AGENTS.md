@@ -95,7 +95,7 @@ applies to imports, syndication, migrations, and republication. Decision record:
 
 `/api/subscribe` performs a read-only Resend Contacts status check, then stores an AES-GCM encrypted email and selected topics in a 24-hour Upstash challenge and sends one first-party verification email. It makes no provider writes until the reader explicitly confirms by POST. Confirm creates or updates the Resend contact as subscribed and opts in only the selected Topics; topic changes are additive. Existing unsubscribed/suppressed contacts are never resubscribed. The keyed ten-minute Redis cooldown prevents repeat verification sends after ambiguous provider responses.
 
-The signed verification token is carried in the URL fragment and cleared before rendering; only the explicit button POST can claim it. The Redis record keeps the Resend contact ID and selected preferences for up to 30 days, never plaintext email. There is no second confirmation email and no reconciliation cron. Configure `RESEND_API_KEY` (domain-restricted Sending access for `mail.thearcades.me`) and `RESEND_CONTACTS_API_KEY` (Full access: Contacts, Topics, Suppressions, and Broadcasts), `RESEND_TOPIC_*_ID`, `RESEND_SEGMENT_SUBSCRIBED_BROADCAST_ID`, mail sender values, `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` or Vercel KV equivalents, `SIGNUP_LINK_SECRET`, and `CRON_SECRET`. Signup must fail closed if required configuration is missing.
+The signed verification token is carried in the URL fragment and cleared before rendering. The verify page keeps it in tab-scoped sessionStorage until it is used, so a reload does not lose the link; only the explicit button POST can claim it. The Redis record keeps the Resend contact ID and selected preferences for up to 30 days, never plaintext email. There is no second confirmation email and no reconciliation cron. Configure `RESEND_API_KEY` (domain-restricted Sending access for `mail.thearcades.me`) and `RESEND_CONTACTS_API_KEY` (Full access: Contacts, Topics, Suppressions, and Broadcasts), `RESEND_TOPIC_*_ID`, `RESEND_SEGMENT_SUBSCRIBED_BROADCAST_ID`, mail sender values, `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` or Vercel KV equivalents, `SIGNUP_LINK_SECRET`, and `CRON_SECRET`. Signup must fail closed if required configuration is missing.
 
 The approved welcome series enrolls only after first-party confirmation and a subscribed Resend contact. Its queue stores a Resend contact ID, not a plaintext email; each send re-reads contact state and stops when unsubscribed. Keep `WELCOME_SERIES_ENABLED` default off and preserve the legacy `WRITING_WELCOME_ENABLED` gate. Both welcome paths retain once-only dedupe. Unsubscribe is global for the Resend contact, preserving the prior site's one-click and fallback semantics. GET stays inert; the explicit page button and RFC 8058 POST update Resend state. Exclude `/subscribe/verify` and `/subscribe/unsubscribe` from analytics.
 
@@ -113,10 +113,18 @@ Migration scripts are owner-run only from the main checkout. They read `.env.kit
 
 <!-- BEGIN:nextjs-agent-rules -->
 
-# This is NOT the Next.js you know
+## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->
