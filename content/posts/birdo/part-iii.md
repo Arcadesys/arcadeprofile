@@ -52,7 +52,7 @@ However, the Japanese-exclusive game "Captain Rainbow" goes even further, painti
 
 And, in the "video or it didn't happen" category...
 
-[Captain Rainbow video on YouTube](https://www.youtube.com/watch?v=YeHzybyf2oI)
+[Captain Rainbow video — Japanese Birdo trailer on YouTube](https://www.youtube.com/watch?v=YeHzybyf2oI)
 
 There was a brief period in which "Captain Rainbow" was in line for regionalization and a US release. It's too bad, too: to my knowledge, this scene is the first time in videogame history where a conflict revolved around a trans-specific issue.
 

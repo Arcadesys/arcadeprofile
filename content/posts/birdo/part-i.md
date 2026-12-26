@@ -66,4 +66,6 @@ These attempts at censorship couldn't put the rainbow crayons back into the box.
 
 ---
 
+Archived illustrations · [Birdo](https://web.archive.org/web/20101207100024/http://www.bilerico.com/birdo.jpg) · [Doki Doki Panic for the Famicom Disk System](https://web.archive.org/web/20101207100026/http://www.bilerico.com/famicom_disk_system-doki_doki_panic.jpg)
+
 [Back to Bookshelf](/bookshelf#archival-collections)
