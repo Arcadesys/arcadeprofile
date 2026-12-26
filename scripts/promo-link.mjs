@@ -6,6 +6,7 @@ const DESTINATIONS = Object.freeze({
   'estelles-preview': ['/novels/estelles-children', 'estelles-children'],
   'this-is-what-i-do-for-fun': ['/books/this-is-what-i-do-for-fun', 'this-is-what-i-do-for-fun'],
   'it-takes-a-zoo': ['/novels/it-takes-a-zoo', 'it-takes-a-zoo'],
+  'free-story': ['/subscribe', 'free-story'],
 });
 const SOURCES = Object.freeze({
   threads: 'organic_social',

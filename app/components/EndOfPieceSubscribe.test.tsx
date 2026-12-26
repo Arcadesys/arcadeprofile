@@ -24,7 +24,11 @@ describe('end-of-piece All Writing disclosure', () => {
   beforeEach(() => {
     mocks.track.mockClear();
     window.history.replaceState(null, '', '/stories');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ ok: true, confirmationRequired: true })));
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({
+      ok: true,
+      confirmationRequired: true,
+      magnet: { files: [{ url: '/lead-magnets/carl.pdf', label: 'PDF' }, { url: '/lead-magnets/carl.epub', label: 'EPUB' }] },
+    })));
   });
   afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -33,6 +37,7 @@ describe('end-of-piece All Writing disclosure', () => {
     render(<EndOfPieceSubscribe {...props} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Get new writing by email' })).toBeVisible();
     expect(screen.getByText((text) => text.includes(scope))).toBeVisible();
+    expect(screen.getByText('Free when you sign up: Carl')).toBeVisible();
     expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
     expect(screen.getAllByRole('button', { name: 'Send me new writing' })).toHaveLength(1);
     expect(document.querySelectorAll('form')).toHaveLength(1);
@@ -46,10 +51,12 @@ describe('end-of-piece All Writing disclosure', () => {
     expect(request[0][0]).toBe('/api/subscribe');
     expect(request[0][1]?.method).toBe('POST');
     expect(JSON.parse(String(request[0][1]?.body))).toEqual({
-      email: 'reader@example.test', audiences: ['all'], source: props.source, updateMode: 'add',
+      email: 'reader@example.test', audiences: ['all'], source: props.source, magnet: 'carl', updateMode: 'add',
     });
     expect(await screen.findByRole('status')).toHaveTextContent('Check your inbox to confirm your All Writing request.');
     expect(screen.getByText('We will send one confirmation email. Your selected topics begin after you confirm.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Download PDF' })).toHaveAttribute('href', '/lead-magnets/carl.pdf');
+    expect(screen.getByRole('link', { name: 'Download EPUB' })).toHaveAttribute('href', '/lead-magnets/carl.epub');
     expect(screen.getByRole('link', { name: 'Browse the bookshelf' })).toHaveAttribute('href', '/bookshelf');
     expect(mocks.track.mock.calls.map(([event]) => event)).toEqual(['signup-request', 'signup-success']);
     expect(JSON.stringify(mocks.track.mock.calls)).not.toContain('reader@example.test');

@@ -17,7 +17,7 @@ export default function FooterSubscribe() {
   if (
     pathname === '/' ||
     hasPieceSpecificSignup ||
-    pathname === '/subscribe' ||
+    pathname === '/subscribe' || pathname === '/latest' || pathname === '/bio' ||
     pathname === '/queercolumns' || pathname.startsWith('/queercolumns/') ||
     pathname === '/projects/queer-columns' || pathname.startsWith('/projects/queer-columns/') ||
     hasEndOfPieceSignup(pathname)
@@ -35,6 +35,7 @@ export default function FooterSubscribe() {
         source="footer"
         audiences={['all']}
         updateMode="add"
+        magnet="carl"
         presentation="compact"
         submitLabel="Send confirmation email"
         successMessage="Check your inbox to confirm your subscription."

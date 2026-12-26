@@ -32,6 +32,7 @@ export default function EndOfPieceSubscribe(props: Props) {
         source={source}
         audiences={END_OF_PIECE_AUDIENCES}
         updateMode="add"
+        magnet="carl"
         presentation="compact"
         submitLabel="Send me new writing"
         successMessage="Check your inbox to confirm your All Writing request."
