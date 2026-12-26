@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { loadMarkdownBlog } from './blog';
 import { SHELF_NAMES } from '../data/bookshelf';
 
 const bookshelfPage = readFileSync('app/(frontend)/bookshelf/page.tsx', 'utf8');
@@ -63,6 +64,17 @@ test('the Birdo series identifies all three archived installments and the Strong
   const archival = SHELF_NAMES[0].lists.find((list) => list.heading === 'Archival collections');
   const entry = archival?.entries.find((item) => item.title.includes('Birdo'));
   assert.ok(entry);
+  const series = loadMarkdownBlog().groups.find((group) => group.slug === 'birdo');
+  assert.ok(series);
+  assert.deepEqual(series.posts.map((post) => post.slug), ['part-i', 'part-ii', 'part-iii']);
+  for (const [index, post] of series.posts.entries()) {
+    const href = `/projects/birdo/${post.slug}`;
+    assert.equal(entry.links?.[index]?.href, href);
+    assert.ok(bookshelfPage.includes(`href="${href}"`));
+    assert.equal(post.author, 'Austen Crowder');
+    assert.equal(post.date.slice(0, 10), `2009-12-${19 + index}`);
+    assert.match(post.markdownBody, /web\.archive\.org\/web\/20091223\d+\/http:\/\/www\.bilerico\.com\/2009\/12\//);
+  }
   for (const value of ['120.4257', 'A205.pdf', 'A126.pdf', 'A204.pdf']) {
     assert.ok(entry.detail.includes(value));
     assert.ok(bookshelfPage.includes(value));

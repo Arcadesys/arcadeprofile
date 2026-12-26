@@ -50,6 +50,7 @@ export const markdownPostFrontmatterSchema = z
   .object({
     id: nonEmptyText,
     title: nonEmptyText,
+    author: nonEmptyText.optional(),
     slug,
     group: slug,
     publishDate: rfc3339OffsetDateTime,

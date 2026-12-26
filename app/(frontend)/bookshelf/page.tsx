@@ -86,13 +86,20 @@ export default async function BookshelfPage() {
           <ul>
             <li>
               <strong>&ldquo;Videogame Censorship, LGBT, and Birdo&rdquo; (Parts I–III)</strong>{' '}
-              — Published in <em>The Bilerico Project</em> (2009). All three installments are preserved in the
+              — First published in <em>The Bilerico Project</em>, December 19–21, 2009.
+              <p>
+                <Link href="/projects/birdo/part-i">Read Part I</Link>
+                {' · '}
+                <Link href="/projects/birdo/part-ii">Read Part II</Link>
+                {' · '}
+                <Link href="/projects/birdo/part-iii">Read Part III</Link>
+              </p>
+              All three installments are preserved in the
               LGBTQ Game Archive collection at the Brian Sutton-Smith Library and Archives of Play,
               The Strong National Museum of Play (collection 120.4257, Series II;
               Parts I–III: A205.pdf, A126.pdf, A204.pdf).
               <br />
               <span className={styles.note}>
-                The finding aid is public; consult the museum for access to the archived articles.{' '}
                 <Ext href="https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=13">Museum finding aid — Parts I and III (p. 13)</Ext>
                 {' · '}
                 <Ext href="https://www.museumofplay.org/app/uploads/2021/09/Finding-Aid-to-the-LGBTQ-Game-Archive-collection_020321.pdf#page=10">Museum finding aid — Part II (p. 10)</Ext>

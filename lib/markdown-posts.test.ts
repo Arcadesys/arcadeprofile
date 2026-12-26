@@ -105,13 +105,14 @@ test('loader rejects filename and directory disagreement, duplicate ids and slug
   assert.throws(() => loadMarkdownPosts({ contentDirectory: fixture('empty-body') }), /nonempty Markdown body/);
 });
 
-test('checked-in public corpus contains 48 essays, the Zoo poem and announcement, and the sticker release', () => {
+test('checked-in public corpus contains 51 essays, the Zoo poem and announcement, and the sticker release', () => {
   const contentDirectory = path.join(process.cwd(), 'content', 'posts');
   const posts = loadMarkdownPosts({ contentDirectory });
   const groups = loadMarkdownGroups({ contentDirectory });
   const essayGroups = [
     'ai-art-experiments',
     'arcade-blog',
+    'birdo',
     'bunch',
     'on-writing',
     'pride-essays',
@@ -120,9 +121,9 @@ test('checked-in public corpus contains 48 essays, the Zoo poem and announcement
     'white-cane-chronicles',
   ];
 
-  assert.equal(posts.length, 51);
+  assert.equal(posts.length, 54);
   assert.deepEqual(groups.map((group) => group.slug).sort(), [...essayGroups, 'it-takes-a-zoo', 'reaction-stickers'].sort());
-  assert.equal(posts.filter((post) => essayGroups.includes(post.group)).length, 48);
+  assert.equal(posts.filter((post) => essayGroups.includes(post.group)).length, 51);
   const paintbrushEssay = posts.find((post) => post.group === 'the-singularity-log' && post.slug === 'you-dont-get-to-choose-my-tools');
   assert.ok(paintbrushEssay);
   assert.equal(paintbrushEssay.title, "You don't get to choose my paintbrush");
