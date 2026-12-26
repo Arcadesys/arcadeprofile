@@ -5,7 +5,7 @@ import { SITE_NAME } from '@/lib/site-brand';
 
 export const metadata: Metadata = {
   title: 'Subscribe',
-  description: 'Choose the writing, projects, and build notes you want by email.',
+  description: 'Get Carl, a free story about an aging android, when you sign up for new writing by email.',
   alternates: { canonical: '/subscribe' },
 };
 
@@ -16,19 +16,20 @@ export default function SubscribePage() {
         {SITE_NAME}
       </p>
       <h1 style={{ margin: '0 0 1rem', fontSize: 'clamp(2.4rem, 8vw, 4.5rem)', lineHeight: 1.1 }}>
-        Choose your email updates
+        Read <em>Carl</em> free
       </h1>
-      <p style={{ maxWidth: '62ch', color: 'var(--fg-muted)', fontSize: '1.125rem', lineHeight: 1.8 }}>
-        Choose what you want to hear about. We&rsquo;ll send one first-party confirmation email for your request.
+      <p style={{ maxWidth: '62ch', margin: '0 0 2rem', color: 'var(--fg)', fontSize: '1.25rem', lineHeight: 1.7 }}>
+        An aging android only knows how to keep working. Sign up for new fiction and essays by email, and download the story in PDF and EPUB. We&rsquo;ll send one confirmation email for your request.
       </p>
       <SubscriptionForm
         source="subscribe-page"
         magnet="carl"
-        audiences={[]}
+        audiences={['all']}
         updateMode="add"
         showPreferences
-        submitLabel="Send confirmation email"
-        successMessage="Check your inbox to confirm your subscription."
+        showGiftDetails={false}
+        submitLabel="Get Carl free"
+        successMessage="Your copy of Carl is ready to download."
       />
     </main>
   );
