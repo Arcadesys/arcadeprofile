@@ -18,6 +18,7 @@ const copy: Partial<Record<Audience, WelcomeCopy>> = {
     paragraphs: [
       ['Thanks for joining the writing list. This is where I share new fiction and essays from The Arcades when they are ready.'],
       ['You can ', { label: 'browse the bookshelf', url: 'https://thearcades.me/bookshelf' }, ', find ', { label: 'stories and serial work', url: 'https://thearcades.me/stories' }, ', or explore ', { label: 'essays on creativity, access, technology, and being human', url: 'https://thearcades.me/essays' }, '.'],
+      ["My new novel, Estelle's Children, is out now in ebook and paperback. Magic is real, and it belongs to the dolls. ", { label: "Find out about Estelle's Children", url: 'https://www.thearcades.me/books/estelles-children' }, '.'],
       ['Read at your own pace. You can unsubscribe from any email.'],
       ['Austen'],
     ],
@@ -28,6 +29,7 @@ const copy: Partial<Record<Audience, WelcomeCopy>> = {
     paragraphs: [
       ['Thanks for choosing fiction updates. I will write when a new story, serial installment, or reading edition is ready.'],
       ['Start with ', { label: 'the fiction shelf', url: 'https://thearcades.me/stories' }, '. The site keeps reading and download links together, so you can choose the format that works for you.'],
+      ["My new novel, Estelle's Children, is out now in ebook and paperback. Magic is real, and it belongs to the dolls. ", { label: "Find out about Estelle's Children", url: 'https://www.thearcades.me/books/estelles-children' }, '.'],
       ['You can unsubscribe from any email.'],
       ['Austen'],
     ],

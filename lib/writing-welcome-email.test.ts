@@ -46,3 +46,11 @@ test('writing welcome tags public navigation without sending audience or unsubsc
   assert.ok(message.html.includes(unsubscribe));
   assert.ok(message.text.includes(unsubscribe));
 });
+
+test('all-writing and fiction welcomes point to the current novel with a tagged first-party link', () => {
+  for (const audience of ['all', 'fiction'] as const) {
+    const { text } = buildWritingWelcomeEmail([audience]);
+    assert.match(text, /https:\/\/www\.thearcades\.me\/books\/estelles-children\?utm_source=resend&utm_medium=email&utm_campaign=writing-welcome&utm_content=welcome/);
+  }
+  assert.doesNotMatch(buildWritingWelcomeEmail(['lab']).text, /estelles-children/);
+});
