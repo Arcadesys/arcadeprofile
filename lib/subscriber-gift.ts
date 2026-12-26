@@ -28,7 +28,7 @@ export const CARL_GIFT: SubscriberGift = {
   ],
 };
 
-/** The gift every signup box offers, except the homepage and Estelle's Children page. */
+/** The gift every signup box offers, except the homepage, Estelle's Children page, and Carl's own page. */
 export const SUBSCRIBER_GIFT: SubscriberGift = CARL_GIFT;
 
 export const GIFT_BY_MAGNET: Record<GiftMagnet, SubscriberGift> = {

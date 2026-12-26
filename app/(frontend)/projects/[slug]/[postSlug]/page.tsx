@@ -7,6 +7,7 @@ import { getProjectBySlug } from '@/lib/projects';
 import { getGroupBySlug } from '@/lib/blog';
 import { projectCategoryLabels } from '@/lib/project-model';
 import EndOfPieceSubscribe from '@/app/components/EndOfPieceSubscribe';
+import EssayBookCard from '@/app/components/EssayBookCard';
 import PieceBar from '@/app/components/PieceBar';
 import { PieceActions } from '@/app/components/PieceActions';
 import ReadingContinuityTracker from '@/app/components/ReadingContinuityTracker';
@@ -214,6 +215,8 @@ export default async function ProjectPostPage({ params }: Props) {
           />
         )}
 
+        {slug !== 'queer-columns' && <EssayBookCard />}
+
         <ReadingNextSteps piece={readingPiece} catalog={readingCatalog} skipNext />
 
         <footer style={{ marginTop: '4rem', paddingTop: '2rem', borderTop: '1px solid var(--border)' }}>
@@ -235,9 +238,10 @@ export default async function ProjectPostPage({ params }: Props) {
               </div>
             </section>
           )}
+          {slug === 'queer-columns' && <EssayBookCard />}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
             {prevPartHref ? (
-              <Link href={prevPartHref} style={{ display: 'inline-flex', minHeight: '44px', alignItems: 'center', color: 'var(--neon-pink)', textDecoration: 'none', fontSize: '1rem' }}>
+              <Link href={prevPartHref} style={{ display: 'inline-flex', minHeight: '44px', alignItems: 'center', color: 'var(--neon-pink)', textDecoration: 'none', fontSize: '1.125rem' }}>
                 ← {prevTitle}
               </Link>
             ) : <span />}

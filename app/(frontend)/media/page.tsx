@@ -37,18 +37,18 @@ export default function MediaLibraryPage() {
             {/* eslint-disable-next-line @next/next/no-img-element -- show the exact Blob bytes, including GIF animation */}
             <img src={asset.url} alt={asset.alt} loading="lazy" style={{ width: '100%', aspectRatio: '4 / 3', objectFit: 'contain', background: 'var(--bg)' }} />
             <p style={{ margin: '0.5rem 0 0.25rem', fontWeight: 600, overflowWrap: 'anywhere' }}>{asset.id}</p>
-            <p style={{ margin: 0, fontSize: '13px', color: 'var(--fg-muted)' }}>
+            <p style={{ margin: 0, fontSize: '1.125rem', color: 'var(--fg-muted)' }}>
               {asset.mimeType.replace('image/', '')} · {formatBytes(asset.byteSize)}
               {asset.width && asset.height ? ` · ${asset.width}×${asset.height}` : ''}
               {asset.usedIn?.length ? ` · ${asset.usedIn.join(', ')}` : ''}
             </p>
-            {asset.caption ? <p style={{ margin: '0.25rem 0 0', fontSize: '13px', fontStyle: 'italic' }}>{asset.caption}</p> : null}
+            {asset.caption ? <p style={{ margin: '0.25rem 0 0', fontSize: '1.125rem', fontStyle: 'italic' }}>{asset.caption}</p> : null}
             <textarea
               readOnly
               aria-label={`Markdown for ${asset.id}`}
               value={mediaMarkdown(asset)}
               rows={3}
-              style={{ width: '100%', marginTop: '0.5rem', padding: '0.4rem', fontFamily: 'var(--font-mono)', fontSize: '12px', resize: 'vertical', color: 'var(--fg)', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '4px' }}
+              style={{ width: '100%', marginTop: '0.5rem', padding: '0.4rem', fontFamily: 'var(--font-mono)', fontSize: '1.125rem', resize: 'vertical', color: 'var(--fg)', background: 'var(--bg)', border: '1px solid var(--border)', borderRadius: '4px' }}
             />
           </li>
         ))}

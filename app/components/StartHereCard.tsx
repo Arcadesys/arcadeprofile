@@ -37,7 +37,7 @@ export default function StartHereCard({
         style={{
           margin: '0 0 0.75rem',
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.7rem',
+          fontSize: '1.125rem',
           letterSpacing: '0.12em',
           textTransform: 'uppercase',
           color: 'var(--fg-muted)',
@@ -63,7 +63,7 @@ export default function StartHereCard({
         style={{
           margin: '0 0 0.75rem',
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.78rem',
+          fontSize: '1.125rem',
           letterSpacing: '0.04em',
           color: 'var(--fg-muted)',
         }}
@@ -75,7 +75,7 @@ export default function StartHereCard({
         style={{
           margin: '0 0 1.25rem',
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.72rem',
+          fontSize: '1.125rem',
           letterSpacing: '0.06em',
           color: 'var(--fg-muted)',
         }}
@@ -98,7 +98,7 @@ export default function StartHereCard({
             borderLeft: '2px solid var(--neon-pink)',
             fontFamily: 'var(--font-serif)',
             fontStyle: 'italic',
-            fontSize: '1.05rem',
+            fontSize: '1.125rem',
             lineHeight: 1.6,
             color: 'var(--fg)',
           }}
@@ -136,7 +136,7 @@ export default function StartHereCard({
             background: 'var(--neon-pink)',
             color: '#000',
             fontFamily: 'var(--font-mono)',
-            fontSize: '0.88rem',
+            fontSize: '1.125rem',
             fontWeight: 700,
             borderRadius: 'var(--radius-sm)',
             textDecoration: 'none',
@@ -151,7 +151,7 @@ export default function StartHereCard({
         style={{
           margin: 0,
           fontFamily: 'var(--font-mono)',
-          fontSize: '0.72rem',
+          fontSize: '1.125rem',
           letterSpacing: '0.06em',
           color: 'var(--fg-muted)',
         }}

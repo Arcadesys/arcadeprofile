@@ -49,7 +49,7 @@ const tagStyle = {
   background: 'var(--btn-bg)',
   border: '1px solid var(--border)',
   borderRadius: 'var(--radius-pill)',
-  fontSize: '0.82rem',
+  fontSize: '1.125rem',
   color: 'var(--fg-muted)',
   marginRight: '0.4rem',
   marginBottom: '0.4rem',
@@ -70,22 +70,22 @@ export default async function BioPage() {
         <h1 className="gaysparkles" style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', marginBottom: '0.5rem' }}>
           Austen Tucker-Crowder
         </h1>
-        <p style={{ color: 'var(--fg-muted)', fontSize: '1.05rem', margin: '0 0 0.5rem' }}>
+        <p style={{ color: 'var(--fg-muted)', fontSize: '1.125rem', margin: '0 0 0.5rem' }}>
           novelist &middot; builder &middot; AI enablement &middot; program manager &middot; agile coach
         </p>
-        <p style={{ color: 'var(--fg-muted)', fontSize: '0.9rem', margin: '0 0 1rem' }}>
+        <p style={{ color: 'var(--fg-muted)', fontSize: '1.125rem', margin: '0 0 1rem' }}>
           Chicago, IL
         </p>
       </section>
 
       <section style={{ marginBottom: '2.5rem' }} aria-labelledby="writer-reading-heading">
         <h2 id="writer-reading-heading" style={sectionHeadingStyle}>Writer</h2>
-        <p style={{ fontSize: '1.05rem', lineHeight: 1.7, margin: '0 0 1rem' }}>
+        <p style={{ fontSize: '1.125rem', lineHeight: 1.7, margin: '0 0 1rem' }}>
           In my novel <Link href={bookPath(estelle)}><em>{estelle.title}</em></Link>, every trans kid
           who finds Lady Estelle’s door gets a hot meal and a spellbook. A century later, the family
           is still arguing about who gets to learn magic.
         </p>
-        <p style={{ color: 'var(--fg-muted)', fontSize: '1.05rem', lineHeight: 1.7, margin: '0 0 1.25rem' }}>
+        <p style={{ color: 'var(--fg-muted)', fontSize: '1.125rem', lineHeight: 1.7, margin: '0 0 1.25rem' }}>
           I write fiction and essays about work, access, technology, and the strange ways people make a life.
         </p>
         <div id="birdo" style={cardStyle}>
@@ -166,8 +166,8 @@ export default async function BioPage() {
             },
           ].map(({ title, body }) => (
             <li key={title} style={cardStyle}>
-              <h3 style={{ margin: '0 0 0.5rem', fontSize: '1rem', color: 'var(--accent)' }}>{title}</h3>
-              <p style={{ margin: 0, fontSize: '0.92rem', lineHeight: 1.7, color: 'var(--fg-muted)' }}>{body}</p>
+              <h3 style={{ margin: '0 0 0.5rem', fontSize: '1.125rem', color: 'var(--accent)' }}>{title}</h3>
+              <p style={{ margin: 0, fontSize: '1.125rem', lineHeight: 1.7, color: 'var(--fg-muted)' }}>{body}</p>
             </li>
           ))}
         </ul>
@@ -253,12 +253,12 @@ export default async function BioPage() {
               <span style={{ color: 'var(--fg-muted)' }}>(2006–2007) — as Slyford T. Rabbit</span>
             </li>
           </ul>
-          <p style={{ margin: 0, fontSize: '0.95rem' }}>
+          <p style={{ margin: 0, fontSize: '1.125rem' }}>
             <Link
               href="/bookshelf"
               style={{
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.85rem',
+                fontSize: '1.125rem',
                 letterSpacing: '0.04em',
                 color: 'var(--accent)',
                 textDecoration: 'none',
@@ -287,17 +287,17 @@ export default async function BioPage() {
       <section style={{ marginBottom: '2.5rem' }}>
         <h2 style={sectionHeadingStyle}>Find me</h2>
         <div style={cardStyle}>
-          <p style={{ margin: '0 0 0.5rem', fontSize: '0.95rem' }}>
+          <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem' }}>
             <strong>Email:</strong>{' '}
             <a href="mailto:austen.crowder@gmail.com">austen.crowder@gmail.com</a>
           </p>
-          <p style={{ margin: '0 0 0.5rem', fontSize: '0.95rem' }}>
+          <p style={{ margin: '0 0 0.5rem', fontSize: '1.125rem' }}>
             <strong>GitHub:</strong>{' '}
             <a href="https://github.com/Arcadesys" target="_blank" rel="noopener noreferrer">
               github.com/Arcadesys
             </a>
           </p>
-          <p style={{ margin: 0, fontSize: '0.95rem' }}>
+          <p style={{ margin: 0, fontSize: '1.125rem' }}>
             <strong>Site:</strong>{' '}
             <Link href="/">thearcades.me</Link>
           </p>

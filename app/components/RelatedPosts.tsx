@@ -10,7 +10,7 @@ export default function RelatedPosts({ items }: { items: RelatedPost[] }) {
     <section style={{ margin: '2.5rem 0' }} aria-label="Related reading">
       <h2 style={{
         fontFamily: 'var(--font-mono)',
-        fontSize: '0.75rem',
+        fontSize: '1.125rem',
         letterSpacing: '0.12em',
         textTransform: 'uppercase',
         color: 'var(--fg-muted)',
@@ -26,7 +26,7 @@ export default function RelatedPosts({ items }: { items: RelatedPost[] }) {
               style={{
                 display: 'inline-block',
                 fontFamily: 'var(--font-mono)',
-                fontSize: '0.68rem',
+                fontSize: '1.125rem',
                 letterSpacing: '0.1em',
                 textTransform: 'uppercase',
                 color: 'var(--neon-pink)',
@@ -46,7 +46,7 @@ export default function RelatedPosts({ items }: { items: RelatedPost[] }) {
               </Link>
             </div>
             <p style={{
-              fontSize: '0.75rem',
+              fontSize: '1.125rem',
               color: 'var(--fg-muted)',
               fontFamily: 'var(--font-mono)',
               letterSpacing: '0.04em',

@@ -41,7 +41,7 @@ export default function Footer() {
             flexWrap: 'wrap',
             gap: '0.5rem 1.25rem',
             justifyContent: 'center',
-            fontSize: '1rem',
+            fontSize: '1.125rem',
           }}
         >
           <a href={BUILDER_SITE_NAV_ITEM.href} style={footerLinkStyle}>{BUILDER_SITE_NAV_ITEM.label} <span aria-hidden="true">↗</span></a>
@@ -53,7 +53,7 @@ export default function Footer() {
           style={{
             margin: 0,
             textAlign: 'center',
-            fontSize: '0.9375rem',
+            fontSize: '1.125rem',
             color: 'var(--fg-muted)',
           }}
         >

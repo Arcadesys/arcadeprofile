@@ -38,14 +38,13 @@ function assertRealFiles(gift: SubscriberGift) {
   }
 }
 
-test('every signup outside the Estelle pages offers Carl; the homepage offers the opening story', () => {
+test('every signup outside the Estelle and Carl pages offers Carl; the homepage offers the opening story', () => {
   for (const page of [
     'app/(frontend)/subscribe/page.tsx',
     'app/(frontend)/bio/page.tsx',
     'app/(frontend)/latest/page.tsx',
     'app/(frontend)/queercolumns/page.tsx',
     'app/(frontend)/projects/[slug]/[postSlug]/page.tsx',
-    'app/components/EndOfPieceSubscribe.tsx',
     'app/components/FooterSubscribe.tsx',
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), page), 'utf8');
@@ -56,6 +55,13 @@ test('every signup outside the Estelle pages offers Carl; the homepage offers th
   assert.match(home, /<SubscriptionForm\s+source="home-hero"\s+audiences=\{\['fiction'\]\}\s+updateMode="add"\s+magnet="subscriber-exclusive"/);
   assert.match(home, /submitLabel="Get Broomsticks free"/);
   assert.doesNotMatch(home, /\bcarl\b|\/lead-magnets\/broomsticks/i);
+});
+
+test("Carl's own page offers Broomsticks, because the reader has just finished Carl", () => {
+  const endOfPiece = fs.readFileSync(path.join(process.cwd(), 'app/components/EndOfPieceSubscribe.tsx'), 'utf8');
+  assert.match(endOfPiece, /magnet = 'carl'/);
+  const story = fs.readFileSync(path.join(process.cwd(), 'app/(frontend)/this-is-what-i-do-for-fun/[slug]/page.tsx'), 'utf8');
+  assert.match(story, /magnet=\{story\.slug === 'carl' \? 'subscriber-exclusive' : 'carl'\}/);
 });
 
 test('the Estelle preview offers the opening by signup without publishing its body', () => {

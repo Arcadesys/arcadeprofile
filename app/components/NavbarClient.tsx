@@ -34,7 +34,7 @@ export default function NavbarClient({ items, searchItems, readProjectSlugs = EM
     return (
       <Link
         href={item.href}
-        className={isActive ? 'active' : undefined}
+        className={item.isPrimary ? 'nav-subscribe' : isActive ? 'active' : undefined}
         aria-current={isActive ? 'page' : undefined}
         onClick={() => setMobileOpen(false)}
       >

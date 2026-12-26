@@ -56,12 +56,11 @@ test('ensureCoreNavItems keeps fallback destinations available for the editorial
     { id: 'bio', label: 'Bio', href: '/bio', isPrimary: false },
   ]);
 
-  // '/subscribe' is filtered out while email signups are paused site-wide.
   assert.deepEqual(
     items.map((item) => item.href),
     [
       '/projects', '/portfolio', '/this-is-what-i-do-for-fun', '/toys',
-      '/bio', '/stories', '/essays',
+      '/bio', '/stories', '/essays', '/subscribe',
     ],
   );
 });
@@ -75,12 +74,11 @@ test('buildNavigationModel uses the requested orientation destinations for fallb
     { id: 'custom-books', label: 'Books', href: '/books', isPrimary: true },
     { id: 'custom-subscribe', label: 'Mail', href: '/subscribe', isPrimary: false },
   ]);
-  // The primary lane no longer carries Subscribe while email signups are
-  // paused site-wide (ORIENTATION_NAV_ITEMS has dropped it).
   const expected = [
     ['Bookshelf', '/bookshelf'],
     ['Blog', '/latest'],
     ['About', '/bio'],
+    ['Subscribe', '/subscribe'],
   ];
 
   assert.deepEqual(fallback.primary.map(({ label, href }) => [label, href]), expected);
@@ -112,10 +110,8 @@ test('buildNavigationModel reserves the compact header for editorial essentials'
     { id: 'toys', label: 'Toys', href: '/toys', isPrimary: false },
   ]);
 
-  // '/subscribe' no longer has a reserved primary slot while email signups
-  // are paused site-wide; a passed-in subscribe item now lands in "more".
   assert.deepEqual(model.primary.map((item) => item.href), [
-    '/bookshelf', '/latest', '/bio',
+    '/bookshelf', '/latest', '/bio', '/subscribe',
   ]);
-  assert.deepEqual(model.more.map((item) => item.href), ['/projects', '/stories', '/essays', '/lab', '/subscribe', '/toys']);
+  assert.deepEqual(model.more.map((item) => item.href), ['/projects', '/stories', '/essays', '/lab', '/toys']);
 });

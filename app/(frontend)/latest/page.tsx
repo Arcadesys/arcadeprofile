@@ -51,7 +51,7 @@ export default async function LatestPage() {
   return (
     <main style={{ maxWidth: '680px', margin: '0 auto', padding: 'clamp(2rem, 5vw, 4rem) 1rem clamp(3rem, 8vw, 6rem)' }}>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', marginBottom: '0.25rem' }}>Blog</h1>
-      <p style={{ color: 'var(--fg-muted)', marginBottom: '3rem', fontSize: '1rem' }}>
+      <p style={{ color: 'var(--fg-muted)', marginBottom: '3rem', fontSize: '1.125rem' }}>
         Essays, queer columns, and nonfiction, newest first. Tap a series name to read it in order.
       </p>
 
@@ -62,7 +62,7 @@ export default async function LatestPage() {
       </nav>
       <ContinueReadingBanner availablePaths={catalog.filter((piece) => piece.contentType === 'essay').map((piece) => piece.canonicalPath)} />
       <StartReadingShelf items={shelf.filter((piece) => piece.kind === 'essay')} heading="Start with an essay" description="Two pieces to begin with." />
-      <h2 style={{ margin: '2.5rem 0 1.5rem' }}>Latest posts</h2>
+      <h2 style={{ margin: '2.5rem 0 1.5rem', fontSize: '1.5rem' }}>Latest posts</h2>
       <ol style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '3rem' }}>
         {published.map(post => {
           const rawText = post.excerpt || markdownToPlaintext(post.markdownBody);
@@ -78,7 +78,7 @@ export default async function LatestPage() {
                   style={{
                     display: 'inline-block',
                     fontFamily: 'var(--font-mono)',
-                    fontSize: '0.7rem',
+                    fontSize: '1.125rem',
                     letterSpacing: '0.12em',
                     textTransform: 'uppercase',
                     color: 'var(--neon-pink)',
@@ -98,7 +98,7 @@ export default async function LatestPage() {
                   </Link>
                 </h2>
                 <p style={{
-                  fontSize: '0.8rem',
+                  fontSize: '1.125rem',
                   color: 'var(--fg-muted)',
                   fontFamily: 'var(--font-mono)',
                   letterSpacing: '0.04em',
@@ -113,7 +113,7 @@ export default async function LatestPage() {
                 <Link
                   href={href}
                   style={{
-                    fontSize: '0.875rem',
+                    fontSize: '1.125rem',
                     color: 'var(--neon-pink)',
                     textDecoration: 'none',
                     fontWeight: 500,
@@ -135,7 +135,7 @@ export default async function LatestPage() {
       </ol>
 
       <section id="external-essays" aria-labelledby="external-essays-heading" style={{ margin: '4rem 0 0' }}>
-        <h2 id="external-essays-heading">Earlier essays and columns</h2>
+        <h2 id="external-essays-heading" style={{ fontSize: '1.5rem' }}>Earlier essays and columns</h2>
         <ul style={{ display: 'grid', gap: '1.5rem', paddingLeft: '1.25rem' }}>
           {externalEssays.map((entry) => (
             <li key={entry.title}>

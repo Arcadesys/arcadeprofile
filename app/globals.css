@@ -93,12 +93,12 @@ html[data-reading-scale] .type-body,
 html[data-reading-scale] .austenbox p,
 html[data-reading-scale] article p,
 html[data-reading-scale] article li {
-  font-size: calc(1rem * var(--reading-scale)) !important;
+  font-size: calc(1.25rem * var(--reading-scale)) !important;
   line-height: var(--reading-line-height) !important;
 }
 
 html[data-reading-scale] .prose {
-  font-size: calc(17px * var(--reading-scale)) !important;
+  font-size: calc(1.25rem * var(--reading-scale)) !important;
   line-height: var(--reading-line-height) !important;
 }
 
@@ -194,7 +194,7 @@ a:hover {
 /* ── Shell ──────────────────────────────────────────────── */
 body { background: var(--bg); }
 .dd-intro-main, .dd-post-main { max-width: min(64ch, calc(100vw - 2rem)); padding-block: clamp(3rem, 7vw, 6rem); }
-.prose { max-width: 64ch; font-size: 18px; line-height: 1.7; }
+.prose { max-width: 64ch; font-size: 1.25rem; line-height: 1.7; }
 .portfolio-reader__header h1, .dd-post-main h1, .dd-intro-main h1 { font-family: var(--font-barlow-condensed), sans-serif; font-weight: 700; letter-spacing: .01em; text-transform: uppercase; }
 
 @layer utilities {
@@ -802,7 +802,7 @@ sub, sup    { font-size: 0.75em; line-height: 0; }
 .prose {
   overflow-wrap: anywhere;
   color: var(--fg);
-  font-size: 17px;
+  font-size: 1.25rem;
   line-height: 1.65;
   max-width: 68ch;
 }
@@ -1049,7 +1049,7 @@ html[data-reading-width] .portfolio-index {
   margin: 0 0 0.75rem;
   color: var(--neon-pink);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1110,7 +1110,7 @@ html[data-reading-width] .portfolio-index {
   max-width: 68ch;
   margin: 0 0 0.75rem;
   color: var(--fg-muted);
-  font-size: 1.05rem;
+  font-size: 1.125rem;
   line-height: 1.7;
 }
 .portfolio-card__meta,
@@ -1118,7 +1118,7 @@ html[data-reading-width] .portfolio-index {
 .portfolio-reader__byline {
   color: var(--fg-muted);
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: 1.125rem;
   letter-spacing: 0.02em;
 }
 .portfolio-actions {
@@ -1136,7 +1136,7 @@ html[data-reading-width] .portfolio-index {
   border-radius: var(--radius);
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 0.84rem;
+  font-size: 1.125rem;
   font-weight: 600;
   text-decoration: none;
 }
@@ -1159,7 +1159,7 @@ html[data-reading-width] .portfolio-index {
 .portfolio-reader__back a {
   color: var(--fg-muted);
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 1.125rem;
 }
 .portfolio-reader__header {
   margin-bottom: 3rem;
@@ -1477,7 +1477,7 @@ html[data-reading-width] .collection-index {
   margin: 0 0 0.5rem;
   color: var(--neon-pink);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 1.125rem;
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1514,7 +1514,7 @@ html[data-reading-width] .collection-index {
   border-radius: var(--radius-lg);
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: 1.125rem;
   text-decoration: none;
 }
 .collection-card__actions a:hover,
@@ -1562,7 +1562,7 @@ html[data-reading-width] .collection-index {
   align-items: center;
   color: var(--neon-pink);
   font-family: var(--font-mono);
-  font-size: 0.9rem;
+  font-size: 1.125rem;
 }
 
 @media (max-width: 760px) {
@@ -1865,6 +1865,16 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
 }
 .site-nav > ul a.nav-cta:hover,
 .site-nav > ul a.nav-cta[aria-current="page"] { background: var(--accent); color: var(--bg); }
+.site-nav > ul a.nav-subscribe {
+  padding: 0 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
+}
+.site-nav > ul a.nav-subscribe:hover,
+.site-nav > ul a.nav-subscribe[aria-current="page"] { background: transparent; color: var(--accent); }
 .nav-tools { display: flex; align-items: center; gap: .5rem; }
 .nav-mobile-toggle {
   display: none;
@@ -1936,6 +1946,7 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
   }
   .site-nav.mobile-open > ul { display: flex; }
   .site-nav > ul a { width: 100%; min-height: 52px; font-size: 1.125rem; }
+  .site-nav > ul a.nav-subscribe,
   .site-nav > ul a.nav-cta { justify-content: center; margin-top: .5rem; }
 }
 /* Give the brand the remaining space, not a fixed single-line minimum.
@@ -1957,7 +1968,7 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
 
 /* ── Essay header ───────────────────────────────────────── */
 .post-header { display: grid; gap: 1.1rem; margin-bottom: 2.5rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border); }
-.post-header__series { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; color: var(--accent); font-size: 1rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+.post-header__series { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; color: var(--accent); font-size: 1.125rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
 .dd-post-main .post-header h1 { margin: 0; font-size: clamp(2.5rem, 6.4vw, 4.25rem); line-height: 1; text-wrap: balance; }
-.post-header__lede { margin: 0; color: var(--fg-muted); font-size: 1.1875rem; line-height: 1.55; }
-.post-header__meta { margin: 0; color: var(--fg-faint); font-size: 1rem; }
+.post-header__lede { margin: 0; color: var(--fg-muted); font-size: 1.25rem; line-height: 1.55; }
+.post-header__meta { margin: 0; color: var(--fg-faint); font-size: 1.125rem; }

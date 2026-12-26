@@ -36,7 +36,7 @@
   margin: 0;
   color: #ffad68;
   font-family: var(--font-mono);
-  font-size: .9rem;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -67,7 +67,7 @@
   padding-top: 1rem;
   border-top: 2px solid var(--books-rule);
   color: var(--books-text);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.55;
 }
 
@@ -181,7 +181,7 @@
 .series {
   margin: .35rem 0 0;
   color: #f2d4bc;
-  font-size: .92rem;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 
@@ -202,7 +202,7 @@
   color: #fff7ef;
   background: #171719;
   font-family: var(--font-mono);
-  font-size: .9rem;
+  font-size: 1.125rem;
   font-weight: 800;
   text-decoration: none;
 }
@@ -257,7 +257,7 @@
   border: 1px solid var(--books-rule);
   color: var(--books-muted);
   font-family: var(--font-mono);
-  font-size: .82rem;
+  font-size: 1.125rem;
 }
 
 .editionNote,
@@ -281,6 +281,7 @@
   align-items: center;
   color: #ffad68;
   font-family: var(--font-mono);
+  font-size: 1.125rem;
   font-weight: 800;
 }
 

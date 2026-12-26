@@ -26,6 +26,7 @@ export const ORIENTATION_NAV_ITEMS: readonly NavItem[] = [
   { id: 'writing', label: 'Bookshelf', href: '/bookshelf', isPrimary: false },
   { id: 'blog', label: 'Blog', href: '/latest', isPrimary: false },
   { id: 'about', label: 'About', href: '/bio', isPrimary: false },
+  { id: 'subscribe', label: 'Subscribe', href: '/subscribe', isPrimary: true },
 ];
 
 /** The one door from the writing site to the builder site. */
@@ -175,5 +176,5 @@ export function ensureCoreNavItems(items: NavItem[]): NavItem[] {
       SUBSCRIBE_NAV_ITEM,
     ),
     STORIES_NAV_ITEM,
-  ).filter((item) => item.href !== '/subscribe');
+  );
 }
