@@ -53,6 +53,7 @@ function markdownPostToBlogPost(post: MarkdownPost): BlogPost {
     id: post.id,
     slug: post.slug,
     title: post.title,
+    author: post.author,
     date: post.publishDate,
     updatedDate: post.updatedDate,
     excerpt: post.excerpt ?? '',
