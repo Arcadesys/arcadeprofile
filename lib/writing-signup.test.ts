@@ -116,9 +116,10 @@ test('verification email explains one first-party confirmation and presents over
       body = JSON.parse(String(init?.body)) as Record<string, string>;
       return Response.json({ id: 'test-message' });
     });
-    assert.equal(body.subject, 'Confirm your updates from The Arcades');
+    assert.equal(body.subject, 'One step left: confirm your emails from Austen Tucker');
     assert.match(body.html, /All writing \(fiction and essays\), The Arcades' Lab/);
     assert.doesNotMatch(body.html, /All writing[^<]*, Fiction, Essays/);
+    assert.match(body.text, /not on the list until you confirm/);
     assert.match(body.text, /will not send a second confirmation email/);
     assert.match(body.text, /https:\/\/thearcades\.me\/subscribe\/verify#test-token/);
   } finally {

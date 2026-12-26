@@ -3,6 +3,17 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 
+// Keeps the signed link usable if the reader reloads this tab. The fragment is
+// still cleared from the address bar, and the copy is dropped once it is used.
+const TOKEN_KEY = 'signup-verify-token';
+function storedToken() { try { return window.sessionStorage.getItem(TOKEN_KEY) ?? ''; } catch { return ''; } }
+function storeToken(value: string) {
+  try {
+    if (value) window.sessionStorage.setItem(TOKEN_KEY, value);
+    else window.sessionStorage.removeItem(TOKEN_KEY);
+  } catch { /* storage may be blocked; the link still works until reload */ }
+}
+
 type Outcome = 'ready' | 'working' | 'complete' | 'cancelled' | 'error' | 'missing';
 
 export default function VerificationClient() {
@@ -15,9 +26,10 @@ export default function VerificationClient() {
   useEffect(() => {
     if (initializedRef.current) return;
     initializedRef.current = true;
-    const fragment = window.location.hash.slice(1);
+    const fragment = window.location.hash.slice(1) || storedToken();
     window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
     if (fragment) {
+      storeToken(fragment);
       setToken(fragment);
       setOutcome('ready');
       setMessage('Choose Confirm subscription if you want the emails named in the message we sent you.');
@@ -51,6 +63,7 @@ export default function VerificationClient() {
       const body = await response.json() as { ok?: boolean; status?: string; error?: string };
       if (!response.ok || !body.ok) throw new Error(body.error || 'Could not process this link.');
       setToken('');
+      storeToken('');
       if (action === 'cancel' || body.status === 'cancelled') {
         setOutcome('cancelled');
         setMessage('This signup request was cancelled. No emails were added.');

@@ -163,6 +163,7 @@ function EnabledSubscriptionForm({
     return (
       <div ref={statusRef} className={styles.status} role="status" aria-live="polite" tabIndex={-1}>
         <strong>{completionMessage}</strong>
+        {gift ? <p><strong>One step left:</strong> open the email we just sent and choose Confirm. You are not on the list until you do.</p> : null}
         <p>We will send one confirmation email. Your selected topics begin after you confirm.</p>
         {downloads.length > 0 ? (
           <div className={styles.downloads}>
