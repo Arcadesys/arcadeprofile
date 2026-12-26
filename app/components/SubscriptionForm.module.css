@@ -37,6 +37,17 @@
   border: 2px solid var(--border);
 }
 
+.topics summary {
+  min-height: 44px;
+  padding: .5rem 0;
+  color: var(--fg);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.topics[open] summary { margin-bottom: .5rem; }
+
 .choices { display: grid; gap: .65rem; }
 .choice {
   display: flex;

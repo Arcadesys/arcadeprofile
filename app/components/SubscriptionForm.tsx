@@ -78,6 +78,7 @@ function EnabledSubscriptionForm({
   const gift = giftForMagnet(magnet);
   const emailId = useId();
   const statusRef = useRef<HTMLDivElement>(null);
+  const topicsRef = useRef<HTMLDetailsElement>(null);
   const firstChoiceRef = useRef<HTMLInputElement>(null);
   const [email, setEmail] = useState('');
   const [selected, setSelected] = useState<Set<Audience>>(() => new Set(audiences));
@@ -94,8 +95,11 @@ function EnabledSubscriptionForm({
 
   useEffect(() => {
     if (!error) return;
-    if (error === 'Choose at least one email list.') firstChoiceRef.current?.focus();
-    else statusRef.current?.focus();
+    if (error === 'Choose at least one email list.') {
+      // A checkbox inside a closed <details> cannot take focus.
+      if (topicsRef.current) topicsRef.current.open = true;
+      firstChoiceRef.current?.focus();
+    } else statusRef.current?.focus();
   }, [error]);
 
   function changeAudience(audience: Audience, checked: boolean) {
@@ -199,28 +203,28 @@ function EnabledSubscriptionForm({
       </div>
 
       {showPreferences ? (
-        <fieldset className={styles.preferences}>
-          <legend>What would you like by email?</legend>
-          <div className={styles.choices}>
-            {(Object.keys(AUDIENCE_LABELS) as Audience[]).map((audience, index) => (
-              <label className={styles.choice} key={audience}>
-                <input
-                  ref={index === 0 ? firstChoiceRef : undefined}
-                  type="checkbox"
-                  checked={selected.has(audience)}
-                  onChange={(event) => changeAudience(audience, event.target.checked)}
-                />
-                <span>{AUDIENCE_LABELS[audience]}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <details ref={topicsRef} className={styles.topics}>
+          <summary>Choose topics (optional)</summary>
+          <fieldset className={styles.preferences}>
+            <legend>What would you like by email?</legend>
+            <div className={styles.choices}>
+              {(Object.keys(AUDIENCE_LABELS) as Audience[]).map((audience, index) => (
+                <label className={styles.choice} key={audience}>
+                  <input
+                    ref={index === 0 ? firstChoiceRef : undefined}
+                    type="checkbox"
+                    checked={selected.has(audience)}
+                    onChange={(event) => changeAudience(audience, event.target.checked)}
+                  />
+                  <span>{AUDIENCE_LABELS[audience]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </details>
       ) : null}
 
       <p className={styles.terms}>Updates when they&rsquo;re ready. Free. Unsubscribe whenever.</p>
-      {showPreferences ? (
-        <p className={styles.terms}>You will confirm this request once. We will not send a second confirmation email.</p>
-      ) : null}
       <button className={styles.submit} type="submit" disabled={pending}>{pending ? 'Subscribing…' : submitLabel}</button>
       {error ? <div ref={statusRef} className={`${styles.status} ${styles.error}`} role="alert" aria-live="assertive" tabIndex={-1}>{error}</div> : null}
     </form>
