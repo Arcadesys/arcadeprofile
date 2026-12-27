@@ -1,8 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 
 import BookActions from '@/app/components/BookActions';
+import MarkdownPostBody from '@/app/components/MarkdownPostBody';
 import { getBook } from '@/data/books';
 import { SITE_NAME } from '@/lib/site-brand';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
@@ -12,17 +16,21 @@ import styles from './estelles-children.module.css';
 const book = getBook('estelles-children')!;
 const title = "Estelle's Children";
 const description = book.description;
-const path = '/novels/estelles-children';
+const pagePath = '/novels/estelles-children';
+const sample = fs.readFileSync(
+  path.join(process.cwd(), 'content/novels/estelles-children/interview-charlie.md'),
+  'utf8',
+);
 
 export const metadata: Metadata = {
   title: `${title} — Preview`,
   description,
-  alternates: { canonical: path },
+  alternates: { canonical: pagePath },
   openGraph: {
     type: 'website',
     title: `${title} — Preview | ${SITE_NAME}`,
     description,
-    url: path,
+    url: pagePath,
   },
   twitter: { card: 'summary', title: `${title} — Preview`, description },
 };
@@ -49,16 +57,20 @@ export default function EstellesChildrenPreviewPage() {
           {book.synopsis?.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
 
-        <section aria-labelledby="preview-heading" className={styles.note}>
-          <h2 id="preview-heading">Preview</h2>
-          <p>
-            This page is an introduction to <em>Estelle&apos;s Children</em>. It does not include the
-            full book or a download.
-          </p>
+        <section aria-labelledby="sample-heading" className={styles.section}>
+          <p className={styles.eyebrow}>Free sample</p>
+          <h2 id="sample-heading">Interview: Charlie</h2>
+          <p>One complete chapter from early in the book. Claire, the interviewer, speaks in italics.</p>
+          <div className={styles.sample}>
+            <MarkdownPostBody markdown={sample} />
+          </div>
+          <h3 className={styles.keepReading}>Keep reading {title}</h3>
+          <BookActions book={book} purchaseOnly placement="estelle_preview" />
         </section>
 
         <section aria-labelledby="opening-heading" className={styles.section}>
           <h2 id="opening-heading">Read the opening story first</h2>
+          <p className={styles.signupIntro}><em>Broomsticks</em> tells the story of the afternoon Charlie remembers. Get it free by email.</p>
           <SubscriptionForm
             source="novel-preview"
             audiences={['fiction']}

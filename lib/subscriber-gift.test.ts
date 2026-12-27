@@ -73,6 +73,16 @@ test('the Estelle preview offers the opening by signup without publishing its bo
   assert.doesNotMatch(page, /Broomsticks shared a storefront|\/lead-magnets\/broomsticks/);
 });
 
+test('the Estelle page publishes the Charlie interview and nothing else from the manuscript', () => {
+  const page = fs.readFileSync(new URL('../app/(frontend)/novels/estelles-children/page.tsx', import.meta.url), 'utf8');
+  const folder = new URL('../content/novels/estelles-children/', import.meta.url);
+  assert.deepEqual(fs.readdirSync(folder), ['interview-charlie.md']);
+  assert.match(page, /id="sample-heading"/);
+  const sample = fs.readFileSync(new URL('interview-charlie.md', folder), 'utf8');
+  assert.match(sample, /^\*Charlie keeps bees now/);
+  assert.match(sample, /The rest of it's yours to argue about\."\s*$/);
+});
+
 test('only a fully configured set of gift files is offered', () => {
   const configured: SubscriberGift = { title: 'Approved piece', offerLabel: 'Free', description: 'Approved description.', files: [
     { url: 'https://downloads.example.com/exclusive.pdf', filename: 'exclusive.pdf', label: 'PDF' },
