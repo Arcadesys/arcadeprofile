@@ -27,6 +27,11 @@ export type ToyCatalogEntry = {
       outcomeCount?: never;
       nextToyId?: never;
     }
+  | {
+      completionMode: 'arcade';
+      outcomeCount?: never;
+      nextToyId?: never;
+    }
 );
 
 export const TOY_CATALOG: readonly ToyCatalogEntry[] = [
@@ -157,5 +162,16 @@ export const TOY_CATALOG: readonly ToyCatalogEntry[] = [
       width: 1536,
       height: 1024,
     },
+  },
+  {
+    id: 'afterglow-run',
+    title: 'Afterglow Run',
+    href: '/toys/afterglow-run',
+    kind: 'Arcade racer',
+    status: 'Playable now',
+    description:
+      'A sunny 3D racer on a road that builds itself around you. Drive well and it gets meaner: hairpins, rain, rivals and the police.',
+    completionMode: 'arcade',
+    isNew: true,
   },
 ];

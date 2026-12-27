@@ -31,6 +31,7 @@ Austen chose to move all the toys, the interactive stories included.
 | www URL | Where it goes |
 | --- | --- |
 | `/toys`, `/toys/*` (all 7 toys) | work, same path (Arcadesys/work-thearcades-me#119) |
+| `/toys/afterglow-run` | stays on www: the one toy hosted here, added December 2026 |
 | `/lab`, `/lab/<slug>` (6 case studies) | work, same path |
 | `/lab/<slug>/pdf` | work case study page (the PDFs did not move) |
 | `/heinlein`, `/reaction-stickers` demos | work, same path |

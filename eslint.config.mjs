@@ -29,6 +29,7 @@ export default defineConfig([
     '**/node_modules/**',
     'public/furry-history-board/**',
     'public/knockthree/vendor/**',
+    'public/toys/afterglow-run/**',
     '.claude/**',
   ]),
 ]);

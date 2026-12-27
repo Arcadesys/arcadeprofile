@@ -30,7 +30,7 @@ test('every toy has a valid completion contract and next-toy recommendation', ()
   const ids = new Set(TOY_CATALOG.map(({ id }) => id));
 
   for (const toy of TOY_CATALOG) {
-    if (toy.completionMode === 'tabletop') {
+    if (toy.completionMode === 'tabletop' || toy.completionMode === 'arcade') {
       assert.equal(toy.outcomeCount, undefined);
       assert.equal(toy.nextToyId, undefined);
       continue;

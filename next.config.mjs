@@ -113,7 +113,13 @@ const nextConfig = {
       // Temporary until the move settles; switch to permanent later.
       // The Telegram sticker publisher (/reaction-stickers/publish.html) and the
       // Furry History Board app (/lab/furry-history-board/app) stay here.
-      ...['/toys', '/toys/:path*', '/lab', '/heinlein', '/heinlein/:path*', '/reaction-stickers', '/reaction-stickers/index.html'].map((source) => ({
+      // Afterglow Run is the one toy that lives on this site, so it is exempt.
+      {
+        source: '/toys/:path((?!afterglow-run(?:/|$)).+)',
+        destination: 'https://work.thearcades.me/toys/:path',
+        permanent: false,
+      },
+      ...['/toys', '/lab', '/heinlein', '/heinlein/:path*', '/reaction-stickers', '/reaction-stickers/index.html'].map((source) => ({
         source,
         destination: `https://work.thearcades.me${source}`,
         permanent: false,
