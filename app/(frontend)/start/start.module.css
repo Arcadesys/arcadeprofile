@@ -38,6 +38,8 @@
   line-height: 1.6;
 }
 
+.featured > aside { width: 100%; margin: 0 0 1rem; }
+
 .introductions,
 .route {
   padding: clamp(1.25rem, 3vw, 2rem);

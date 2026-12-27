@@ -1,13 +1,14 @@
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
+import EssayBookCard from '@/app/components/EssayBookCard';
 import { SITE_NAME } from '@/lib/site-brand';
 
 import styles from './start.module.css';
 
 export const metadata: Metadata = {
   title: 'Start here',
-  description: 'Choose a place to begin: speculative fiction, essays and columns, or professional work.',
+  description: 'Start with the fantasy novel Estelle’s Children, or choose speculative fiction, essays and columns, or professional work.',
   alternates: { canonical: '/start' },
 };
 
@@ -38,7 +39,7 @@ const routes = [
     description: 'Fiction, essays, and queer columns from The Arcades.',
     links: [
       { label: 'This Is What I Do for Fun', href: 'https://www.thearcades.me/this-is-what-i-do-for-fun', detail: 'A collection of short stories.' },
-      { label: "Estelle's Children", href: 'https://www.thearcades.me/novels/estelles-children', detail: 'A preview of a novel told as an archive.' },
+      { label: "Estelle's Children", href: 'https://www.thearcades.me/novels/estelles-children', detail: 'A fantasy novel about trans witches and chosen family. Read a free sample.' },
       { label: 'It Takes a Zoo', href: 'https://www.thearcades.me/novels/it-takes-a-zoo', detail: 'Read a novel in stories about found family and survival.' },
     ],
   },
@@ -58,6 +59,10 @@ export default function StartPage() {
         <h1>I’m a writer.</h1>
         <p className={styles.intro}>I mean compulsion, not hobby: the books are evidence. Everything else here is what happens when I can’t leave an idea alone.</p>
       </header>
+
+      <div className={styles.featured}>
+        <EssayBookCard placement="estelle_start" showSample />
+      </div>
 
       <section className={styles.introductions} aria-labelledby="start-with-heading">
         <h2 id="start-with-heading">Choose a place to begin</h2>

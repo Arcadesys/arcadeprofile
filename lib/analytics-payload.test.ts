@@ -173,7 +173,7 @@ test('homepage Amazon book clicks retain only fixed placement and format labels'
 test("Estelle's Children purchase intent retains exact placement and edition across both sanitizer passes", () => {
   for (const [path, placement] of [
     ['/', 'home_estelle'], ['/novels/estelles-children', 'estelle_preview'],
-    ['/books/estelles-children', 'estelle_detail'], ['/books', 'estelle_shelf'],
+    ['/books/estelles-children', 'estelle_detail'], ['/books', 'estelle_shelf'], ['/start', 'estelle_start'],
     ['/projects/queer-columns/the-safe-door', 'estelle_essay_end'],
   ]) {
     for (const [asin, destination_kind] of [
