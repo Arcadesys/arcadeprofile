@@ -114,6 +114,7 @@ export function sanitizeAnalyticsLink(input: Record<string, unknown>, surface: A
     : input.$pathname === '/novels/estelles-children' ? 'estelle_preview'
     : input.$pathname === '/books/estelles-children' ? 'estelle_detail'
     : input.$pathname === '/books' ? 'estelle_shelf'
+    : input.$pathname === '/start' ? 'estelle_start'
     : typeof input.$pathname === 'string' && /^\/projects\/[^/]+\/[^/]+$/.test(input.$pathname) ? 'estelle_essay_end' : null;
   const estelleAsin = purchaseKind === 'amazon_kindle' ? 'B0HQ8NL2SX'
     : purchaseKind === 'amazon_paperback' ? 'B0HQ8SNBPK' : null;
