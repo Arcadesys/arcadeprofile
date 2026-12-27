@@ -66,6 +66,98 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Public serial installments from 31e1f1c, matched against the published editions.
+      // Keep this list exact so unknown slugs and withdrawn work still return 404.
+      { source: '/blog/it-takes-a-zoo', destination: '/projects/it-takes-a-zoo/it-takes-a-zoo-to-raise-the-child', permanent: true },
+      { source: '/blog/cold-boot-2-dinner', destination: '/novels/it-takes-a-zoo/cold-boot', permanent: true },
+      { source: '/projects/parts-of-the-whole', destination: '/this-is-what-i-do-for-fun/parts-of-the-whole', permanent: true },
+      ...[
+        'cold-boot-1-morning',
+        'cold-boot-2-dinner',
+        'cold-boot-3-rain',
+        'cold-boot-4-greige-again',
+        'cold-boot-5-warmth',
+        'cold-boot-6-tide',
+        'cold-boot-7-later',
+        'cold-boot-8-knock',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/cold-boot',
+        permanent: true,
+      })),
+      ...[
+        'gallery-view-1-the-painting',
+        'gallery-view-2-content-delivery-network',
+        'gallery-view-3-lobby',
+        'gallery-view-4-safe-hour-at-the-bar',
+        'gallery-view-5-breadcrumbs',
+        'gallery-view-6-stack-trace',
+        'gallery-view-7-gallery-view',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/gallery-view',
+        permanent: true,
+      })),
+      ...[
+        'goodgirl-tv-1-the-impossible-room',
+        'goodgirl-tv-2-goodgirl-tv',
+        'goodgirl-tv-3-the-fox',
+        'goodgirl-tv-4-old-school-night',
+        'goodgirl-tv-5-there-again',
+        'goodgirl-tv-6-signpost-big',
+        'goodgirl-tv-7-the-robin',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/goodgirl-tv',
+        permanent: true,
+      })),
+      ...[
+        'open-port',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/open-port',
+        permanent: true,
+      })),
+      ...[
+        'permissions-battle-buddy',
+        'permissions-eggs-and-autopsy',
+        'permissions-rabbit01',
+        'permissions-the-bus-dream',
+        'permissions-the-first-stranger',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/permissions',
+        permanent: true,
+      })),
+      ...[
+        'soft-reset-7-the-cost-of-a-life',
+        'soft-reset-8-not-a-place-to-die-in',
+        'soft-reset-9-change-the-signal',
+        'soft-reset-10-the-run-continues',
+      ].map((segment) => ({
+        source: `/projects/it-takes-a-zoo/${segment}`,
+        destination: '/novels/it-takes-a-zoo/soft-reset',
+        permanent: true,
+      })),
+      ...[
+        'parts-of-the-whole-1-the-arrival',
+        'parts-of-the-whole-2-pressure-and-possibility',
+        'parts-of-the-whole-3-what-you-could-have',
+        'parts-of-the-whole-4-grace',
+        'parts-of-the-whole-5-after',
+      ].map((segment) => ({
+        source: `/projects/parts-of-the-whole/${segment}`,
+        destination: '/this-is-what-i-do-for-fun/parts-of-the-whole',
+        permanent: true,
+      })),
+      ...[
+        'our-hope-chest-1-the-attic',
+        'our-hope-chest-2-coney-beach',
+      ].map((segment) => ({
+        source: `/projects/short-stories/${segment}`,
+        destination: '/this-is-what-i-do-for-fun/our-hope-chest',
+        permanent: true,
+      })),
       { source: '/bibliography', destination: '/bookshelf', permanent: true },
       { source: '/writing', destination: '/bookshelf', permanent: true },
       {

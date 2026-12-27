@@ -337,3 +337,36 @@ test('footer keeps three ecosystem destinations and the newsletter signup', asyn
   assert.ok(footer.includes('Free Play Publishing'));
   assert.ok(body.includes('Get new writing by email'));
 });
+
+test('retired installments lead directly to public editions and preserve campaign tags', async () => {
+  for (const [source, target] of [
+    ['/projects/it-takes-a-zoo/goodgirl-tv-3-the-fox', '/novels/it-takes-a-zoo/goodgirl-tv'],
+    ['/blog/cold-boot-2-dinner', '/novels/it-takes-a-zoo/cold-boot'],
+    ['/projects/parts-of-the-whole', '/this-is-what-i-do-for-fun/parts-of-the-whole'],
+    ['/projects/short-stories/our-hope-chest-2-coney-beach', '/this-is-what-i-do-for-fun/our-hope-chest'],
+  ]) {
+    const { status, headers } = await get(source + '?utm_source=reader');
+    assert.equal(status, 308);
+    const url = new URL(headers.get('location')!, BASE);
+    assert.equal(url.pathname, target);
+    assert.equal(url.searchParams.get('utm_source'), 'reader');
+    const page = await get(target);
+    assert.equal(page.status, 200);
+    assert.deepEqual(canonicals(page.body), [SITE_URL + target]);
+  }
+  assert.equal((await get('/projects/it-takes-a-zoo/cold-boot-unpublished')).status, 404);
+});
+
+test('the Kindle listing names the published author without changing the book canonical', async () => {
+  const path = '/books/a-fuzzy-place';
+  const { body } = await get(path);
+  assert.match(titles(body)[0], /A Fuzzy Place.*Austen Crowder/);
+  assert.match(descriptions(body)[0], /Austen Crowder on Kindle/);
+  assert.deepEqual(canonicals(body), [SITE_URL + path]);
+});
+
+test('book recommendations offer sharing while keeping campaign tags out of canonical URLs', async () => {
+  const { body } = await get('/books/estelles-children?utm_source=example');
+  assert.match(body, /Share this book/);
+  assert.deepEqual(canonicals(body), [SITE_URL + '/books/estelles-children']);
+});

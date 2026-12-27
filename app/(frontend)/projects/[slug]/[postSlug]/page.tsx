@@ -87,6 +87,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const furtherReading = new Map([
+  ['the-singularity-log/the-hidden-tax-on-senior-engineers', ['ai-enablement', 'See how we introduced AI coding tools at ActiveCampaign']],
+  ['the-singularity-log/the-tollbooth-is-gone', ['heinlein', 'See how Heinlein turns a manuscript into book editions']],
+  ['on-writing/novel-writing-is-just-engineering-with-more-steps', ['heinlein', 'Explore Heinlein, the writing workspace I built for my novels']],
+]);
+
 export default async function ProjectPostPage({ params }: Props) {
   const { slug, postSlug } = await params;
 
@@ -102,6 +108,7 @@ export default async function ProjectPostPage({ params }: Props) {
   const idx = posts.findIndex((p) => p.slug === postSlug);
   if (idx < 0) notFound();
   const post = posts[idx];
+  const relatedStudy = furtherReading.get(`${slug}/${postSlug}`);
   const partIndex = idx + 1;
   const totalCount = posts.length;
 
@@ -192,6 +199,11 @@ export default async function ProjectPostPage({ params }: Props) {
             <p className="post-header__meta">
               {post.author ? `${post.author} · ` : ''}{formatSiteDate(post.date)} · Part {partNum(partIndex)} of {partNum(posts.length)}
             </p>
+            {relatedStudy && (
+              <a className="related-study" href={`https://work.thearcades.me/work/${relatedStudy[0]}?utm_source=thearcades&utm_medium=site&utm_campaign=professional_handoff&utm_content=${postSlug}`}>
+                {relatedStudy[1]} <span aria-hidden="true">→</span>
+              </a>
+            )}
           </header>
 
           <ReaderTelemetry key={readingPiece.canonicalPath} canonicalId={readingPiece.canonicalPath} contentType={readingPiece.contentType} placement="reader-body" destination="none"><MarkdownPostBody markdown={post.markdownBody} /></ReaderTelemetry>
