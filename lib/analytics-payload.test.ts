@@ -277,3 +277,15 @@ test('Amazon Attribution tags stay on the destination URL and never enter event 
   assert.doesNotMatch(JSON.stringify(sanitized), /maas|aa_maas|B0HQ8NL2SX/);
   assert.deepEqual(sanitizeAnalyticsPayload(sanitized, 'sitewide'), sanitized);
 });
+
+test('discovery placements require their exact public route and destination', () => {
+  const essay = '/projects/arcade-blog/communities-are-magic-spells-and-spells-can-be-broken';
+  for (const [path, href, placement] of [['/bio', essay, 'featured_essay'], ['/latest', essay, 'featured_essay'], ['/books', '/books', 'books_signup']]) {
+    const fields = { $current_url: site + path, href, placement };
+    const send = (patch: Record<string, string>) => sanitizeAnalyticsPayload(payload('site link clicked', { ...fields, ...patch }), 'sitewide')?.properties;
+    assert.equal(send({})?.placement, placement);
+    assert.equal(send({ href: '/stories' })?.placement, undefined);
+    assert.equal(send({ $current_url: site + '/stories' })?.placement, undefined);
+    assert.equal(send({ placement: 'private@example.com' })?.placement, undefined);
+  }
+});

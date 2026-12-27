@@ -149,6 +149,16 @@ export function sanitizeAnalyticsLink(input: Record<string, unknown>, surface: A
     result.destination_kind = 'public_pdf';
     result.conversion_stage = 'public_pdf_download_intent';
   }
+  if (surface === 'sitewide' && result.link_kind === 'internal') {
+    if (input.placement === 'featured_essay' && (input.$pathname === '/bio' || input.$pathname === '/latest')
+      && result.href === '/projects/arcade-blog/communities-are-magic-spells-and-spells-can-be-broken') {
+      result.placement = 'featured_essay';
+      result.conversion_stage = 'reading_navigation_intent';
+    }
+    if (input.placement === 'books_signup' && input.$pathname === '/books' && result.href === '/books') {
+      result.placement = 'books_signup';
+    }
+  }
   // Placement is an allowlisted public control label, never DOM/link text.
   if (surface === 'sitewide' && input.$pathname === '/' && result.link_kind === 'internal'
     && typeof result.href === 'string' && ['home_sample', 'home_shelf', 'home_browse'].includes(String(input.placement))) {

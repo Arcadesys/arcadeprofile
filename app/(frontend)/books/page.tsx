@@ -126,6 +126,7 @@ export default function BooksPage() {
             <Link href="/novels/it-takes-a-zoo/cold-boot">
               Read chapter one free: Cold Boot
             </Link>
+            <a href="#subscribe" data-analytics-placement="books_signup">Get new writing by email</a>
           </div>
           <p className={styles.imprint}>
             Free Play Publishing is Austen Tucker&apos;s independent publishing imprint.

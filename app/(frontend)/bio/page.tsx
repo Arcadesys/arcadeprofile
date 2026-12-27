@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { SITE_NAME } from '@/lib/site-brand';
 import { websiteAmazonHref } from '@/lib/amazon-attribution';
+import EssayEntry from '@/app/components/EssayEntry';
 import Link from 'next/link';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
 import StartReadingShelf from '@/app/components/StartReadingShelf';
@@ -88,6 +89,7 @@ export default async function BioPage() {
         <p style={{ color: 'var(--fg-muted)', fontSize: '1.125rem', lineHeight: 1.7, margin: '0 0 1.25rem' }}>
           I write fiction and essays about work, access, technology, and the strange ways people make a life.
         </p>
+        <EssayEntry />
         <div id="birdo" style={cardStyle}>
           <p style={{ lineHeight: 1.8, margin: '0 0 1rem' }}>
             Some weird trivia about me: I am, apparently, the preeminent scholar of Birdo’s gender identity.
