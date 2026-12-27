@@ -115,6 +115,7 @@ export default function FrontendLayout({
   return (
     <html
       lang="en"
+      data-reading-scale="1"
       className={`${inter.variable} ${jetbrainsMono.variable} ${lora.variable} ${barlowCondensed.variable}`}
       suppressHydrationWarning
     >

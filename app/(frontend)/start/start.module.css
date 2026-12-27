@@ -13,7 +13,7 @@
   margin: 0 0 .75rem;
   color: var(--cyan);
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: .12em;
   text-transform: uppercase;
@@ -101,7 +101,7 @@
 .choiceLabel {
   color: #ffad68;
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: .04em;
 }
@@ -116,7 +116,7 @@
 .introductions a > span:not(.follow),
 .route a > span:not(.follow) {
   color: var(--fg-muted);
-  font-size: 1rem;
+  font-size: 1.125rem;
   line-height: 1.5;
 }
 
@@ -126,7 +126,7 @@
   padding-top: .25rem;
   color: var(--accent);
   font-family: var(--font-mono);
-  font-size: .9rem;
+  font-size: 1.125rem;
   font-weight: 700;
 }
 

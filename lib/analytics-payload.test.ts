@@ -174,6 +174,7 @@ test("Estelle's Children purchase intent retains exact placement and edition acr
   for (const [path, placement] of [
     ['/', 'home_estelle'], ['/novels/estelles-children', 'estelle_preview'],
     ['/books/estelles-children', 'estelle_detail'], ['/books', 'estelle_shelf'],
+    ['/projects/queer-columns/the-safe-door', 'estelle_essay_end'],
   ]) {
     for (const [asin, destination_kind] of [
       ['B0HQ8NL2SX', 'amazon_kindle'], ['B0HQ8SNBPK', 'amazon_paperback'],

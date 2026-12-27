@@ -38,14 +38,13 @@ function assertRealFiles(gift: SubscriberGift) {
   }
 }
 
-test('every signup outside the Estelle pages offers Carl; the homepage offers the opening story', () => {
+test('every signup outside the Estelle and Carl pages offers Carl; the homepage offers the opening story', () => {
   for (const page of [
     'app/(frontend)/subscribe/page.tsx',
     'app/(frontend)/bio/page.tsx',
     'app/(frontend)/latest/page.tsx',
     'app/(frontend)/queercolumns/page.tsx',
     'app/(frontend)/projects/[slug]/[postSlug]/page.tsx',
-    'app/components/EndOfPieceSubscribe.tsx',
     'app/components/FooterSubscribe.tsx',
   ]) {
     const source = fs.readFileSync(path.join(process.cwd(), page), 'utf8');
@@ -58,6 +57,13 @@ test('every signup outside the Estelle pages offers Carl; the homepage offers th
   assert.doesNotMatch(home, /\bcarl\b|\/lead-magnets\/broomsticks/i);
 });
 
+test("Carl's own page offers Broomsticks, because the reader has just finished Carl", () => {
+  const endOfPiece = fs.readFileSync(path.join(process.cwd(), 'app/components/EndOfPieceSubscribe.tsx'), 'utf8');
+  assert.match(endOfPiece, /magnet = 'carl'/);
+  const story = fs.readFileSync(path.join(process.cwd(), 'app/(frontend)/this-is-what-i-do-for-fun/[slug]/page.tsx'), 'utf8');
+  assert.match(story, /magnet=\{story\.slug === 'carl' \? 'subscriber-exclusive' : 'carl'\}/);
+});
+
 test('the Estelle preview offers the opening by signup without publishing its body', () => {
   const page = fs.readFileSync(new URL('../app/(frontend)/novels/estelles-children/page.tsx', import.meta.url), 'utf8');
   assert.match(page, /Read the opening story first/);
@@ -65,6 +71,16 @@ test('the Estelle preview offers the opening by signup without publishing its bo
   assert.match(page, /audiences=\{\['fiction'\]\}/);
   assert.match(page, /magnet="subscriber-exclusive"/);
   assert.doesNotMatch(page, /Broomsticks shared a storefront|\/lead-magnets\/broomsticks/);
+});
+
+test('the Estelle page publishes the Charlie interview and nothing else from the manuscript', () => {
+  const page = fs.readFileSync(new URL('../app/(frontend)/novels/estelles-children/page.tsx', import.meta.url), 'utf8');
+  const folder = new URL('../content/novels/estelles-children/', import.meta.url);
+  assert.deepEqual(fs.readdirSync(folder), ['interview-charlie.md']);
+  assert.match(page, /id="sample-heading"/);
+  const sample = fs.readFileSync(new URL('interview-charlie.md', folder), 'utf8');
+  assert.match(sample, /^\*Charlie keeps bees now/);
+  assert.match(sample, /The rest of it's yours to argue about\."\s*$/);
 });
 
 test('only a fully configured set of gift files is offered', () => {

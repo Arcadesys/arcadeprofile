@@ -32,7 +32,7 @@
 .label {
   color: var(--neon-pink);
   font-family: var(--font-mono);
-  font-size: .875rem;
+  font-size: 1.125rem;
   font-weight: 800;
   letter-spacing: .1em;
   text-transform: uppercase;
@@ -44,7 +44,7 @@
   margin-left: .5rem;
   color: var(--fg-muted);
   font-family: var(--font-mono);
-  font-size: .875rem;
+  font-size: 1.125rem;
 }
 
 .dismiss {
@@ -57,7 +57,7 @@
   background: transparent;
   color: var(--fg);
   font-family: var(--font-mono);
-  font-size: .875rem;
+  font-size: 1.125rem;
   font-weight: 700;
   letter-spacing: .04em;
   cursor: pointer;

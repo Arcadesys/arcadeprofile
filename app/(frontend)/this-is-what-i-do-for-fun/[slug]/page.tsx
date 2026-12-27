@@ -164,6 +164,7 @@ export default async function CollectionStoryPage({ params }: Props) {
             audience="fiction"
             source="collection-story-end"
             kind="story"
+            magnet={story.slug === 'carl' ? 'subscriber-exclusive' : 'carl'}
           />
 
           <footer className="portfolio-reader__footer">

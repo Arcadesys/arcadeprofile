@@ -28,7 +28,7 @@
 
 .shell :global(.signup-verify__eyebrow) {
   margin-top: 0;
-  font-size: 1rem;
+  font-size: 1.125rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;

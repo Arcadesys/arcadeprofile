@@ -131,7 +131,7 @@ export default async function ProjectIntroPage({ params }: Props) {
             {project.title}
           </h1>
           {project.description && (
-            <div style={{ fontSize: '1.05rem', lineHeight: 1.65, color: 'var(--fg-muted)' }}>
+            <div style={{ fontSize: '1.125rem', lineHeight: 1.65, color: 'var(--fg-muted)' }}>
               {project.description.split(/\n\s*\n/).map((para, i) => (
                 <p key={i} style={{ margin: i === 0 ? 0 : '0.85rem 0 0' }}>{para}</p>
               ))}
@@ -192,9 +192,9 @@ export default async function ProjectIntroPage({ params }: Props) {
                   style={resourceRowStyle}
                 >
                   <span style={kindTagStyle}>{projectResourceLabels[r.kind] ?? r.kind}</span>
-                  <span style={{ fontSize: '0.9rem' }}>{r.label}</span>
+                  <span style={{ fontSize: '1.125rem' }}>{r.label}</span>
                   {r.description && (
-                    <span style={{ fontSize: '0.8rem', color: 'var(--fg-muted)', marginLeft: 'auto' }}>
+                    <span style={{ fontSize: '1.125rem', color: 'var(--fg-muted)', marginLeft: 'auto' }}>
                       {r.description}
                     </span>
                   )}
@@ -238,8 +238,8 @@ export default async function ProjectIntroPage({ params }: Props) {
                           {project.format !== 'collection' && (
                             <span style={partLabelStyle}>Part {partNum(partIndex)}</span>
                           )}
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <div style={{ fontSize: '0.95rem', fontWeight: 600 }}>{p.title}</div>
+                          <div style={{ flex: '1 1 12rem', minWidth: 0 }}>
+                            <div style={{ fontSize: '1.125rem', fontWeight: 600 }}>{p.title}</div>
                           </div>
                           <span style={{ ...monoMutedStyle, whiteSpace: 'nowrap' }}>{formatSiteDate(p.date)}</span>
                         </Link>
@@ -257,7 +257,7 @@ export default async function ProjectIntroPage({ params }: Props) {
 }
 
 const navLinkStyle: React.CSSProperties = {
-  fontSize: '0.85rem',
+  fontSize: '1.125rem',
   color: 'var(--fg-muted)',
   textDecoration: 'none',
   fontFamily: 'var(--font-mono)',
@@ -266,7 +266,7 @@ const navLinkStyle: React.CSSProperties = {
 
 const monoMutedStyle: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
-  fontSize: '0.7rem',
+  fontSize: '1.125rem',
   letterSpacing: '0.1em',
   textTransform: 'uppercase',
   color: 'var(--fg-muted)',
@@ -280,7 +280,7 @@ const ctaButtonStyle: React.CSSProperties = {
   background: 'var(--neon-pink)',
   color: '#000',
   fontWeight: 600,
-  fontSize: '0.95rem',
+  fontSize: '1.125rem',
   borderRadius: '6px',
   textDecoration: 'none',
   boxShadow: '0 0 18px var(--glow-pink)',
@@ -300,7 +300,7 @@ const resourceRowStyle: React.CSSProperties = {
 
 const kindTagStyle: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
-  fontSize: '0.7rem',
+  fontSize: '1.125rem',
   color: 'var(--fg-muted)',
   border: '1px solid var(--border)',
   borderRadius: '4px',
@@ -310,6 +310,7 @@ const kindTagStyle: React.CSSProperties = {
 
 const collectionItemStyle: React.CSSProperties = {
   display: 'flex',
+  flexWrap: 'wrap',
   alignItems: 'flex-start',
   justifyContent: 'space-between',
   gap: '1rem',
@@ -323,7 +324,7 @@ const collectionItemStyle: React.CSSProperties = {
 
 const partLabelStyle: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
-  fontSize: '0.7rem',
+  fontSize: '1.125rem',
   letterSpacing: '0.1em',
   textTransform: 'uppercase',
   color: 'var(--fg-muted)',
@@ -336,7 +337,7 @@ const partLabelStyle: React.CSSProperties = {
 
 const chapterHeadingStyle: React.CSSProperties = {
   fontFamily: 'var(--font-mono)',
-  fontSize: '0.75rem',
+  fontSize: '1.125rem',
   letterSpacing: '0.14em',
   textTransform: 'uppercase',
   color: 'var(--neon-pink)',
@@ -350,7 +351,7 @@ const startReadingStyle: React.CSSProperties = {
   color: 'var(--neon-pink)',
   borderRadius: '6px',
   textDecoration: 'none',
-  fontSize: '0.9rem',
+  fontSize: '1.125rem',
   whiteSpace: 'nowrap',
 };
 
@@ -358,7 +359,7 @@ function Badge({ children, pink }: { children: React.ReactNode; pink?: boolean }
   return (
     <span style={{
       fontFamily: 'var(--font-mono)',
-      fontSize: '0.7rem',
+      fontSize: '1.125rem',
       letterSpacing: '0.12em',
       textTransform: 'uppercase',
       color: pink ? 'var(--neon-pink)' : 'var(--fg-muted)',
@@ -375,7 +376,7 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
     <h2 style={{
       fontFamily: 'var(--font-mono)',
-      fontSize: '0.7rem',
+      fontSize: '1.125rem',
       letterSpacing: '0.14em',
       textTransform: 'uppercase',
       color: 'var(--fg-muted)',
@@ -390,7 +391,7 @@ function TagPill({ children }: { children: React.ReactNode }) {
   return (
     <span style={{
       fontFamily: 'var(--font-mono)',
-      fontSize: '0.7rem',
+      fontSize: '1.125rem',
       padding: '0.2rem 0.6rem',
       border: '1px solid rgba(255,60,172,0.3)',
       background: 'rgba(255,60,172,0.07)',

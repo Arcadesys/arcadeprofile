@@ -113,7 +113,7 @@ export default function ShareLinks({ url, title }: ShareLinksProps) {
           role="status"
           aria-live="polite"
           style={{
-            fontSize: '0.75rem',
+            fontSize: '1.125rem',
             fontFamily: 'var(--font-mono)',
             color: 'var(--neon-pink)',
             marginLeft: '0.25rem',
@@ -129,7 +129,7 @@ export default function ShareLinks({ url, title }: ShareLinksProps) {
 }
 
 const labelStyle: React.CSSProperties = {
-  fontSize: '0.7rem',
+  fontSize: '1.125rem',
   fontFamily: 'var(--font-mono)',
   letterSpacing: '0.1em',
   color: 'var(--fg-muted)',
