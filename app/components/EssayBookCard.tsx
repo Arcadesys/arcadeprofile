@@ -7,11 +7,10 @@ import styles from './EssayBookCard.module.css';
 
 type Props = {
   placement?: 'estelle_essay_end' | 'estelle_start';
-  showSample?: boolean;
 };
 
 /** Estelle's Children, shown after every essay and at the top of the Start page. */
-export default function EssayBookCard({ placement = 'estelle_essay_end', showSample = false }: Props) {
+export default function EssayBookCard({ placement = 'estelle_essay_end' }: Props) {
   const book = getBook('estelles-children')!;
   return (
     <aside className={styles.card} aria-labelledby="essay-book-heading">
@@ -23,9 +22,6 @@ export default function EssayBookCard({ placement = 'estelle_essay_end', showSam
         <h2 id="essay-book-heading"><Link href={bookPath(book)}>{book.title}</Link></h2>
         <p>{book.synopsis?.[0]}</p>
         <BookActions book={book} purchaseOnly placement={placement} />
-        {showSample ? (
-          <p className={styles.sample}><Link href="/novels/estelles-children#sample-heading">Read a free sample</Link></p>
-        ) : null}
       </div>
     </aside>
   );

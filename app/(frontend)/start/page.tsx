@@ -39,7 +39,7 @@ const routes = [
     description: 'Fiction, essays, and queer columns from The Arcades.',
     links: [
       { label: 'This Is What I Do for Fun', href: 'https://www.thearcades.me/this-is-what-i-do-for-fun', detail: 'A collection of short stories.' },
-      { label: "Estelle's Children", href: 'https://www.thearcades.me/novels/estelles-children', detail: 'A fantasy novel about trans witches and chosen family. Read a free sample.' },
+      { label: "Estelle's Children", href: 'https://www.thearcades.me/novels/estelles-children', detail: 'A fantasy novel about trans witches and chosen family.' },
       { label: 'It Takes a Zoo', href: 'https://www.thearcades.me/novels/it-takes-a-zoo', detail: 'Read a novel in stories about found family and survival.' },
     ],
   },
@@ -61,7 +61,7 @@ export default function StartPage() {
       </header>
 
       <div className={styles.featured}>
-        <EssayBookCard placement="estelle_start" showSample />
+        <EssayBookCard placement="estelle_start" />
       </div>
 
       <section className={styles.introductions} aria-labelledby="start-with-heading">

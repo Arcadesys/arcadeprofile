@@ -1,12 +1,8 @@
-import fs from 'node:fs';
-import path from 'node:path';
-
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 
 import BookActions from '@/app/components/BookActions';
-import MarkdownPostBody from '@/app/components/MarkdownPostBody';
 import { getBook } from '@/data/books';
 import { SITE_NAME } from '@/lib/site-brand';
 import SubscriptionForm from '@/app/components/SubscriptionForm';
@@ -17,10 +13,6 @@ const book = getBook('estelles-children')!;
 const title = "Estelle's Children";
 const description = book.description;
 const pagePath = '/novels/estelles-children';
-const sample = fs.readFileSync(
-  path.join(process.cwd(), 'content/novels/estelles-children/interview-charlie.md'),
-  'utf8',
-);
 
 export const metadata: Metadata = {
   title: `${title} — Preview`,
@@ -57,20 +49,9 @@ export default function EstellesChildrenPreviewPage() {
           {book.synopsis?.slice(1).map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
         </section>
 
-        <section aria-labelledby="sample-heading" className={styles.section}>
-          <p className={styles.eyebrow}>Free sample</p>
-          <h2 id="sample-heading">Interview: Charlie</h2>
-          <p>One complete chapter from early in the book. Claire, the interviewer, speaks in italics.</p>
-          <div className={styles.sample}>
-            <MarkdownPostBody markdown={sample} />
-          </div>
-          <h3 className={styles.keepReading}>Keep reading {title}</h3>
-          <BookActions book={book} purchaseOnly placement="estelle_preview" />
-        </section>
-
         <section aria-labelledby="opening-heading" className={styles.section}>
           <h2 id="opening-heading">Read the opening story first</h2>
-          <p className={styles.signupIntro}><em>Broomsticks</em> tells the story of the afternoon Charlie remembers. Get it free by email.</p>
+          <p className={styles.signupIntro}><em>Broomsticks</em> is the opening story of the book. Get it free by email.</p>
           <SubscriptionForm
             source="novel-preview"
             audiences={['fiction']}
