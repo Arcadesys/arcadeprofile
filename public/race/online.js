@@ -2,7 +2,7 @@
 // How the race is kept in step is in index.html, under "Online". The relay that passes messages on is in online/.
 // Without a relay to talk to, the Race online button stays hidden and the rest of the game is unchanged.
 window.makeOnline = api => {
-  const RELAY = ''; // where the relay is, such as 'https://afterglow-run.NAME.workers.dev'. Empty means the site the game is on
+  const RELAY = 'https://afterglow-run.arcadesys.workers.dev'; // where the relay is, such as 'https://afterglow-run.NAME.workers.dev'. Empty means the site the game is on
   const { F, creator, party } = api, { el, button, COLOR } = party, $ = id => document.getElementById(id), sec = () => performance.now() / 1000;
   const EVERY = .05, SILENT = 8, RETRY = 15; // seconds: between messages, until a silent player is out of the race, and spent trying to get back in
   const base = (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get('relay') || RELAY || location.origin).replace(/\/$/, '');
