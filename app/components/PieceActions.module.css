@@ -61,3 +61,6 @@
     width: 100%;
   }
 }
+
+.status { overflow-wrap: anywhere; }
+.shareButton:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }

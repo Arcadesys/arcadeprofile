@@ -1972,3 +1972,16 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
 .dd-post-main .post-header h1 { margin: 0; font-size: clamp(2.5rem, 6.4vw, 4.25rem); line-height: 1; text-wrap: balance; }
 .post-header__lede { margin: 0; color: var(--fg-muted); font-size: 1.25rem; line-height: 1.55; }
 .post-header__meta { margin: 0; color: var(--fg-faint); font-size: 1.125rem; }
+
+.post-header .related-study {
+  display: inline-block;
+  margin-top: .75rem;
+  padding: .65rem 0;
+  min-height: 48px;
+  color: var(--fg);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.post-header .related-study:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }

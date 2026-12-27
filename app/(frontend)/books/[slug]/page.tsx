@@ -7,6 +7,8 @@ import { BOOKS, bookPath, bookStatusLabel, getBook, type BookInfo } from '@/data
 import { JsonLd } from '@/lib/structured-data';
 import { SITE_NAME } from '@/lib/site-brand';
 import { bookJsonLd } from '@/lib/book-schema';
+import { BookShare } from '@/app/components/PieceActions';
+import { absoluteSiteUrl } from '@/lib/site-url';
 import BookActions from '@/app/components/BookActions';
 
 import styles from '../books.module.css';
@@ -23,15 +25,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!book) return {};
 
   const path = bookPath(book);
-  const title = `${book.title} · Austen Tucker`;
+  const title = `${book.title} · ${book.author ?? 'Austen Tucker'}`;
+  const description = book.slug === 'a-fuzzy-place'
+    ? 'Find A Fuzzy Place by Austen Crowder on Kindle. This collection of stories and memoir explores identity and community over a decade in furry fandom.'
+    : book.description;
   return {
     title,
-    description: book.description,
+    description,
     alternates: { canonical: path },
     openGraph: {
       type: 'book',
       title: `${book.title} | ${SITE_NAME}`,
-      description: book.description,
+      description,
       url: path,
       images: book.coverImage
         ? [{ url: book.coverImage, alt: book.coverAlt ?? `Cover of ${book.title}.` }]
@@ -40,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: book.coverImage ? 'summary_large_image' : 'summary',
       title,
-      description: book.description,
+      description,
       images: book.coverImage ? [book.coverImage] : undefined,
     },
   };
@@ -132,6 +137,7 @@ export default async function BookPage({ params }: Props) {
             {permanentHomeCopy ? <p className={styles.permanentHome}>{permanentHomeCopy}</p> : null}
 
             <BookActions book={book} placement={book.slug === 'estelles-children' ? 'estelle_detail' : undefined} />
+            <BookShare title={book.title} url={absoluteSiteUrl(bookPath(book))} />
           </div>
         </article>
 
