@@ -1,6 +1,7 @@
 import { buildPostDiscoveryUrl } from '@/lib/post-canonical';
 import type { Metadata } from 'next';
 import { SITE_NAME } from '@/lib/site-brand';
+import EssayEntry from '@/app/components/EssayEntry';
 import Link from 'next/link';
 import { getAllPosts, buildPostUrlMap } from '@/lib/blog';
 import { buildGroupIntroUrl } from '@/lib/post-url';
@@ -51,10 +52,11 @@ export default async function LatestPage() {
   return (
     <main style={{ maxWidth: '680px', margin: '0 auto', padding: 'clamp(2rem, 5vw, 4rem) 1rem clamp(3rem, 8vw, 6rem)' }}>
       <h1 style={{ fontSize: 'clamp(1.5rem, 5vw, 2rem)', marginBottom: '0.25rem' }}>Blog</h1>
-      <p style={{ color: 'var(--fg-muted)', marginBottom: '3rem', fontSize: '1.125rem' }}>
+      <p style={{ color: 'var(--fg-muted)', marginBottom: '1rem', fontSize: '1.125rem' }}>
         Essays, queer columns, and nonfiction, newest first. Tap a series name to read it in order.
       </p>
 
+      <EssayEntry />
       <nav aria-label="Explore the blog" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem 1.5rem', marginBottom: '2rem' }}>
         <Link href="/essays" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>Essays by series</Link>
         <Link href="/queercolumns" style={{ display: 'inline-flex', alignItems: 'center', minHeight: 44 }}>Queer Columns</Link>
