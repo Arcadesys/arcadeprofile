@@ -29,6 +29,8 @@ export default defineConfig([
     '**/node_modules/**',
     'public/furry-history-board/**',
     'public/knockthree/vendor/**',
+    // The racing game is exported from Arcadesys/afterglow-run. Change it there.
+    'public/race/**',
     '.claude/**',
   ]),
 ]);
