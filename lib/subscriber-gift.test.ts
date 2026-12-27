@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import fs from 'node:fs';
 import path from 'node:path';
+import { getBook } from '../data/books';
 import { BROOMSTICKS_GIFT, CARL_GIFT, giftForMagnet, SUBSCRIBER_GIFT, subscriberGiftFiles, type SubscriberGift } from './subscriber-gift';
 import { VALID_MAGNETS } from './subscribe-types';
 
@@ -73,14 +74,11 @@ test('the Estelle preview offers the opening by signup without publishing its bo
   assert.doesNotMatch(page, /Broomsticks shared a storefront|\/lead-magnets\/broomsticks/);
 });
 
-test('the Estelle page publishes the Charlie interview and nothing else from the manuscript', () => {
+test('no chapter of Estelle\'s Children is published while the eBook is exclusive to Kindle', () => {
   const page = fs.readFileSync(new URL('../app/(frontend)/novels/estelles-children/page.tsx', import.meta.url), 'utf8');
-  const folder = new URL('../content/novels/estelles-children/', import.meta.url);
-  assert.deepEqual(fs.readdirSync(folder), ['interview-charlie.md']);
-  assert.match(page, /id="sample-heading"/);
-  const sample = fs.readFileSync(new URL('interview-charlie.md', folder), 'utf8');
-  assert.match(sample, /^\*Charlie keeps bees now/);
-  assert.match(sample, /The rest of it's yours to argue about\."\s*$/);
+  assert.equal(fs.existsSync(new URL('../content/novels/estelles-children/', import.meta.url)), false);
+  assert.doesNotMatch(page, /sample-heading|MarkdownPostBody|readFileSync/);
+  assert.doesNotMatch(JSON.stringify(getBook('estelles-children')), /sample/i);
 });
 
 test('only a fully configured set of gift files is offered', () => {

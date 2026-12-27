@@ -22,6 +22,3 @@
 @media (max-width: 540px) {
   .card { grid-template-columns: 1fr; gap: 1.25rem; }
 }
-
-.body .sample { margin: 1rem 0 0; }
-.sample a { display: inline-flex; min-height: 44px; align-items: center; color: var(--fg); font-size: 1.25rem; text-decoration: underline; text-underline-offset: .2em; }

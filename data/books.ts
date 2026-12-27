@@ -85,7 +85,6 @@ export const BOOKS: readonly BookInfo[] = [
     actions: [
       { label: 'Buy on Kindle · $4.99', href: 'https://www.amazon.com/dp/B0HQ8NL2SX', external: true, kind: 'purchase', bookFormat: 'EBook', price: '4.99', analyticsDestination: 'amazon_kindle' },
       { label: 'Buy the paperback · $14.99', href: 'https://www.amazon.com/dp/B0HQ8SNBPK', external: true, kind: 'purchase', bookFormat: 'Paperback', price: '14.99', analyticsDestination: 'amazon_paperback' },
-      { label: 'Read a free sample', href: '/novels/estelles-children#sample-heading', kind: 'read' },
       { label: 'Save on Goodreads', href: 'https://www.goodreads.com/book/show/263161931-estelle-s-children', external: true },
       { label: 'View editions on StoryGraph', href: 'https://app.thestorygraph.com/books/91529299-4565-4a1c-a76f-693db3f4075b/editions', external: true },
       { label: 'Get Broomsticks free by email', href: '/novels/estelles-children#opening-heading' },

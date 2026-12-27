@@ -117,41 +117,10 @@
   margin-top: 1rem;
 }
 
-.section .eyebrow {
-  margin-bottom: 0.5rem;
-  color: #ffe19a;
-}
-
 .section h2 {
   scroll-margin-top: 6rem;
 }
 
-.sample {
-  margin-block: 1.75rem;
-  padding-top: 1.75rem;
-  border-top: 2px solid #6c5c76;
-}
-
-.sample p {
-  color: #f7f3f8;
-  font-size: calc(1.25rem * var(--reading-scale, 1));
-}
-
-.sample p + p {
-  margin-top: 1.25rem;
-}
-
-.keepReading {
-  margin: 0 0 1rem;
-  color: #fff;
-  font-size: 1.5rem;
-  line-height: 1.3;
-}
-
 .section .signupIntro {
   margin-bottom: 1.25rem;
-}
-
-.section .sample em {
-  color: #ffe19a;
 }
