@@ -29,13 +29,13 @@ const nextConfig = {
     const csp = [
       "default-src 'self'",
       // Next hydration currently requires inline script support.
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
+      "script-src 'self' https://challenges.cloudflare.com 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net",
       "img-src 'self' data: blob: https://*.public.blob.vercel-storage.com https://i.ytimg.com https://d226aj4ao1t61q.cloudfront.net",
       "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net",
       // The last two are the relay that /race uses for online races.
       "connect-src 'self' https://vitals.vercel-insights.com https://afterglow-run.arcadesys.workers.dev wss://afterglow-run.arcadesys.workers.dev",
-      "frame-src 'self' https://www.youtube-nocookie.com",
+      "frame-src 'self' https://challenges.cloudflare.com https://www.youtube-nocookie.com",
       "frame-ancestors 'self'",
       "base-uri 'self'",
       "form-action 'self'",
