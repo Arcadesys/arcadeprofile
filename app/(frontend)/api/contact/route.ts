@@ -7,6 +7,7 @@ const fields = z.object({
   name: z.string().trim().max(100).regex(/^[^\r\n]*$/).optional(),
   email: z.string().trim().max(254).email(),
   message: z.string().trim().min(1).max(4000),
+  token: z.string().trim().min(1).max(2048),
   website: z.literal('').optional(),
 }).strict();
 
@@ -27,6 +28,19 @@ export async function POST(request: Request) {
     const count = await redisCommand<number>(['EVAL', increment, 1, 'contact:rate:' + key]);
     if (!Number.isInteger(count)) throw new Error('Rate limit unavailable');
     if (count > 4) return new Response(null, { status: 429 });
+    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
+    if (!secret) return new Response(null, { status: 503 });
+    const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body: new URLSearchParams({ secret, response: input.data.token }),
+      signal: AbortSignal.timeout(8000),
+      cache: 'no-store',
+    });
+    if (!verification.ok) return new Response(null, { status: 503 });
+    const result = await verification.json();
+    if (result.success !== true || result.action !== 'contact' || result.hostname !== new URL(request.url).hostname) {
+      return new Response(null, { status: 403 });
+    }
     const text = [name && 'Name: ' + name, 'Reply email: ' + email].filter(Boolean).join('\n') + '\n\n' + message;
     await sendMail({
       to: 'austen@thearcades.me',
