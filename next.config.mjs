@@ -232,6 +232,12 @@ const nextConfig = {
   async rewrites() {
     return [
       { source: '/knockthree', destination: '/knockthree/index.html' },
+      // Preserve explicit Classic, Time Extended and crash viewer links.
+      {
+        source: '/race',
+        missing: [{ type: 'query', key: 'race' }, { type: 'query', key: 'impact' }],
+        destination: '/race/street.html',
+      },
       { source: '/race', destination: '/race/index.html' },
       {
         // Keep MCP POSTs on the site origin; clients may reject cross-origin redirects.

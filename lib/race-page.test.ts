@@ -36,5 +36,19 @@ test('Time Extended defaults to the new race and keeps classic multiplayer avail
 });
 
 test('Classic links back to Time Extended before game scripts load', () => {
-  assert.match(html, /<a\b[^>]*\bhref="\/race"[^>]*>Time Extended<\/a>/);
+  assert.match(html, /<a\b[^>]*\bhref="\/race\?race=run"[^>]*>Time Extended<\/a>/);
+});
+
+test('Fur & Fenders loads the isolated street build with both previous modes available', () => {
+  const street = readFileSync(path.join(directory, 'street.html'), 'utf8');
+  const folder = 'street-11d82ba';
+  assert.ok(street.includes(`<base href="/race/${folder}/">`));
+  assert.ok(street.includes('openClassicInvite()'));
+  assert.ok(street.includes('src="run/panels.js"'));
+  for (const [, src] of street.matchAll(/<script[^>]+src="([^"]+)"/g)) {
+    assert.ok(existsSync(path.join(directory, folder, src)), src);
+  }
+  const menu = readFileSync(path.join(directory, folder, 'run/play.js'), 'utf8');
+  assert.ok(menu.includes('/race?race=classic'));
+  assert.ok(menu.includes('/race?race=run'));
 });
