@@ -23,9 +23,13 @@ const SET = {
   // Speed into something, in m/s, that wrecks you: with no armour and with full armour
   wreck: { front: [24, 84], side: [9, 38], wall: [8, 21] }, guard: .6, guardBack: .5,
   shunt: 1.15, shuntCost: 1,  // up to this many times too hard is a shunt: it hurts, but you keep driving
-  hold: .4, aimLock: .3, tries: 4, least: 2, most: 15, tell: .6,
+  hold: .4, aimLock: .3, tries: 4, least: 2, most: 15, tell: .3,
   // How long the driver flies, in simulated seconds: more damage, longer flight. from: the damage that buys the shortest one. each: the damage that buys another second
-  flight: { least: 1, most: 4, from: 600, each: 420, grace: .9 }, lead: .3, pace: { up: .62, on: .88, steer: .7, slow: 5 },
+  flight: { least: 1, most: 4, from: 600, each: 420, grace: .9 }, lead: .3,
+  // Contact to control, in race seconds. The aim window and price are included.
+  recovery: { min: 2.05, max: 2.9, tailRate: 4.35 },
+  // Computer opponents keep their original downtime and race balance.
+  botPace: { up: .62, on: .88, slow: 5, tell: .6 },
   backPace: .75, safe: 1.5,
   wobble: 1.1, save: .35, scrape: .5
 };
@@ -239,7 +243,7 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
 
   /* ----- Crash ----- */
   function wreck(r, w) {
-    const P = r.P; r.crash = { w, k: 0, v: P.v, s: P.s, x: P.x, aim: 0, st0: Math.sign(r.in?.st || 0), free: 0, price: null, away: null, hits: 0, damage: 0, z: 0, bx: P.x, live: r.body === 'steer' && !r.bot, seed: seed * 1009 + r.id * 131 + ++r.crashes * 17, hitRival: 0 };
+    const P = r.P; r.crash = { w, start: R.tick, k: 0, v: P.v, s: P.s, x: P.x, aim: 0, st0: Math.sign(r.in?.st || 0), free: 0, price: null, away: null, hits: 0, damage: 0, z: 0, bx: P.x, live: r.body === 'steer' && !r.bot, seed: seed * 1009 + r.id * 131 + ++r.crashes * 17, hitRival: 0 };
     if(w.car)road.hit(w.car,r.id,w,P.x);
     r.state = 'crash'; r.wob = null; r.loose = 0; r.slide = 0; r.chain = { n: 0, kind: '', t: 0 }; P.drift = 0; P.b = 0; r.hold = R.t; say('crash', r, { v: P.v, closing: w.closing, what: w.car?.kind || (w.kind === 'wall' ? 'barrier' : 'racer') });
   }
@@ -271,6 +275,30 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
     }
     if (q.b.done && !q.end) q.end = q.b.t;
   }
+  // The solver still visits every 480 Hz sample. Change how much of that
+  // flight we show per race tick, without slowing anyone else's kart.
+  function flightRate(c) {
+    const T = c.T;
+    const launch = smooth((T - .19) / .38);
+    const tail = smooth((T - 1.22) / .6);
+    const rate = lerp(lerp(.79, 1.65, launch), SET.recovery.tailRate, tail);
+    // The first hard rebound comes from the solver, not a fixed cut point.
+    // In steer mode it becomes known only on the tick of contact.
+    if (!c.bounce) c.bounce = c.b.eps.find(e => e.superball);
+    if (!c.bounce) return rate;
+    const age = T - c.bounce.t;
+    const emphasis = smooth((age + .08) / .08) * (1 - smooth((age - .09) / .16));
+    return lerp(rate, .48, emphasis);
+  }
+  function botFlightStep(c) {
+    const pace = SET.botPace;
+    let weight = 1;
+    for (const hit of c.slow) {
+      const u = (c.T - hit + .012) / .024;
+      weight += pace.slow / (1 + u * u * u * u);
+    }
+    return STEP * (c.T < .3 ? pace.up : pace.on) / weight;
+  }
   function crashing(r, I) {
     const c = r.crash, k = ++c.k, t = k * STEP, sg = Math.sign(I.st);
     // Only a press made after the crash aims the leap, so the steering that caused it does not
@@ -287,15 +315,24 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
         let best = c.runs[0]; if (!c.live) { for (const q of c.runs) { q.sim = q.b.end(); q.R = Crash.score(q.sim, c.sc).R; q.fun = Crash.fun(q.sim); }
           const ok = c.runs.filter(q => !q.sim.bad), l = ok.length ? ok : c.runs, m = l.map(q => q.R).sort((a, b) => a - b), med = (m[m.length - 1 >> 1] + m[m.length >> 1]) / 2;
           l.sort((a, b) => Math.abs(a.R - med) - Math.abs(b.R - med)); best = l.slice(0, 2).sort((a, b) => b.fun - a.fun)[0]; }
-        c.fly = best; c.b = best.b; c.rec = best.b.rec; c.T = 0; c.slow = []; c.toldEps = [c.b.eps[0]]; c.runs = null;
+        c.fly = best; c.b = best.b; c.rec = best.b.rec; c.T = 0; if (r.bot) c.slow = []; c.toldEps = [c.b.eps[0]]; c.runs = null;
       }
     }
     if (k <= kGo) return;
     const q = c.fly, eps = c.b.eps;
     if (c.T < (q.end || 1e9)) {
-      // Comic timing: nearly real speed, slowest just before and during the biggest hits
-      let w = 1; for (const o of c.slow) { const u = (c.T - o + .012) / .024; w += SET.pace.slow / (1 + u * u * u * u); }
-      c.T += STEP * (c.live ? SET.pace.steer : c.T < .3 ? SET.pace.up : SET.pace.on) / w; fly(q, c.sc, c.T + (c.live ? 0 : SET.lead), c.live ? I.st : 0); if (q.end) c.T = Math.min(c.T, q.end);
+      if (r.bot) {
+        c.T += botFlightStep(c);
+      } else {
+        const elapsed = (R.tick - c.start) * STEP;
+        // Leave enough time to run even the longest trajectory to completion
+        // at the final tumble speed, plus the price beat. Never skip physics.
+        const left = Math.max(0, SET.recovery.max - SET.tell - elapsed);
+        const earliest = T0 - left * SET.recovery.tailRate;
+        c.T = Math.max(c.T + STEP * flightRate(c), earliest);
+      }
+      fly(q, c.sc, c.T + (c.live ? 0 : SET.lead), c.live ? I.st : 0);
+      if (q.end) c.T = Math.min(c.T, q.end);
       // Replay only the selected throw. A loose part can strike each rival
       // once, never while the solver is just evaluating possible throws.
       for(const hit of c.b.ricochets) if(!hit.played && c.T>=hit.t){
@@ -327,15 +364,47 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
         say('ricochet',r,{box:hit.box,peak:hit.peak,racer:b.racer,car:b.car});
       }
       c.next = 9; for (const e of eps) if (!e.crash && !e.told) {
-        const known = e.last > e.tp + .012 || q.end; if (e.tp > c.T) { if (known && e.peak > 5) c.next = Math.min(c.next, e.tp); if (e.peak > 13 && known && !e.slow) { e.slow = 1; if (c.slow.length < 6 && c.slow.every(o => Math.abs(o - e.tp) > .22)) c.slow.push(e.tp); } }
-        else if (known && e.peak > 5) { e.told = 1; c.toldEps.push(e); blow(r, e); }
+        const known = e.last > e.tp + .012 || q.end;
+        if (e.tp > c.T) {
+          if (known && e.peak > 5) c.next = Math.min(c.next, e.tp);
+          if (r.bot && known && e.peak > 13 && !e.slow) {
+            e.slow = 1;
+            if (c.slow.length < 6 && c.slow.every(t => Math.abs(t - e.tp) > .22)) c.slow.push(e.tp);
+          }
+        } else if (known && e.peak > 5) { e.told = 1; c.toldEps.push(e); blow(r, e); }
       }
       const a = c.rec[Math.min(c.rec.length - 1, Math.max(0, c.T * 120 - 1 | 0))]; if (a) { c.z = a[8]; c.bx = a[6] + c.x; r.P.s = clamp(base(c) + a[8], c.s, p.finish - 5); }
-      if (q.end && c.T >= q.end) { c.away = t + SET.tell; settle(r, Crash.score(c.sim = c.b.end(), c.sc)); cost(r, c.price); r.stat.damage += c.R * 10; r.stat.far = Math.max(r.stat.far || 0, c.z); say('price', r, { s: c.price, damage: Math.round(c.R * 10), hits: c.hits, far: Math.round(c.z) }); }
+      if (q.end && c.T >= q.end) {
+        settle(r, Crash.score(c.sim = c.b.end(), c.sc));
+        cost(r, c.price);
+        r.stat.damage += c.R * 10;
+        r.stat.far = Math.max(r.stat.far || 0, c.z);
+        say('price', r, { s: c.price, damage: Math.round(c.R * 10), hits: c.hits, far: Math.round(c.z) });
+      }
     } else if (t >= c.away) back(r);
   }
   // One price for the whole crash. The clock stands still during it, so the price is never less than the time that saved
-  function settle(r, s) { const c = r.crash; c.R = s.R; c.price = clamp(Math.max(Math.round(4.8 * (s.R / Crash.SC.per) ** 1.375 * 10) / 10, Math.ceil(c.away * 10) / 10), SET.least, SET.most); c.dead = r.clock - c.price <= 0; c.paid = 1; c.damage = c.R; }
+  function settle(r, s) {
+    const c = r.crash;
+    c.R = s.R;
+    const damagePrice = Math.round(4.8 * (s.R / Crash.SC.per) ** 1.375 * 10) / 10;
+    let held;
+    if (r.bot) {
+      c.away = c.k * STEP + SET.botPace.tell;
+      held = Math.ceil(c.away * 10) / 10;
+    } else {
+      // Body hits can skip aiming. Use actual race ticks for the deadline
+      // and round up to the next tenth only once, when pricing the hold.
+      const elapsed = R.tick - c.start;
+      const wait = Math.max(Math.round(SET.tell * HZ), Math.round(SET.recovery.min * HZ) - elapsed);
+      c.away = (c.k + wait) * STEP;
+      held = Math.ceil((elapsed + wait) * 10 / HZ) / 10;
+    }
+    c.price = clamp(Math.max(damagePrice, held), SET.least, SET.most);
+    c.dead = r.clock - c.price <= 0;
+    c.paid = 1;
+    c.damage = c.R;
+  }
   function bodyHit(c,owner,other,side,peak,driver){
     const pile=c.pile ||= {root:owner.id,count:1};
     wreck(other,{kind:'debris',n:[side,0],closing:clamp(peak*2,22,46),by:owner.id,bodyHit:true});
@@ -370,7 +439,7 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
   function back(r) {
     const c = r.crash, P = r.P;
     road.leave(c,r.id,base(c));
-    if (r.clock <= 0) { r.clock = 0; return out(r, R.tick - c.k); }
+    if (r.clock <= 0) { r.clock = 0; return out(r, c.start); }
     r.state = 'run'; const at = clearing(clamp(base(c) + c.z, c.s, p.finish - 5), c.bx, Math.max(24, c.v * SET.backPace)); Object.assign(P, newKart(at.s, at.x), { v: Math.max(24, c.v * SET.backPace) }); r.safe = SET.safe; r.guard = { front: SET.guardBack, left: SET.guardBack, right: SET.guardBack }; r.was.clear(); r.last = c; r.crash = null; say('back', r);
   }
   function out(r, at) { r.state = 'out'; r.outAt = at; r.end = { s: r.P.s, v: r.P.v }; say('out', r); }

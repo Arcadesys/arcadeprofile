@@ -323,19 +323,22 @@ if(clearance<.095){
     const spot = [[.95, 1.75, '#120820'], [1.1, 1.6, '#ffffff']].map(([a, b, c], i) => { const m = new T.Mesh(new T.RingGeometry(a, b, 32), new T.MeshBasicMaterial({ color: c, side: T.DoubleSide, fog: false, polygonOffset: true, polygonOffsetFactor: -3 - i, polygonOffsetUnits: -3 - i })); m.matrixAutoUpdate = false; m.frustumCulled = false; g.add(m); return m; });
     const P = Array.from({ length: N }, () => V());
     let flop;
-    return { g, P, ripple, parts:[mesh.head,mesh.body,mesh.tail,...mesh.limbs], forget() { scene.remove(g);mat.dispose();for(const marker of spot)marker.material.dispose(); g.traverse(o => o.isMesh && o.geometry !== z.head && o.geometry !== z.tail && o.geometry.dispose()); },
+    // Only the tumbling driver deforms. Leave the seated driver and other
+    // racers using the unmodified meshes from the character cache.
+    function prepare() {
+      if (flop) return;
+      mesh.head.geometry = z.head.clone();
+      mesh.tail.geometry = z.tail.clone();
+      flop = makeFlop(T, mesh.head.geometry, mesh.tail.geometry);
+    }
+    return { g, P, ripple, prepare, parts:[mesh.head,mesh.body,mesh.tail,...mesh.limbs], forget() { scene.remove(g);mat.dispose();for(const marker of spot)marker.material.dispose(); g.traverse(o => o.isMesh && o.geometry !== z.head && o.geometry !== z.tail && o.geometry.dispose()); },
       // X: 14 points as along, across and up from (s0, x0). pinch: how flat each part is
       pose(X, s0, x0, pinch, stretch, wide = 0, shut = 0, crash) {
         for (let i = 0; i < N; i++) { put(p, s0 + X[i * 3 + 2], x0 + X[i * 3], X[i * 3 + 1], F); P[i].set(F.x, F.y, F.z); }
         a1.subVectors(P[1], P[2]); const l = a1.length() || .001, k = clamp(l / (.55 * S), .4, 2.2), w = S * clamp(1 / Math.sqrt(k), .62, 1.5); a1.multiplyScalar(1 / l); a2.subVectors(P[4], P[3]); a2.addScaledVector(a1, -a2.dot(a1)); if (a2.lengthSq() < 1e-4) a2.set(1, 0, 0); a2.normalize(); a3.crossVectors(a2, a1);
         mesh.body.matrix.makeBasis(bx.copy(a2).multiplyScalar(w), by.copy(a1).multiplyScalar(k * S), bz.copy(a3).multiplyScalar(w)).setPosition(P[2]); mesh.tail.matrix.copy(mesh.body.matrix).setPosition(P[2]);
         const hp = clamp(1 - pinch[0] * .75, .45, 1), hw = 1 / Math.sqrt(hp), up = bz.subVectors(P[0], P[1]).normalize().clone(), hx = a2.clone().addScaledVector(up, -a2.dot(up)).normalize(), hz = V().crossVectors(hx, up); mesh.head.matrix.makeBasis(hx.multiplyScalar(S * hw * 1.05), up.clone().multiplyScalar(S * hp * 1.05), hz.multiplyScalar(S * hw * 1.05)).setPosition(a1.copy(P[0]).addScaledVector(up, -.5 * S * hp));
-        // Clone only on the first crash. The seated model and other racers
-        // may still be drawing the cached geometry.
-        if(!flop) {
-          mesh.head.geometry=z.head.clone();mesh.tail.geometry=z.tail.clone();
-          flop=makeFlop(T,mesh.head.geometry,mesh.tail.geometry);
-        }
+        prepare();
         const wall=crash.w.kind==='back'?0:-(Math.sign(crash.w.n?.[0])||1);
         const strength=.62+.38*clamp((crash.w.closing||crash.v)/43,0,1);
         const settle=crash.away==null?0:Math.max(0,crash.k/120-crash.away+Race.SET.tell);
@@ -375,10 +378,15 @@ if(clearance<.095){
 
   /* ---------- Karts ---------- */
   // A lighter copy of a shape for when it is far off: points in the same small cube become one
-  const lite = new Map(), lighter = g => {
+  const lite = new WeakMap(), lighter = g => {
     if (lite.has(g)) return lite.get(g); const P = g.attributes.position, n = P.count, ix = g.index, m = ix ? ix.count : n, C = .085, cell = new Map(), rep = new Uint32Array(n), I = [];
     for (let i = 0; i < n; i++) { const k = Math.round(P.getX(i) / C) + ',' + Math.round(P.getY(i) / C) + ',' + Math.round(P.getZ(i) / C); if (!cell.has(k)) cell.set(k, i); rep[i] = cell.get(k); }
-    for (let i = 0; i < m; i += 3) { const [a, b, c] = [0, 1, 2].map(q => rep[ix ? ix.getX(i + q) : i + q]); if (a !== b && b !== c && a !== c) I.push(a, b, c); }
+    for (let i = 0; i < m; i += 3) {
+      const a = rep[ix ? ix.getX(i) : i];
+      const b = rep[ix ? ix.getX(i + 1) : i + 1];
+      const c = rep[ix ? ix.getX(i + 2) : i + 2];
+      if (a !== b && b !== c && a !== c) I.push(a, b, c);
+    }
     const o = new T.BufferGeometry(); for (const k in g.attributes) o.setAttribute(k, g.attributes[k]); o.setIndex(I); o.boundingSphere = g.boundingSphere; lite.set(g, o); return o;
   };
   const detail = (A, near) => { if (A.near === near) return; A.near = near; for (const [m, g] of A.heavy) m.geometry = near ? g : lighter(g); };
@@ -765,6 +773,27 @@ if(clearance<.095){
     layer.render(driver,c,box,opts.shake,opts.calm,snapshot,opacity,
       c.example || driver.r.id !== 0 ? null : entryCamera,exit);
   }
+  // Render the actual impact materials and the camera dissolve while the
+  // menu still covers the grid. Nothing enters the race or its event queue.
+  function prewarm(panes) {
+    // An abrupt camera cut can push every other kart into the distance.
+    // Build the smaller meshes before the race instead of on that frame.
+    for (const actor of actors) for (const [, geometry] of actor.heavy) lighter(geometry);
+    for (const {id, box} of panes) {
+      const driver = actors[id];
+      driver.body.prepare();
+      const {s, x} = driver.r.P;
+      const sample = {s, x, k: 30, v: 68, seed: 0,
+        w: {kind: 'wall', n: [-1, 0], closing: 24}};
+      // Three.js compiles different shaders for the camera dissolve's
+      // render target and for the direct-to-canvas pass. Exercise both.
+      drawImpact(sample, box, 0, driver);
+      sample.k = 0;
+      drawImpact(sample, box, 1, driver);
+    }
+    // Replace the warm-up shot with the real grid in this same frame.
+    this.draw(panes, 0, 0);
+  }
   function example(kind) {
     const pile=kind==='pile';
     if(pile)kind='back';
@@ -942,7 +971,7 @@ if(clearance<.095){
   const spot = (A, side = 0) => { const r = A.r; if (A.at) put(p, A.at.s, A.at.x, A.at.y, F); else put(p, r.P.s + .3, r.P.x + side * .8, .5, F); return { x: F.x, y: F.y, z: F.z }; };
 
   return {
-    scene, cam, path: p, opts, drawImpact, drawReplay, example, get race(){return race;},
+    scene, cam, path: p, opts, drawImpact, drawReplay, example, prewarm, get race(){return race;},
     set lead(value) { lead=value; }, get lead() {return lead;}, get actors() { return actors; }, get looks() { return looks; },
     load(r, names) {
       driverNames=names;

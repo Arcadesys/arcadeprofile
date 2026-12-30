@@ -20,17 +20,6 @@
     // A low flight needs the tracking camera sooner than a high arc.
     return Math.max(c.k/232.8,Math.min(1,(c.T||0)/.42));
   }
-  function pace(c) {
-    if(c?.pile && !c.away)return .46;
-    if(!c||c.away||!c.rec||c.k<105)return 1;
-    const t=c.T||0;
-    let rate=.54+.34*Math.min(1,Math.max(0,(t-1.3)/.8));
-    for(const e of c.b.eps)if(e.o===0 && e.i<3 && e.peak>4) {
-      const age=t-e.t;
-      if(age>-.1 && age<.42)rate=Math.min(rate,.42+.32*Math.min(1,Math.abs(age)/.42));
-    }
-    return rate;
-  }
   // A private recorded throw for the scrubber, using the same constraints,
   // tyre separation and road response as the race.
   function record(c,hw) {
@@ -43,5 +32,5 @@
     c.b=b;c.rec=b.rec;
     return c;
   }
-  root.RunLanding={squash,phase,pace,record};
+  root.RunLanding={squash,phase,record};
 })(typeof window==='undefined'?globalThis:window);
