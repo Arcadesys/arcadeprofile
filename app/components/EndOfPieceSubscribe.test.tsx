@@ -1,12 +1,15 @@
 import type { ComponentProps } from 'react';
 import '@testing-library/jest-dom/vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import EndOfPieceSubscribe from './EndOfPieceSubscribe';
 
 const mocks = vi.hoisted(() => ({ track: vi.fn() }));
 vi.mock('@/lib/reader-analytics', () => ({ useReaderEventTracker: () => mocks.track }));
+
+type WidgetOptions = Record<string, (value?: string) => unknown>;
+const turnstile = { render: vi.fn<(box: HTMLElement, options: WidgetOptions) => string>(), remove: vi.fn() };
 
 type Props = ComponentProps<typeof EndOfPieceSubscribe>;
 const entries: Array<{ label: string; path: string; props: Props }> = [
@@ -24,13 +27,18 @@ describe('end-of-piece All Writing disclosure', () => {
   beforeEach(() => {
     mocks.track.mockClear();
     window.history.replaceState(null, '', '/stories');
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'test-key');
+    Element.prototype.scrollIntoView = vi.fn();
+    turnstile.render.mockReset().mockImplementation((_box, options) => { options.callback('test-token'); return 'widget'; });
+    turnstile.remove.mockReset();
+    vi.stubGlobal('turnstile', turnstile);
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({
       ok: true,
       confirmationRequired: true,
       magnet: { files: [{ url: '/lead-magnets/carl.pdf', label: 'PDF' }, { url: '/lead-magnets/carl.epub', label: 'EPUB' }] },
     })));
   });
-  afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+  afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
 
   it.each(entries)('$label keeps one clear signup and submits the existing All Writing consent', async ({ path, props }) => {
     window.history.replaceState(null, '', path);
@@ -51,7 +59,7 @@ describe('end-of-piece All Writing disclosure', () => {
     expect(request[0][0]).toBe('/api/subscribe');
     expect(request[0][1]?.method).toBe('POST');
     expect(JSON.parse(String(request[0][1]?.body))).toEqual({
-      email: 'reader@example.test', audiences: ['all'], source: props.source, magnet: 'carl', updateMode: 'add',
+      email: 'reader@example.test', audiences: ['all'], source: props.source, magnet: 'carl', updateMode: 'add', token: 'test-token',
     });
     expect(await screen.findByRole('status')).toHaveTextContent('Check your inbox to confirm your All Writing request.');
     expect(screen.getByText('We will send one confirmation email. Your selected topics begin after you confirm.')).toBeVisible();
@@ -77,5 +85,39 @@ describe('end-of-piece All Writing disclosure', () => {
     expect(await screen.findByRole('status')).toHaveTextContent('Your request is recorded. Check your inbox; if no confirmation arrives, try again in 10 minutes.');
     expect(screen.getByText(scope)).toBeVisible();
     expect(screen.queryByText(/you are subscribed/i)).not.toBeInTheDocument();
+  });
+
+  async function submitWith(render: (options: WidgetOptions) => void) {
+    turnstile.render.mockImplementation((_box, options) => { render(options); return 'widget'; });
+    renderForm();
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Email address'), 'reader@example.test');
+    await user.click(screen.getByRole('button', { name: 'Send me new writing' }));
+  }
+  const renderForm = () => render(<EndOfPieceSubscribe audience="fiction" source="post-end" kind="story" />);
+
+  it('explains the bot check when a click is needed, then sends by itself', async () => {
+    let options: WidgetOptions = {};
+    await submitWith((given) => { options = given; });
+    act(() => { options['before-interactive-callback'](); });
+    const ask = screen.getByRole('status');
+    expect(ask).toHaveTextContent('Tick the box below to finish signing up.');
+    expect(ask).toHaveFocus();
+    expect(fetch).not.toHaveBeenCalled();
+    await act(async () => { options.callback('test-token'); });
+    expect(await screen.findByText('Check your inbox to confirm your All Writing request.')).toBeVisible();
+    expect(fetch).toHaveBeenCalledOnce();
+    expect(turnstile.remove).toHaveBeenCalledWith('widget');
+  });
+
+  it('sends nothing when the bot check fails, and lets the reader try again', async () => {
+    await submitWith((given) => { given['error-callback']('300010'); });
+    expect(await screen.findByRole('alert')).toHaveTextContent('nothing was sent. Please try again.');
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mocks.track.mock.calls.map(([event]) => event)).toEqual(['signup-failed']);
+    expect(screen.getByLabelText('Email address')).toHaveValue('reader@example.test');
+    turnstile.render.mockImplementation((_box, options) => { options.callback('test-token'); return 'widget'; });
+    await userEvent.click(screen.getByRole('button', { name: 'Send me new writing' }));
+    expect(await screen.findByText('Check your inbox to confirm your All Writing request.')).toBeVisible();
   });
 });

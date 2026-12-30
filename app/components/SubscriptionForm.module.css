@@ -72,6 +72,18 @@
   line-height: 1.6;
 }
 
+.ask { scroll-margin-top: 5.5rem; }
+
+/* Cloudflare's box is small and cannot be restyled, so it is enlarged whole:
+   compact is 150 by 140 at 1.6 times, normal is 300 by 65 at 1.5 times. */
+.check { container-type: inline-size; }
+.check:not(.checkAsking) { height: 0; margin-top: -1rem; overflow: hidden; }
+.compact .check:not(.checkAsking) { margin-top: -.75rem; }
+.checkAsking > div { width: 150px; height: 224px; transform: scale(1.6); transform-origin: top left; }
+@container (min-width: 450px) {
+  .checkAsking > div { width: 300px; height: 98px; transform: scale(1.5); }
+}
+
 .submit {
   min-height: 56px;
   padding: 12px 18px;

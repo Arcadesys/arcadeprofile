@@ -17,6 +17,8 @@ export type SubscriptionRequest = {
   source: Source;
   magnet?: Magnet;
   updateMode: SubscriptionUpdateMode;
+  /** One-time Turnstile token from requestSignupToken. */
+  token: string;
 };
 
 type FetchSubscription = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;

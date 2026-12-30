@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useId, useRef, useState } from 'react';
 
 import { applyPreferenceChange } from '@/lib/subscription-preferences';
 import { useReaderEventTracker } from '@/lib/reader-analytics';
+import { requestSignupToken } from '@/lib/signup-check';
 import { submitSubscription } from '@/lib/subscription-client';
 import type {
   Audience,
@@ -80,6 +81,9 @@ function EnabledSubscriptionForm({
   const statusRef = useRef<HTMLDivElement>(null);
   const topicsRef = useRef<HTMLDetailsElement>(null);
   const firstChoiceRef = useRef<HTMLInputElement>(null);
+  const checkRef = useRef<HTMLDivElement>(null);
+  const askRef = useRef<HTMLParagraphElement>(null);
+  const [asking, setAsking] = useState(false);
   const [email, setEmail] = useState('');
   const [selected, setSelected] = useState<Set<Audience>>(() => new Set(audiences));
   const [pending, setPending] = useState(false);
@@ -92,6 +96,12 @@ function EnabledSubscriptionForm({
   useEffect(() => {
     if (complete) statusRef.current?.focus();
   }, [complete]);
+
+  useEffect(() => {
+    if (!asking) return;
+    askRef.current?.focus({ preventScroll: true });
+    askRef.current?.scrollIntoView({ block: 'start' });
+  }, [asking]);
 
   useEffect(() => {
     if (!error) return;
@@ -109,7 +119,7 @@ function EnabledSubscriptionForm({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (pending || complete) return;
+    if (pending || complete || !checkRef.current) return;
     if (selected.size === 0) {
       setError('Choose at least one email list.');
       return;
@@ -118,8 +128,10 @@ function EnabledSubscriptionForm({
     setPending(true);
     setError('');
     const requestContext = { canonicalId: window.location.pathname, contentType: 'subscription', placement: source, destination: 'none' };
-    trackReaderEvent('signup-request', requestContext);
     try {
+      const token = await requestSignupToken(checkRef.current, () => setAsking(true));
+      setAsking(false);
+      trackReaderEvent('signup-request', requestContext);
       const readingLink = readingLinkFor(selected);
       const payload = await submitSubscription(
         {
@@ -128,6 +140,7 @@ function EnabledSubscriptionForm({
           source,
           magnet,
           updateMode,
+          token,
         },
         () => {
           trackReaderEvent('signup-success', {
@@ -158,6 +171,7 @@ function EnabledSubscriptionForm({
       trackReaderEvent('signup-failed', requestContext);
       setError(cause instanceof Error ? cause.message : 'Could not subscribe right now. Please try again.');
     } finally {
+      setAsking(false);
       setPending(false);
     }
   }
@@ -225,7 +239,13 @@ function EnabledSubscriptionForm({
       ) : null}
 
       <p className={styles.terms}>Updates when they&rsquo;re ready. Free. Unsubscribe whenever.</p>
-      <button className={styles.submit} type="submit" disabled={pending}>{pending ? 'Subscribing…' : submitLabel}</button>
+      {asking ? (
+        <p ref={askRef} className={`${styles.status} ${styles.ask}`} role="status" tabIndex={-1}>
+          <strong>Tick the box below to finish signing up.</strong>
+        </p>
+      ) : null}
+      <div className={`${styles.check} ${asking ? styles.checkAsking : ''}`}><div ref={checkRef} /></div>
+      <button className={styles.submit} type="submit" disabled={pending}>{asking ? 'Waiting for the check…' : pending ? 'Subscribing…' : submitLabel}</button>
       {error ? <div ref={statusRef} className={`${styles.status} ${styles.error}`} role="alert" aria-live="assertive" tabIndex={-1}>{error}</div> : null}
     </form>
   );

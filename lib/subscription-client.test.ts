@@ -8,6 +8,7 @@ const request = {
   audiences: ['fiction'] as const,
   source: 'portfolio-piece-end' as const,
   updateMode: 'add' as const,
+  token: 'test-token',
 };
 
 test('subscription client invokes success work only after a successful API response', async () => {

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { z } from 'zod';
 import { MailAmbiguousError, sendMail } from '@/lib/mail-transport';
+import { verifyTurnstile } from '@/lib/turnstile';
 import { redisCommand } from '@/lib/writing-signup';
 
 const fields = z.object({
@@ -28,19 +29,8 @@ export async function POST(request: Request) {
     const count = await redisCommand<number>(['EVAL', increment, 1, 'contact:rate:' + key]);
     if (!Number.isInteger(count)) throw new Error('Rate limit unavailable');
     if (count > 4) return new Response(null, { status: 429 });
-    const secret = process.env.TURNSTILE_SECRET_KEY?.trim();
-    if (!secret) return new Response(null, { status: 503 });
-    const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST',
-      body: new URLSearchParams({ secret, response: input.data.token }),
-      signal: AbortSignal.timeout(8000),
-      cache: 'no-store',
-    });
-    if (!verification.ok) return new Response(null, { status: 503 });
-    const result = await verification.json();
-    if (result.success !== true || result.action !== 'contact' || result.hostname !== new URL(request.url).hostname) {
-      return new Response(null, { status: 403 });
-    }
+    const check = await verifyTurnstile(input.data.token, { action: 'contact', hostnames: [new URL(request.url).hostname] });
+    if (check !== 'passed') return new Response(null, { status: check === 'failed' ? 403 : 503 });
     const text = [name && 'Name: ' + name, 'Reply email: ' + email].filter(Boolean).join('\n') + '\n\n' + message;
     await sendMail({
       to: 'austen@thearcades.me',

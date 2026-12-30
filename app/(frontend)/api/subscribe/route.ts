@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { audienceList, challengeTtlMilliseconds, createVerificationToken, encryptSignupEmail, newChallengeId, putChallenge, redisCommand, sendVerificationEmail, signupCooldownKey, signupEmailDigest, type SignupChallenge } from '@/lib/writing-signup';
 import { findResendContact, isResendSuppressed } from '@/lib/resend-contacts';
 import { VALID_AUDIENCES, VALID_MAGNETS, VALID_SOURCES, VALID_UPDATE_MODES, type Magnet } from '@/lib/subscribe-types';
+import { verifyTurnstile } from '@/lib/turnstile';
 import { parseBody } from '@/lib/validation';
 import { BROOMSTICKS_GIFT, CARL_GIFT, subscriberGiftFiles } from '@/lib/subscriber-gift';
 
@@ -15,12 +16,17 @@ const MAGNETS: Record<Magnet, { files: Array<{ url: string; filename: string; la
   carl: { files: subscriberGiftFiles(CARL_GIFT) },
   'it-takes-a-zoo-complete': { files: [{ url: '/novels/it-takes-a-zoo/complete/pdf', filename: 'it-takes-a-zoo-complete.pdf', label: 'Complete PDF' }] },
 };
+// freeplaypublishing.com forwards its signup form to this route.
+const PARTNER_SIGNUP_HOSTS = ['freeplaypublishing.com', 'www.freeplaypublishing.com'];
+const CHECK_FAILED = 'The security check did not finish. Please refresh the page and try again.';
 const schema = z.object({
   email: z.string().trim().min(1).email(),
   audiences: z.array(z.enum(VALID_AUDIENCES)).min(1).transform(audienceList),
   source: z.enum(VALID_SOURCES).optional(),
   magnet: z.enum(VALID_MAGNETS).optional(),
   updateMode: z.enum(VALID_UPDATE_MODES).default('add'),
+  // Optional here so a page opened before a release gets a clear message, not a 400.
+  token: z.string().max(2048).optional(),
 });
 
 function json(body: Record<string, unknown>, status = 200) {
@@ -35,6 +41,12 @@ export async function POST(request: NextRequest) {
   if (!apiKey) return json({ error: 'Signup is temporarily unavailable.' }, 503);
   try { readMailConfig(); }
   catch { return json({ error: 'Signup is temporarily unavailable.' }, 503); }
+  // Runs before the shared admission count, so bots cannot use up readers' signups.
+  const check = parsed.data.token
+    ? await verifyTurnstile(parsed.data.token, { action: 'signup', hostnames: [request.nextUrl.hostname, ...PARTNER_SIGNUP_HOSTS] })
+    : 'failed';
+  if (check === 'failed') return json({ error: CHECK_FAILED }, 403);
+  if (check === 'unavailable') return json({ error: 'Signup is temporarily unavailable.' }, 503);
   try {
     // Shared pre-provider admission protects Resend and verification delivery
     // even when an attacker distributes requests across many addresses.
