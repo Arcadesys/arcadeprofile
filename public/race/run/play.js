@@ -197,6 +197,7 @@ window.makeRunPlay = env => {
     sound.init();
     if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); }
     deal();
+    view.prewarm(layout());
     state = 'race';
     loadSounds();
     clearControls();
@@ -220,6 +221,7 @@ window.makeRunPlay = env => {
     rivalView.hidden = true;
     pads.hidden = true;
     deal();
+    view.prewarm(duo.panes(innerWidth, innerHeight));
     clearControls();
     padIds.fill(null);
     startHeld = false;
@@ -420,7 +422,7 @@ window.makeRunPlay = env => {
     view.lead=approach;
     if(!hit) return 1;
     const q=Math.min(1,hit.eta/.24);
-    return .093+.907*q*q*q;
+    return .55 + .45 * q * q * q;
   }
   function advanceDuo(dt, time) {
     const devices = [...(navigator.getGamepads?.() || [])].filter(Boolean);
@@ -462,7 +464,12 @@ window.makeRunPlay = env => {
   function advance(dt, time) {
     if (duo) return advanceDuo(dt, time);
     if (state === 'race') {
-      const I = input(), r = race.racers[0]; acc += dt*approachRate(r,I,dt)*(opts.crash==='full'?Math.min(RunLanding.pace(r.crash),race.road.pace(r)):1); if (r.pane > 0) r.pane -= dt;
+      const I = input(), r = race.racers[0];
+      // The driver's first bounce already has its own timing in race.js.
+      // Wreckage on the road must not slow that recovery a second time.
+      const roadRate = !r.crash && opts.crash === 'full' ? race.road.pace(r) : 1;
+      acc += dt * approachRate(r, I, dt) * roadRate;
+      if (r.pane > 0) r.pane -= dt;
       while (acc >= RunRace.STEP) {
         acc -= RunRace.STEP;
         if (tap > 0) tap--;
@@ -478,7 +485,6 @@ window.makeRunPlay = env => {
         if (r.P.drift) tap = 0;
       }
       // Extrapolate only the preview transform through the fractional tick.
-      // At 9% speed a fixed physics tick spans several display frames.
       if(approach && trailCount && !r.crash) {
         const prev=trail[(trailIndex+trail.length-1)%trail.length], P=r.P;
         const k=acc/RunRace.STEP, nextS=P.s+(P.s-prev.s)*k;
