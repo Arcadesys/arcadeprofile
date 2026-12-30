@@ -4,7 +4,8 @@ import path from 'node:path';
 import test from 'node:test';
 
 const directory = path.join(process.cwd(), 'public/race');
-const html = readFileSync(path.join(directory, 'extended.html'), 'utf8');
+const html = readFileSync(path.join(directory, 'index.html'), 'utf8');
+const play = readFileSync(path.join(directory, 'run/play.js'), 'utf8');
 
 test('the racing game ships every file it loads', () => {
   const files = [
@@ -26,10 +27,22 @@ test('Time Extended loads assets from /race and names its canonical address', ()
   assert.ok(html.includes('<link rel="canonical" href="https://www.thearcades.me/race">'));
 });
 
-test('Time Extended defaults to the new race and keeps classic multiplayer available', () => {
+test('Time Extended offers solo and two-player races directly at /race', () => {
   assert.ok(html.includes('<body data-race="run">'));
-  assert.match(html, /src="run\/play\.js/);
-  const play = readFileSync(path.join(directory, 'run/play.js'), 'utf8');
+  assert.match(html, /src="run\/duo\.js[^"]*"[\s\S]+src="run\/duo-hud\.js[^"]*"[\s\S]+src="run\/play\.js/);
+  assert.ok(play.includes("['Full race', () => start('full')"));
+  assert.ok(play.includes("['Short race', () => start('short')"));
+  assert.ok(play.includes("['Split screen', setup]"));
+  assert.ok(play.includes('RunDuo.create('));
+  assert.ok(!html.includes('openLegacyRace()'));
+});
+
+test('saved Time Extended links retain their query and invitation when returning to /race', () => {
+  const legacy = readFileSync(path.join(directory, 'extended.html'), 'utf8');
+  assert.ok(legacy.includes("location.replace('/race' + location.search + location.hash)"));
+});
+
+test('Classic multiplayer links remain available', () => {
   const online = readFileSync(path.join(directory, 'online.js'), 'utf8');
   assert.ok(play.includes('/race?race=classic'));
   assert.ok(online.includes("const RELAY = 'https://afterglow-run.arcadesys.workers.dev'"));
@@ -39,8 +52,9 @@ test('Classic links back to Time Extended before game scripts load', () => {
   assert.match(html, /<a\b[^>]*\bhref="\/race\?race=run"[^>]*>Time Extended<\/a>/);
 });
 
-test('Fur & Fenders loads the isolated street build with both previous modes available', () => {
-  const street = readFileSync(path.join(directory, 'index.html'), 'utf8');
+test('the street race remains available with its own assets and return links', () => {
+  assert.ok(play.includes("location.assign('/race/street.html')"));
+  const street = readFileSync(path.join(directory, 'street.html'), 'utf8');
   const folder = 'street-11d82ba';
   assert.ok(street.includes(`<base href="/race/${folder}/">`));
   assert.ok(street.includes('openLegacyRace()'));

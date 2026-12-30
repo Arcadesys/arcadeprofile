@@ -39,6 +39,8 @@ body.running>:not(#run):not(#gl){display:none!important}
   const root = el('div'); root.id = 'run'; root.hidden = true; if (touchy) root.classList.add('touch'); document.head.append(css); document.body.append(root);
   const plate = (id, html = '') => { const e = el('div', 'p'); e.id = id; e.innerHTML = html; root.append(e); return e; };
   const H = { view: plate('rv', '<small></small>'), place: plate('rp', '<span></span><small></small>'), clock: plate('rc', '<i><b></b><b></b></i><span></span>'), loss: plate('rl', '<small></small><span></span>'), gain: plate('rg', '<span></span><small></small>'), left: plate('rf', '<span></span><small></small><div class="bars">' + '<i></i>'.repeat(5) + '</div>'), mult: plate('rm', '<span></span><div class="bars">' + '<i></i>'.repeat(5) + '</div>'), speed: plate('rs', '<span></span><div class="bars">' + '<i></i>'.repeat(4) + '</div>'), tell: plate('rt') };
+  let duo = null;
+  const duoHud = makeDuoHud(root);
   const pads = el('div'); pads.id = 'rk'; root.append(pads); const screen_ = el('div'); screen_.id = 'rx'; root.append(screen_); screen_.setAttribute('role', 'dialog');
   const set = (e, sel, t) => { const q = sel ? e.querySelector(sel) : e; if (q.textContent !== t) q.textContent = t; };
 
@@ -62,12 +64,13 @@ body.running>:not(#run):not(#gl){display:none!important}
   addEventListener('keydown', e => {
     if (replay || !on || e.metaKey || e.ctrlKey || env.busy()) return; e.stopImmediatePropagation(); const inPage = !screen_.hidden;
     if (e.code === 'KeyM' && !e.repeat) toggleSound();
-    if (e.code === 'KeyV' && !e.repeat) {
+    if (!duo && e.code === 'KeyV' && !e.repeat) {
       option('rival', !opts.rival);
       const button = screen_.querySelector('[data-setting="rival"]');
       if (button) button.textContent = NAMES.rival();
     }
     if (inPage && e.code === 'Escape' && state === 'options') { title(); return; }
+    if (inPage && state === 'setup' && e.code === 'Escape') { title(); return; }
     if (inPage) { const l = [...screen_.querySelectorAll('button')], i = l.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.code]; if (step) { e.preventDefault(); l[(i + step + l.length) % l.length]?.focus(); } if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') pause(false); if (e.code === 'Enter' && i < 0) { e.preventDefault(); l[0]?.click(); } return; }
     if (/Arrow|Space/.test(e.code)) e.preventDefault(); key[e.code] = 1; if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) pause(true);
   }, true);
@@ -79,7 +82,7 @@ body.running>:not(#run):not(#gl){display:none!important}
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(opts)); } catch { /* private window */ } };
   const NAMES = { body: () => opts.body === 'aim' ? 'Aim at launch' : 'Steer in midair', rival: () => 'Watch rival: ' + (opts.rival ? 'on' : 'off'), crash: () => 'Crash view: ' + opts.crash, shake: () => 'Shake: ' + (opts.shake ? 'on' : 'off'), calm: () => 'Camera tilt: ' + (opts.calm ? 'low' : 'full') };
   const NEXT = { body: () => opts.body === 'aim' ? 'steer' : 'aim', rival: () => !opts.rival, crash: () => ({ full: 'short', short: 'off', off: 'full' })[opts.crash], shake: () => !opts.shake, calm: () => !opts.calm };
-  function option(k, v) { opts[k] = v; save(); if (view) Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); if (k === 'body' && race) race.racers[0].body = v; }
+  function option(k, v) { opts[k] = v; save(); if (view) Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); if (k === 'body' && race) for (const r of duo?.drivers || [race.racers[0]]) r.body = v; }
   function show(title, lines, buttons, keys = []) {
     screen_.setAttribute('aria-label', title);
     screen_.dataset.state = state;
@@ -99,6 +102,8 @@ body.running>:not(#run):not(#gl){display:none!important}
     if (button) button.textContent = soundLabel();
   }
   function title() {
+    duo = null;
+    duoHud.hide();
     state = 'title';
     pick();
     deal();
@@ -106,12 +111,13 @@ body.running>:not(#run):not(#gl){display:none!important}
       'Finish first or be the last kart running.',
       'Near misses and slides buy you time.',
       touchy ? 'Hold Left or Right to steer. Tap Slide in a turn.' : 'Arrow keys steer. Space slides. Shift boosts. Esc pauses.'
-    ], [['Full race', () => start('full'), 1], ['Short race', () => start('short')]]);
+    ], [['Full race', () => start('full'), 1], ['Short race', () => start('short')], ['Split screen', setup]]);
     const links = el('div', 'row links');
     for (const [label, action] of [
-      ['Multiplayer & classic', () => location.assign('/race?race=classic')],
       ['Options', settings],
-      ['Crash viewer', () => location.assign('/race?impact=1')]
+      ['Crash viewer', () => location.assign('/race?impact=1')],
+      ['Street race', () => location.assign('/race/street.html')],
+      ['Classic', () => location.assign('/race?race=classic')]
     ]) {
       const button = el('button', '', label);
       button.onclick = action;
@@ -124,14 +130,85 @@ body.running>:not(#run):not(#gl){display:none!important}
     show('Options', ['Choose how the camera moves and how you steer after a crash.'],
       [['Back to menu', title, 1], [soundLabel(), toggleSound]], ALL);
   }
+  function setup() {
+    state = 'setup';
+    show('Split screen', ['Two players and four rivals on the full course.'],
+      [['Start race', startDuo, 1], ['Back', title]]);
+    const controls = el('section', 'duo-controls');
+    for (const [player, keys] of [
+      ['Player 1', 'A / D steer · W boosts · S brakes · Space slides'],
+      ['Player 2', '← / → steer · ↑ boosts · ↓ brakes · Enter slides']
+    ]) {
+      const card = el('div');
+      card.append(el('strong', '', player), el('p', '', keys));
+      controls.append(card);
+    }
+    screen_.lastChild.before(controls,
+      el('p', '', 'Or connect gamepads in player order. Stick steers, A slides, X boosts, B brakes.'),
+      el('p', '', 'Esc or Start pauses both views.'));
+  }
   // Each course is built once, the first time it is raced
   function pick() { view = views[opts.course] ||= makeRunView(env, opts.course); Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); }
   const RIVALS = [['Bo', 'steady'], ['Ana', 'careful'], ['Cy', 'average'], ['Dee', 'brave'], ['Eli', 'wild']].map(([name, bot]) => ({ name, bot }));
-  function deal() { approach=null; view.lead=null; trailCount=0; race = RunRace.make({ path: view.path, seed: seed++, racers: [{ name: 'You', body: opts.body }, ...RIVALS.slice(0, opts.course === 'short' ? 1 : 5)] }); lastOne = false; view.load(race, env.names()); acc = 0; endT = 0; told = {}; gain = loss = null; tell(''); beep = 4; }
+  function deal() { approach=null; view.lead=null; trailCount=0; race = duo?.race || RunRace.make({ path: view.path, seed: seed++, racers: [{ name: 'You', body: opts.body }, ...RIVALS.slice(0, opts.course === 'short' ? 1 : 5)] }); lastOne = false; view.load(race, env.names()); acc = 0; endT = 0; told = {}; gain = loss = null; tell(''); beep = 4; }
   let lastOne = false, goAt = 0;
   function start(course) { sound.init(); if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); } deal(); state = 'race'; loadSounds(); for (const k in key) key[k] = 0; tap = 0; hide(); }
-  function pause(v) { if (v && state === 'race') { state = 'pause'; quiet(); show('Paused', [], [['Keep driving', () => pause(false), 1], ['Start again', start], ['Quit', title], [soundLabel(), toggleSound]], ALL); } else if (!v && state === 'pause') { state = 'race'; hide(); last = 0; } }
+  const padIds = [null, null];
+  let startHeld = false;
+  function clearControls() {
+    for (const code in key) key[code] = 0;
+    duo?.reset();
+  }
+  function startDuo() {
+    sound.init();
+    // Local play always uses the full course without changing the solo preference.
+    view = views.full ||= makeRunView(env, 'full');
+    Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash });
+    duo = RunDuo.create(RunRace, view.path, seed++, RIVALS, opts.body);
+    duoHud.hide();
+    for (const plate of Object.values(H)) plate.hidden = true;
+    pads.hidden = true;
+    deal();
+    clearControls();
+    padIds.fill(null);
+    startHeld = false;
+    last = 0;
+    state = 'race';
+    loadSounds();
+    hide();
+  }
+  function pause(v) {
+    if (v && state === 'race') {
+      state = 'pause';
+      clearControls();
+      quiet();
+      show('Paused', duo ? ['Both players are paused.'] : [],
+        [['Keep driving', () => pause(false), 1], ['Start again', duo ? startDuo : start], ['Quit', title], [soundLabel(), toggleSound]],
+        duo ? ['body', 'crash', 'shake', 'calm'] : ALL);
+    } else if (!v && state === 'pause') {
+      state = 'race';
+      clearControls();
+      hide();
+      last = 0;
+    }
+  }
+  addEventListener('gamepaddisconnected', e => {
+    if (!duo || !padIds.includes(e.gamepad.index)) return;
+    padIds[padIds.indexOf(e.gamepad.index)] = null;
+    pause(true);
+  });
   const NUM = n => Math.round(n).toLocaleString('en-US'), nth = n => ['', '1st', '2nd', '3rd'][n] || n + 'th', s1 = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
+  function finishDuo() {
+    state = 'over';
+    quiet();
+    const lines = duo.drivers.map(r => {
+      const result = r.state === 'done' ? 'Finished' : 'Out of time';
+      return r.name + ' · ' + nth(race.place(r)) + ' · ' + result;
+    });
+    const winner = duo.drivers.find(r => race.place(r) === 1);
+    show(winner ? winner.name + ' wins!' : 'Race over', lines,
+      [['Race again', startDuo, 1], ['Race menu', title]]);
+  }
   function finish() {
     state = 'over'; quiet(); const r = race.racers[0], place = race.place(r), won = place === 1, q = r.stat, two = race.racers.length < 3, how = r.state === 'done' ? 'You crossed the line.' : won ? 'You outlasted ' + (two ? 'Bo.' : 'everyone.') : 'You ran out of time ' + Math.round(r.end.s / view.path.finish * 100) + '% of the way.';
     const extra = s1(q.gained);
@@ -190,7 +267,7 @@ body.running>:not(#run):not(#gl){display:none!important}
   function tone(from, to, d, type, v, pan = 0, wait = 0) { const A = sound.ac; if (!A) return; const t = A.currentTime + wait, o = A.createOscillator(), g = A.createGain(), q = A.createStereoPanner?.(); o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g); if (q) { q.pan.value = pan; g.connect(q).connect(sound.snd.master); } else g.connect(sound.snd.master); o.start(t); o.stop(t + d + .02); }
   const noise = (d, type, f, v, wait = 0) => { if (sound.ac) sound.hit(sound.ac.currentTime + wait, d, type, f, v, sound.snd.master); };
   function hear(e, me) {
-    if (!sound.ac) return; if (!me) { if (e.type === 'out' && race.racers[0].state === 'run' && race.racers.some(q => q.id && q.state !== 'out')) voice('out' + e.id, 1); return; } const A = race.racers[0];
+    if (!sound.ac) return; if (!me) { if (e.type === 'out' && race.racers[0].state === 'run' && race.racers.some(q => q.id && q.state !== 'out')) voice('out' + e.id, 1); return; } const A = race.racers[e.id];
     announce(e, A);
     if (e.type === 'pay') { const k = clamp(e.s / 5, 0, 1), f = 660 + k * 220; if (e.kind === 'pair') { tone(523, 523, .28, 'square', .2, -.7); tone(784, 784, .4, 'square', .2, .7, .08); } tone(f, f, .1, 'triangle', .22); tone(f * 1.5, f * 1.5, .2, 'triangle', .26, 0, .07); }
     if (e.type === 'whoosh') { noise(e.big ? .5 : .3, 'bandpass', e.big ? 500 : 900, e.big ? 1 : .6); if (e.big) tone(90, 45, .4, 'sine', .5, -.6); }
@@ -238,7 +315,7 @@ body.running>:not(#run):not(#gl){display:none!important}
   // Music: an ordinary audio element, so it also plays when the game is opened from a file. Where a page may not set the volume (iPhones), it stops for a crash instead
   const song = new Audio('run/music.mp3'); song.loop = true; song.preload = 'auto'; song.volume = .5; const fixed = song.volume !== .5; let loud = .5, ownSong = false; song.addEventListener('playing', () => { if (!ownSong) { ownSong = true; sound.radioOff(); } });
   function music(dt, crash) {
-    if (state === 'title' || state === 'options' || env.muted) { if (!song.paused) song.pause(); return; }
+    if (state === 'title' || state === 'options' || state === 'setup' || env.muted) { if (!song.paused) song.pause(); return; }
     if (!ownSong) { if (bank && song.paused && !document.hidden && state === 'race') song.play().catch(() => {}); return; } const off = !sound.snd.master || sound.snd.master.gain.value < .01 || document.hidden || state === 'pause', want = crash ? .03 : talkEnd > sound.ac.currentTime ? .2 : state === 'race' ? .35 : .3;
     loud += (want - loud) * Math.min(1, dt * (crash ? 25 : 4)); if (off || fixed && crash) { if (!song.paused) song.pause(); } else { if (song.paused) song.play().catch(() => {}); if (!fixed) song.volume = clamp(loud, 0, 1); }
   }
@@ -261,7 +338,7 @@ body.running>:not(#run):not(#gl){display:none!important}
   }
   let beat = 0;
   // In the air the engine and nearly all the music drop away, so each hit lands in near silence
-  function hum(dt) { const A = sound.ac, n = sound.snd, r = race?.racers[0]; if (!A || !n.osc || !r) return; loadSounds(); music(dt, !!r.crash); ticks(dt, r); if (r.state === 'run' && r.clock > 14) tenSaid = 0; if (state === 'race' && r.state === 'run' && race.t > 0 && r.clock < 10 && !tenSaid) { tenSaid = 1; voice('ten', 4); } if (r.P.drift && !hum.slid && r.state === 'run') play('skid', .3); hum.slid = r.P.drift; const t = A.currentTime, go = state === 'race' && (r.state === 'run'), v = r.P.v / 82; n.osc.forEach(([o, m]) => o.frequency.setTargetAtTime((52 + (v * 3.2 % 1) * 55 + v * 85) * m, t, .04)); n.lp.frequency.setTargetAtTime(400 + v * 1500, t, .05); n.eg.gain.setTargetAtTime(go && !rev(go, v, r.boosting) ? .13 : 0, t, .05); if (!go) rev(0, v); const q = go && r.P.drift ? .13 + r.P.b * .3 : 0; n.sq.g.gain.setTargetAtTime(q, t, .05); n.sq2.g.gain.setTargetAtTime(q * .6, t, .05); n.wind.g.gain.setTargetAtTime(go ? v * v * .15 + (r.boosting ? .35 : 0) : state === 'race' && r.crash ? .22 : 0, t, .1); n.mus.gain.setTargetAtTime(r.crash ? .03 : .3, t, r.crash ? .03 : .3);
+  function hum(dt) { const A = sound.ac, n = sound.snd, r = duo?.drivers.find(q => q.state === 'run') || race?.racers[0]; if (!A || !n.osc || !r) return; loadSounds(); music(dt, !!r.crash); ticks(dt, r); if (r.state === 'run' && r.clock > 14) tenSaid = 0; if (state === 'race' && r.state === 'run' && race.t > 0 && r.clock < 10 && !tenSaid) { tenSaid = 1; voice('ten', 4); } if (r.P.drift && !hum.slid && r.state === 'run') play('skid', .3); hum.slid = r.P.drift; const t = A.currentTime, go = state === 'race' && (r.state === 'run'), v = r.P.v / 82; n.osc.forEach(([o, m]) => o.frequency.setTargetAtTime((52 + (v * 3.2 % 1) * 55 + v * 85) * m, t, .04)); n.lp.frequency.setTargetAtTime(400 + v * 1500, t, .05); n.eg.gain.setTargetAtTime(go && !rev(go, v, r.boosting) ? .13 : 0, t, .05); if (!go) rev(0, v); const q = go && r.P.drift ? .13 + r.P.b * .3 : 0; n.sq.g.gain.setTargetAtTime(q, t, .05); n.sq2.g.gain.setTargetAtTime(q * .6, t, .05); n.wind.g.gain.setTargetAtTime(go ? v * v * .15 + (r.boosting ? .35 : 0) : state === 'race' && r.crash ? .22 : 0, t, .1); n.mus.gain.setTargetAtTime(r.crash ? .03 : .3, t, r.crash ? .03 : .3);
     if (state === 'race' && r.state === 'run' && race.t > 0 && r.clock < 10 && (beat -= dt) <= 0) { beat = r.clock < 3 ? .42 : .9; tone(70, 45, .13, 'sine', .8); tone(62, 42, .13, 'sine', .6, 0, .16); } }
   const quiet = () => { const n = sound.snd; hush(); if (motor) { motor.g.gain.cancelScheduledValues(0); motor.g.gain.value = 0; } if (n.eg) { n.eg.gain.value = 0; for (const k of ['sq', 'sq2', 'wind']) n[k].g.gain.value = 0; } };
 
@@ -307,7 +384,44 @@ body.running>:not(#run):not(#gl){display:none!important}
     const q=Math.min(1,hit.eta/.24);
     return .093+.907*q*q*q;
   }
+  function advanceDuo(dt, time) {
+    const devices = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+    for (const pad of devices) {
+      const empty = padIds.indexOf(null);
+      if (empty >= 0 && !padIds.includes(pad.index)) padIds[empty] = pad.index;
+    }
+    const assigned = padIds.map(index => devices.find(p => p.index === index));
+    const pressed = assigned.some(p => p?.buttons[9]?.pressed);
+    if (pressed && !startHeld) pause(state === 'race');
+    startHeld = pressed;
+    if (state === 'race') {
+      const controls = assigned.map((pad, i) => RunDuo.input(i, key, pad));
+      // One wall-clock accumulator. Never multiply the shared step by a camera rate.
+      acc += dt;
+      while (acc >= RunRace.STEP) {
+        acc -= RunRace.STEP;
+        duo.step(controls);
+      }
+      for (const event of race.events.splice(0)) {
+        view.event(event);
+        duoHud.event(event, race.t);
+        hear(event, event.id < 2);
+      }
+      const n = Math.ceil(-race.t);
+      if (n < beep && beep > 0) {
+        beep = n;
+        tone(n > 0 ? 440 : 880, n > 0 ? 440 : 880, .15, 'square', .15);
+        voice(n > 0 ? 'say' + n : 'sayGo', n > 0 ? 4 : 5);
+      }
+      if (duo.complete() && (endT += dt) > 1.2) finishDuo();
+    }
+    const panes = duo.panes(innerWidth, innerHeight);
+    duoHud.draw(duo, panes, opts.crash);
+    hum(dt);
+    view.draw(panes, state === 'race' ? dt : 0, time);
+  }
   function advance(dt, time) {
+    if (duo) return advanceDuo(dt, time);
     if (state === 'race') {
       const I = input(), r = race.racers[0]; acc += dt*approachRate(r,I,dt)*(opts.crash==='full'?Math.min(RunLanding.pace(r.crash),race.road.pace(r)):1); if (r.pane > 0) r.pane -= dt;
       while (acc >= RunRace.STEP) {
@@ -353,5 +467,5 @@ body.running>:not(#run):not(#gl){display:none!important}
       return;
     }
   }
-  return { open, frame, advance, start, get isOn() { return on; }, get race() { return race; }, set race(r) { race = r; view.load(r, env.names()); acc = 0; }, get view() { return view; }, pick(c) { opts.course = c; title(); }, get state() { return state; }, opts, option, key };
+  return { open, frame, advance, start, get duo() { return duo; }, get isOn() { return on; }, get race() { return race; }, set race(r) { race = r; view.load(r, env.names()); acc = 0; }, get view() { return view; }, pick(c) { opts.course = c; title(); }, get state() { return state; }, opts, option, key };
 };
