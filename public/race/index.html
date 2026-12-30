@@ -68,8 +68,9 @@ h2{font-size:clamp(34px,6vw,60px);line-height:1;margin:0;text-shadow:0 4px 0 #0a
 .card{background:#06294ae0;padding:14px 18px;max-width:640px;justify-self:end;font-size:20px;line-height:1.35}
 .card p{margin:0 0 10px}.card a{color:inherit;font-weight:700;text-underline-offset:4px}.card details p{font-size:18px}summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px}.card p:last-child{margin:0}
 kbd{font:700 14px "Saira Semi Condensed",sans-serif;background:#fff;color:#06294a;padding:1px 7px;border-radius:3px}
-button{font:400 22px "Racing Sans One",Impact,sans-serif;min-height:48px;padding:8px 24px;border:0;border-radius:4px;background:var(--hot);color:#fff;cursor:pointer}
-button.alt{background:#fff;color:#06294a;font-size:17px;min-height:44px}
+button,a.alt{font:400 22px "Racing Sans One",Impact,sans-serif;min-height:48px;padding:8px 24px;border:0;border-radius:4px;background:var(--hot);color:#fff;cursor:pointer}
+a.alt{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.alt,a.alt{background:#fff;color:#06294a;font-size:17px;min-height:44px}
 .foot :is(.sona,.together,.online){font-size:24px;min-height:60px;border:3px solid var(--sun)}
 #oface{float:right;width:clamp(96px,min(26vh,28vw),240px);border-radius:16px;border:4px solid #fff;background:#a9c6ec;margin-left:20px}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
@@ -115,7 +116,7 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 .look-vector button{background:#ff5a4a;color:#000}
 #title .foot>.row{background:#081624eb;border-radius:8px;padding:14px}
 #title .foot>.row :is(.rule,.boostrule){color:white}
-#title .foot>.row button:focus-visible{outline:4px solid white;box-shadow:0 0 0 8px #0963b6}
+#title .foot>.row :is(button,a):focus-visible{outline:4px solid white;box-shadow:0 0 0 8px #0963b6}
 </style>
 </head>
 <body data-race="run">
@@ -133,7 +134,7 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <section class="screen" id="title">
   <h1>Fur &amp; <br>Fenders</h1>
   <div class="foot">
-    <div class="row"><p class="big rule"></p><p class="boostrule"></p><button class="go" id="start">Start driving</button><button class="alt together">Play together</button><button class="alt online" hidden>Race online</button><button class="alt" id="extended">Time Extended</button><button class="alt sona">Your fursona</button><button class="alt race">Race</button><button class="alt boosts">Boost</button><button class="alt radio" id="radio1">Radio</button><button class="alt look">Style</button></div>
+    <div class="row"><p class="big rule"></p><p class="boostrule"></p><button class="go" id="start">Start driving</button><button class="alt together">Play together</button><button class="alt online" hidden>Race online</button><a class="alt" id="extended" href="/race">Time Extended</a><button class="alt sona">Your fursona</button><button class="alt race">Race</button><button class="alt boosts">Boost</button><button class="alt radio" id="radio1">Radio</button><button class="alt look">Style</button></div>
     <div class="card">
       <p class="taps">The kart drives itself forward. Hold <b>Left</b> or <b>Right</b> to steer.</p>
       <p class="keys"><kbd>↑</kbd> gas &nbsp;<kbd>↓</kbd> brake &nbsp;<kbd>←</kbd> <kbd>→</kbd> steer. WASD and gamepads work too.</p>
@@ -1285,7 +1286,6 @@ size();reset(true);dressHero();loadModels();
 // Shared links use /race#CODE, including invitations sent before Time Extended.
  const invited = () => /^#[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(location.hash);
  const playExtended = !invited() && (new URLSearchParams(location.search).get('race') || document.body.dataset.race) === 'run' && window.makeRunPlay && window.makeFursona && looks;
- $('extended').onclick = () => location.assign('/race');
  if(playExtended) addEventListener('hashchange', () => { if(invited()) location.reload(); });
 {const F=window.makeFursona?.(),wear=s=>s?setHero(F.asHero(s)):setHero(ZOO.fox);
  if(F&&window.makeCreator)creator=makeCreator({F,kartOf:s=>{wear(s);return makeKart(HERO)},onRace(s){for(const o of[party,online])if(o?.isOpen){o.made(s);return}wear(s);if(!karting())setLook('kart');start()},onClose(s){for(const o of[party,online])if(o?.isOpen){o.made(s);return}wear(s);draw();document.querySelector('.screen:not([hidden]) .sona')?.focus()}});

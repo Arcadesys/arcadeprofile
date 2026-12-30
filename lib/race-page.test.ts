@@ -34,3 +34,7 @@ test('Time Extended defaults to the new race and keeps classic multiplayer avail
   assert.ok(play.includes('/race?race=classic'));
   assert.ok(online.includes("const RELAY = 'https://afterglow-run.arcadesys.workers.dev'"));
 });
+
+test('Classic links back to Time Extended before game scripts load', () => {
+  assert.match(html, /<a\b[^>]*\bhref="\/race"[^>]*>Time Extended<\/a>/);
+});
