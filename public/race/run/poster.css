@@ -1,0 +1,191 @@
+/* Time Extended — cabinet art menu */
+#run #rx:is([data-state="title"],[data-state="setup"],[data-state="help"],[data-state="options"]){
+ --ink:#081631;--deep:#132a4c;--paper:#fff5da;--gold:#ffcb29;--mint:#4eede3;
+ --poster:url(art/coast.webp);--edge:clamp(28px,4.2vw,110px);
+ color:var(--paper);background:var(--ink);isolation:isolate;gap:0;overflow-x:hidden;
+ justify-content:flex-start;align-items:flex-start;padding:0;text-align:left;
+ font:700 20px/1.2 "Saira Semi Condensed",Arial,sans-serif;
+}
+#run #rx[data-state="title"] .scene,
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::before {
+ content:"";position:fixed;inset:0 0 0 19%;pointer-events:none;z-index:-2;
+ background:#1589ce var(--poster) no-repeat 61% 50%/cover;
+}
+#run #rx[data-state="title"]::before,
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::after{
+ content:"";position:fixed;inset:0 0 0 0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse 60% 110% at top left,#17335e90,transparent 79%),
+ radial-gradient(#658bbb28 1.2px,transparent 1.4px) 0 0/7px 7px,
+ linear-gradient(100deg, var(--ink) 0 40%,var(--mint) 40% 40.48%,var(--ink) 40.48% 41.3%,var(--gold) 41.3% 41.75%,transparent 41.75%);
+ clip-path:polygon(0 0,calc(41.7% + 10.3vh) 0,calc(41.7% - 7.3vh) 100%,0 100%);
+}
+#run #rx .ticket {
+ margin:auto 0;padding:clamp(22px,4vh,90px) 0 clamp(22px,5vh,100px);
+ width:clamp(365px,32.5vw,780px);margin-left:var(--edge);
+}
+#run #rx .emblem {
+ display:block;position:relative;text-shadow:none;left:-3%;width:114%;margin:0 0 clamp(30px,5vh,76px);
+ transform:rotate(-5deg);line-height:0;filter:drop-shadow(0 6px 0 #020b20);
+}
+#run #rx .emblem svg {width:100%;height:auto;overflow:visible}
+#run #rx .modes {
+ display:grid;gap:clamp(13px,2vh,23px);margin:0 0 clamp(20px,3.7vh,52px);
+}
+#run #rx .symbol {width:1.08em;height:1.08em;flex:none;overflow:visible}
+#run #rx .modes button {
+ display:flex;position:relative;align-items:center;justify-content:flex-start;gap: .5em;
+ font:400 clamp(26px,min(2.5vw,4.6vh),57px)/1 "Racing Sans One",Impact,sans-serif;
+ min-height:clamp(62px,9.1vh,118px);padding:.35em .51em .35em .68em;
+ background:var(--paper);color:var(--ink);border:0;box-shadow:0 5px 0 #a6a790,0 10px 0 #020a1e;
+ border-radius:6px;transform:skewX(-9deg);width:100%;text-transform:uppercase;
+}
+#run #rx .modes button:first-child {background:var(--gold);box-shadow:0 5px 0 #df7311,0 10px 0 #020a1e}
+#run #rx .modes button:nth-child(2) {left:-2%}
+#run #rx .modes button:nth-child(3) {left:-4%}
+#run #rx .modes button>* {transform:skewX(9deg)}
+#run #rx .modes button .choice {white-space:nowrap;letter-spacing:-.028em}
+#run #rx .modes button .tagline {margin-left:auto;font:700 clamp(17px,1.37vw,30px)/1 "Saira Semi Condensed",Arial,sans-serif;text-transform:none;white-space:nowrap}
+#run #rx .symbol.badge-go {width:.6em;height:.8em}
+#run #rx .utilities{display:flex;gap:clamp(6px,1.4vw,25px);justify-content:space-between;width:99%;margin-left:-4%}
+#run #rx .utilities button {
+ display:flex;align-items:center;justify-content:center;gap:.36em;min-height:50px;padding:4px 2px;
+ background:transparent;color:var(--paper);border:0;font:700 clamp(18px,1.54vw,32px)/1 "Saira Semi Condensed",Arial,sans-serif;
+}
+#run #rx .utilities button .symbol{color:var(--mint)}
+#run #rx .utilities button:hover {color:var(--mint); text-decoration:underline}
+#run #rx .modes button:hover {background:var(--mint);box-shadow:0 5px 0 #147994,0 10px 0 #020a1e}
+#run #rx .modes button:active {transform:translateY(4px) skewX(-9deg)}
+#run #rx .ticket button:focus-visible,
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) button:focus-visible{
+ outline:4px solid #fff;outline-offset:5px;box-shadow:0 0 0 5px var(--ink),0 0 0 11px #0282df;
+}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) {
+ padding:5vh var(--edge);justify-content:safe center;gap:clamp(12px,2.6vh,36px);
+}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::after{
+ background:linear-gradient(98deg,var(--ink) 51%,var(--gold) 51% 51.6%,var(--ink) 51.6% 52%,transparent 52%);
+ clip-path:none;
+}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) h2{
+ font:400 clamp(46px,6vw,125px)/1 "Racing Sans One",Impact,sans-serif;letter-spacing:-.04em;color:var(--gold);text-shadow:0 4px 0 #902d22
+}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) h2:before{display:none}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row,
+#run #rx .mapping {width:min(40vw,780px);max-width:none}
+#run #rx .mapping p {font:700 clamp(18px,1.75vw,34px)/1.25 "Saira Semi Condensed",Arial,sans-serif;max-width:none;color:var(--paper);text-shadow:none}
+#run #rx .mapping .byline {color:var(--mint);font-size:clamp(22px,2.2vw,40px)}
+#run #rx .mapping table {border-collapse:collapse;width:100%;margin:2.6vh 0 3vh;font-size:clamp(20px,1.9vw,42px)}
+#run #rx .mapping th, #run #rx .mapping td {padding:.31em .1em;text-align:center;border-bottom:2px solid #354a67;}
+#run #rx .mapping th:first-child{text-align:left}
+#run #rx .mapping thead th:nth-child(2){color:var(--gold)}
+#run #rx .mapping thead th:nth-child(3){color:var(--mint)}
+#run #rx kbd {display:inline-block;min-width:1.85em;background:var(--paper);color:var(--ink);font:800 .9em/1.46 Arial,sans-serif;border-radius:.22em;border-bottom:.15em solid #b7ac99;padding:.1em .25em}
+#run #rx kbd+kbd {margin-left:.26em}
+#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row button {font:400 clamp(22px,2.2vw,38px)/1.12 "Racing Sans One",Impact,sans-serif;padding:.45em .8em;min-height:50px;text-transform:uppercase}
+@media(min-aspect-ratio:2/1){
+ #run #rx[data-state="title"] .scene{background-size:100% 100%;left:18%}
+ #run #rx .emblem{width:min(100%,74vh);margin-bottom:4vh}
+ #run #rx .ticket{padding-block:2.9vh}
+}
+@media(max-width:1120px), (max-height:660px) {
+ #run #rx .ticket{width:max(34vw,350px);margin-left:3.7vw}
+ #run #rx .modes button{font-size:clamp(24px,2.3vw,29px);gap:.46em;min-height:clamp(55px,8.2vh,78px)}
+ #run #rx .modes button .hint{font-size:17px}
+ #run #rx .emblem{width:110%;margin-bottom:4vh}
+ #run #rx .utilities button{font-size:18px}
+ #run #rx .utilities{gap:7px}
+}
+@media(min-width:580px) and (max-width:1099px){
+ #run #rx[data-state="title"]:before{background:linear-gradient(98deg,var(--ink) 50%,var(--gold) 50% 50.8%,var(--ink) 50.8% 51.5%,transparent 51.5%);clip-path:none}
+ #run #rx[data-state="title"] .scene{background-position:66% 50%}
+ #run #rx .ticket{width:max(39vw,290px);margin-left:4vw}
+ #run #rx .modes button{font-size:23px}
+ #run #rx .utilities button{font-size:17px}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::after{background:linear-gradient(97deg,var(--ink) 58%,var(--gold) 58% 59%,transparent 59%)}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row,#run #rx .mapping{width:48vw}
+}
+@media(max-height:540px) and (orientation:landscape) and (min-width:580px) {
+ #run #rx .ticket{padding-block:15px}
+ #run #rx .emblem {width:min(100%,53vh);margin-left:5%;margin-bottom:18px}
+ #run #rx .modes button {min-height:48px;font-size:22px}
+ #run #rx .modes{gap:11px;margin-bottom:10px}
+ #run #rx .utilities button{min-height:48px}
+ #run #rx .mapping table{margin-block:7px}
+ #run #rx .mapping td,#run #rx .mapping th {padding:.13em .05em}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) {padding:14px 3vw;gap:10px}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) h2{font-size:36px}
+}
+@media(max-width:579px), (max-aspect-ratio:1/1){
+ #run #rx[data-state="title"]{display:block;overflow-y:auto}
+ #run #rx[data-state="title"] .scene{position:relative;inset:auto;width:100%;height:min(100vw,49svh);background:#1083bf url(art/portrait.webp) center 40%/cover;}
+ #run #rx[data-state="title"]::before{display:none}
+ #run #rx .ticket{width:100%;padding:clamp(22px,3.6svh,48px) 7% max(12px,env(safe-area-inset-bottom));margin:0;position:relative;background:radial-gradient(#32507664 1px,transparent 1.2px) 0 0/6px 6px,var(--ink);border-top:5px solid var(--gold)}
+ #run #rx .emblem{position:absolute;top:calc(-1 * min(100vw,49svh) + 3vw);left:3.5vw;width:min(49vw,30svh);margin:0;filter:drop-shadow(0 2px 0 #020b20)}
+ #run #rx .modes{gap:clamp(13px,2svh,25px);margin:0 0 clamp(16px,2.7svh,30px)}
+ #run #rx .modes button {width:100%;left:0!important;font-size:clamp(23px,6.3vw,36px);min-height:clamp(52px,8.1svh,88px);gap:.45em}
+ #run #rx .modes button .tagline {font-size:clamp(17px,4.7vw,26px)}
+ #run #rx .utilities{width:100%;margin:0;gap:3px}
+ #run #rx .utilities button {font-size:clamp(17px,4.7vw,27px);flex-direction:column;gap:6px;min-height:54px;}
+ #run #rx .utilities button .symbol {width:1.35em;height:1.35em}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) {padding:clamp(20px,5.4vw,60px);gap:clamp(14px,2.8svh,34px)}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::before {display:none}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"])::after {background:radial-gradient(#32507664 1px,transparent 1.2px) 0 0/6px 6px}
+ #run #rx .mapping,#run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row {width:100%}
+ #run #rx .mapping td,#run #rx .mapping th {padding:.4em .06em;font-size:clamp(18px,5vw,26px)}
+ #run #rx .mapping .byline{font-size:clamp(20px,5.6vw,28px)}
+ #run #rx .mapping p{font-size:clamp(18px,4.6vw,22px)}
+}
+@media(max-width:360px) {
+ #run #rx .modes button{font-size:21px;gap:.35em}
+ #run #rx .modes button .hint{font-size:16px}
+ #run #rx .modes{gap:13px}
+ #run #rx .utilities button{font-size:16px}
+ #run #rx .mapping kbd {min-width:1.65em}
+}
+@media(prefers-reduced-motion:reduce) {
+ #run #rx * {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+#run #rx .emblem svg,#run #rx .emblem text {text-shadow:none}
+#run #rx .ticket button .symbol {box-sizing:content-box}
+#run #rx .ticket button .badge-go {padding:0;margin:0}
+#run #rx .modes button .choice{flex:none}
+#run #rx .modes button .tagline{margin-left:auto;font-family:'Saira Semi Condensed',sans-serif}
+#run #rx .ticket button:focus-visible {outline-offset:3px;outline-width:3px;box-shadow:0 0 0 3px #081631,0 0 0 8px #068fce}
+@media(min-width:580px) and (max-width:756px) and (orientation:landscape) {
+ #run #rx .ticket {width:44vw;margin-left:4vw}
+ #run #rx .modes button {gap:.37em;font-size:21px}
+ #run #rx .modes button .tagline{font-size:16px}
+ #run #rx .utilities {width:102%;gap:6px}
+ #run #rx .utilities button {font-size:16px;gap:.3em}
+ #run #rx .utilities .symbol {display:none}
+ #run #rx .modes button .badge-go {display:none}
+ #run #rx[data-state="title"]:before{background:linear-gradient(98deg,var(--ink) 53%,var(--gold) 53% 53.8%,var(--ink) 53.8% 54.5%,transparent 54.5%)}
+}
+@media(max-height:540px) and (min-width:580px) and (orientation:landscape) {
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) {
+    gap:6px;padding-block:10px;justify-content:safe center
+ }
+ #run #rx .mapping .byline{font-size:18px}
+ #run #rx .mapping .padnote {font-size:16px;line-height:1.1}
+ #run #rx .mapping table {font-size:17px;margin-block:5px}
+ #run #rx .mapping th,#run #rx .mapping td {padding:.13em 0}
+ #run #rx .mapping kbd {font-size:16px;line-height:1.23}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row{margin-top:2px}
+ #run #rx:is([data-state="setup"],[data-state="help"],[data-state="options"]) .row button{font-size:19px;min-height:48px}
+}
+@media(max-width:360px) {
+ #run #rx .ticket {padding-top:18px}
+ #run #rx .modes button{min-height:49px}
+}
+@media(max-width:579px), (max-aspect-ratio:1/1){
+ #run #rx[data-state="title"] .ticket{min-height:calc(100% - min(100vw,49svh))}
+ #run #rx .ticket .modes button{font-size:clamp(20px,6.25vw,34px)}
+}
+@media(min-width:580px) and (max-height:380px) and (orientation:landscape) {
+ #run #rx .ticket{padding-block:10px}
+}
+@media (forced-colors: active) {
+ #run #rx .ticket button{border:2px solid ButtonText;transform:none}
+ #run #rx .ticket button:focus-visible{outline:4px solid Highlight}
+}
