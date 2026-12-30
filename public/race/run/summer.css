@@ -1,52 +1,254 @@
-/* Summer circuit — clear the centre of the road and keep controls opaque. */
-#run #rx {
-  align-items:flex-start; text-align:left; gap:clamp(10px,1.9vh,22px);
-  padding:5vh 5.5vw;
-  background:linear-gradient(100deg,#080f17 2%,#08121bee 32%,#07101bcc 51%,#0c172211 84%);
+/* The cabinet palette is shared by the poster, race instruments and finish line. */
+body.running > :not(#run):not(#gl) { display:none!important }
+#run {
+  --ink:#081631; --deep:#142d50; --paper:#fff5da; --gold:#ffcb29; --mint:#4eede3;
+  --race-type:"Racing Sans One",Impact,sans-serif;
+  --label-type:"Saira Semi Condensed",Arial,sans-serif;
+  --dots:radial-gradient(#608aca35 1.25px, transparent 1.35px) 0 0/7px 7px;
+  --check:conic-gradient(var(--ink) 25%, transparent 0 50%,var(--ink) 0 75%,transparent 0);
+  position:fixed;inset:0;z-index:20;overflow:hidden;pointer-events:none;
+  user-select:none;-webkit-user-select:none;color:var(--paper);
+  font:700 20px/1.1 var(--label-type);
 }
-#run #rx h2 {
-  font:italic 1000 clamp(38px,min(7.7vw,12vh),130px)/.98 "Arial Black",Arial,sans-serif;
-  text-transform:uppercase; letter-spacing:-.065em; color:white;
-  text-shadow:3px 4px 0 #070d14; padding-right:.15em;
+#run[hidden],#run [hidden]{display:none!important}
+#run button {cursor:pointer;touch-action:manipulation}
+#run button:focus-visible {
+  outline:4px solid white;outline-offset:4px;box-shadow:0 0 0 4px var(--ink),0 0 0 10px #036cb5;
 }
-#run #rx h2::before {
-  content:"TIME EXTENDED";display:block;width:fit-content;
-  background:repeating-linear-gradient(115deg,#ffbd26 0 8px,transparent 8px 12px) right center/48px 100% no-repeat,linear-gradient(#ffbd26,#ffbd26) left center/calc(100% - 48px) 100% no-repeat;
-  padding:6px 68px 6px 12px;margin-bottom:1em;
-  color:#07121a;text-shadow:none;font:bold italic clamp(17px,2.2vh,28px)/1 Arial,sans-serif;letter-spacing:.12em;
+#rx {
+  position:absolute;inset:0;pointer-events:auto;display:flex;flex-direction:column;
+  overflow:auto;overscroll-behavior:contain;justify-content:safe center;align-items:center;
+  gap:clamp(14px,3vh,38px);padding:5vh 5vw;scroll-padding:16px;text-align:center;touch-action:pan-y;
+  background:var(--dots),linear-gradient(120deg,#06122ced,#081631fa);
 }
-#run #rx p {font:700 clamp(19px,min(2.5vw,3.6vh),38px)/1.2 Arial,sans-serif;text-shadow:1px 2px 4px black}
-#run #rx .row{justify-content:flex-start;gap:13px;max-width:min(650px,65vw);margin-top:1.3vh}
-#run #rx button {
-  min-height:48px; padding:.55em .85em; font:800 clamp(18px,2.5vh,28px)/1.12 Arial,sans-serif;
-  background:#101e2b;color:white;border:2px solid #e4eef7;border-radius:3px;
+#rx h2 {
+  font:400 clamp(38px,min(9vw,11vh),114px)/1 var(--race-type);
+  color:var(--gold);letter-spacing:-.035em;text-transform:uppercase;
+  margin:0;text-shadow:0 .055em 0 #bc3823;
 }
-#run #rx .row:first-of-type button{font:bold italic clamp(23px,4.3vh,50px)/1 Arial,sans-serif;text-transform:uppercase}
-#run #rx button.go,#run #rx button:hover{background:#ffbe24;color:#080f17;border-color:#ffbe24}
-#run #rx button:focus-visible{outline:4px solid white;outline-offset:3px;box-shadow:0 0 0 9px #066ebe}
-#run .p:not(#rv){border-radius:2px;background:#07111bf5;box-shadow:0 4px 0 #0006}
-#run #rc:not(.low):not(.last){border-color:#07111b;border-bottom:5px solid #ffbd26}
-#run #rc.low,#run #rc.last,#run #rl:not(.count){background:#a60018}
-#run #rp,#run #rm{color:#ffc443;border-left:6px solid #ffc443}
-#run #rf,#run #rs{border-right:6px solid white}
-#run #rc.held{font-size:calc(9*var(--h));left:2%;transform:none}
-#run #rc.held i b{height:calc(7*var(--h))}
-@media(max-width:850px),(max-height:540px){
-  #run #rx{background:linear-gradient(100deg,#050f1af5,#07131ec9);padding:4vh 5vw}
-  #run #rx .row{max-width:100%}
-  #run #rx h2{font-size:clamp(32px,8.6vw,64px)}
+#rx p {font:700 clamp(19px,2.8vh,34px)/1.2 var(--label-type);margin:0}
+#rx .row{display:flex;flex-wrap:wrap;gap:15px;justify-content:center;max-width:920px}
+#run #rx .row button {
+  font:400 clamp(20px,min(3.5vh,2.6vw),38px)/1.08 var(--race-type);
+  color:var(--paper);background:var(--deep);border:2px solid var(--paper);
+  text-transform:uppercase;border-radius:5px;min-height:50px;padding:.5em .85em;
+  box-shadow:0 4px 0 #020917;
 }
-#run #rc.held ~ #rl{right:2%;left:auto;top:2%;transform:none;font-size:calc(8*var(--h))}
-#run #rc.held ~ #rl small{font-size:calc(4.8*var(--h))}
-#run:not(.touch) #rt.low{bottom:calc(23*var(--h));font-size:calc(7.6*var(--h))}
-#run:not(.touch) #rc.held ~ #rt.low{bottom:3%}
-#run #rt{max-width:90vw;white-space:normal;overflow-wrap:anywhere;width:max-content}
-#run #rs span::after{content:" km/h";font:700 max(16px,calc(3.4*var(--h))) Arial,sans-serif}
-@media(max-aspect-ratio:1/1){
-  #run #rp small{max-width:29vw;white-space:normal}
-  #run #rc.held ~ #rl{max-width:55vw}
+#run #rx .row button.go{background:var(--gold);border-color:var(--gold);color:var(--ink);box-shadow:0 5px 0 #ca5d15}
+#run #rx .row button:hover{background:var(--mint);border-color:var(--mint);color:var(--ink)}
+#run #rx .row button:focus-visible{outline:4px solid white;outline-offset:4px;box-shadow:0 0 0 4px var(--ink),0 0 0 10px #036cb5}
+#run #rx[data-state=options] .row,
+#run #rx[data-state=setup] .row,
+#run #rx[data-state=help] .row{justify-content:flex-start}
+
+/* Keep the road open. All sizes here are relative to one driver's viewport. */
+.race-hud,.race-hud .instruments,.race-hud .divider,#rv {position:absolute;pointer-events:none}
+.race-hud{inset:0}
+.race-hud .divider{background:var(--ink);box-shadow:0 0 0 1px #fff9}
+.instruments,.finish-card{--accent:var(--gold)}
+[data-driver="1"]{--accent:var(--mint)}
+.instruments {
+  container-type:size;overflow:hidden;font-variant-numeric:tabular-nums;
+  text-shadow:none;color:var(--paper);
+}
+.instruments .duo-top,.instruments .duo-bottom {
+  --gutter:clamp(6px,min(2cqw,2.4cqh),28px);
+  position:absolute;inset:var(--gutter) var(--gutter) auto;
+  display:flex;align-items:flex-start;justify-content:space-between;
+  font:700 clamp(17px,min(3.4cqw,3cqh),34px)/1.1 var(--label-type);
+}
+.instruments .duo-bottom{top:auto;bottom:var(--gutter);align-items:flex-end;opacity:var(--visibility)}
+.instruments .rank-plate,.instruments .route-plate {opacity:var(--visibility)}
+.instruments .standing,.instruments .route-plate,.instruments .power-plate,
+.instruments .chain-plate,.instruments .dial,.instruments .callout,.instruments .damage {
+  border-radius:.19em;box-shadow:0 .17em 0 #020a1c94;background:var(--ink);
+}
+.instruments .standing {
+  display:flex;align-items:center;justify-content:center;gap:.42em;
+  padding:.18em .65em;transform:skewX(-7deg);background:var(--accent);
+  color:var(--ink);border:.12em solid var(--ink);
+}
+.instruments .standing b {font-size:1.15em}
+.instruments .standing strong {font:400 1.85em/.98 var(--race-type);letter-spacing:-.04em}
+#solo-hud .standing:before {content:"";display:block;width:1.25em;height:1.25em;background:var(--check) 0 0/.63em .63em}
+.instruments .rival-gap:not(:empty) {background:var(--ink);padding:.2em .5em;border-radius:0 0 .15em .15em}
+.instruments .route-plate {padding:.35em .64em;text-align:right;border-right:.26em solid var(--accent)}
+.instruments .route-plate strong{font:400 1.27em/1 var(--race-type)}
+.instruments .stage-name {margin-top:.14em;color:var(--accent)}
+.instruments .time-bank {
+  position:absolute;top:0;left:50%;transform:translateX(-50%);
+  display:flex;flex-direction:column;align-items:center;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.instruments .dial {
+  display:flex;align-items:center;gap:.25em;justify-content:center;
+  border-bottom:.14em solid var(--accent);padding:.07em .35em;
+  font:400 clamp(32px,min(10cqw,8cqh),100px)/1 var(--race-type);letter-spacing:-.035em;
+}
+.instruments .dial svg {width:.57em;height:.57em;color:var(--accent)}
+.instruments .time-bank.urgent .dial {background:#9b1725;border-color:white;color:white}
+.instruments .clock-state:not(:empty) {background:var(--accent);color:var(--ink);padding:.13em .48em;border-radius:0 0 .16em .16em}
+.instruments .urgent .clock-state {background:#9b1725;color:white}
+.instruments .receipt {
+  margin-top:.22em;padding:.24em .6em;border-radius:4px;
+  font-size:1.12em;color:var(--ink);background:var(--mint);box-shadow:0 3px 0 #020919;
+}
+.instruments .receipt.cost {background:#a0112d;color:white}
+.instruments .chain-plate,.instruments .power-plate {
+  padding:.42em .65em;border-bottom:.2em solid var(--accent);
+}
+.instruments .chain-plate {display:flex;align-items:center;gap:.5em}
+.instruments .chain-plate strong,.instruments .speed {
+  color:var(--accent);font:400 1.55em/.95 var(--race-type);
+}
+.instruments .power-plate {text-align:right}
+.instruments .charge {display:flex;align-items:center;gap:.42em;margin-top:.15em}
+.instruments .gauge {width:4.8em;height:.66em;background:#405474;transform:skewX(-10deg);overflow:hidden}
+.instruments .gauge i {display:block;background:var(--mint);height:100%}
+.instruments .callout {
+  position:absolute;top:22%;left:50%;max-width:94%;width:max-content;
+  transform:translateX(-50%) rotate(-2deg);text-align:center;
+  padding:.18em .52em;color:var(--gold);
+  font:400 clamp(22px,min(6cqw,6cqh),62px)/1 var(--race-type);
+}
+.instruments .callout.countdown,.instruments.eliminated .callout {
+  top:31%;font-size:clamp(36px,min(12cqw,11cqh),128px);
+  background:var(--accent);color:var(--ink);border:.06em solid var(--ink);
+}
+.instruments.eliminated .callout{font-size:clamp(25px,min(8cqw,8cqh),68px)}
+.instruments .callout.comic {background:var(--gold);color:var(--ink)}
+.instruments.wrecked .duo-bottom,.instruments.eliminated .duo-bottom,
+.instruments.recovering .rival-gap,.instruments.wrecked .rival-gap {display:none}
+.instruments.wrecked .route-plate strong {display:none}
+.instruments.wrecked .stage-name{margin:0;color:var(--paper)}
+.instruments .reaction {
+  position:absolute;top:clamp(61px,12cqh,160px);left:1.7cqw;
+  display:grid;justify-items:center;gap:3px;
+  font:700 clamp(17px,min(3.6cqw,2.7cqh),30px)/1.1 var(--label-type);
+}
+.instruments .reaction .driver-face {width:clamp(65px,min(17cqw,18cqh),225px)}
+.instruments .damage {background:var(--ink);color:var(--paper);padding:.22em .44em}
+#rv{border:3px solid var(--ink)}
+#rv small{position:absolute;left:0;bottom:0;background:var(--ink);color:var(--paper);font-size:clamp(17px,3vw,32px);padding:.25em .5em}
+@container (width < 700px) {
+  .instruments .duo-top,.instruments .duo-bottom{font-size:clamp(16px,3.5cqw,22px)}
+  .instruments .rival-gap{display:none}
+  .instruments .standing{padding:.25em .45em}
+  .instruments .standing strong{font-size:1.5em}
+  .instruments .route-plate{padding:.32em .4em}
+  .instruments .route-plate strong{font-size:1.1em}
+  .instruments .dial{padding:.1em .28em;gap:.14em}
+  .instruments .speed{font-size:1.23em}
+  .instruments .power-plate,.instruments .chain-plate{padding:.38em .5em}
+  .instruments .chain-plate{display:grid;text-align:center;gap:.1em}
+  .instruments .reaction{top:clamp(49px,10cqh,88px);font-size:16px}
+  .instruments .callout{top:26%;max-width:72%}
+  .instruments .receipt{font-size:1em}
+}
+@container (width < 500px) {
+  .instruments .gauge{width:3em}
+  .instruments .time-bank .receipt{margin-top:.42em}
+  .instruments .damage{display:none}
+  .instruments .dial svg{display:none}
+  .instruments .standing b{font-size:1em}
+  .instruments .reaction .driver-face{width:clamp(52px,18cqw,80px)}
+  .instruments .callout{max-width:55%;font-size:clamp(19px,5cqw,24px)}
+  .instruments .route-plate{border-right-width:3px}
+}
+@container (height < 455px) {
+  .instruments .duo-top,.instruments .duo-bottom{font-size:16px}
+  .instruments .route-plate .stage-name{display:none}
+  .instruments.wrecked .route-plate .stage-name{display:block}
+  .instruments .chain-plate{display:flex;gap:.32em}
+  .instruments .chain-plate strong{font-size:1.1em}
+  .instruments .gauge,.instruments .speed{display:none}
+  .instruments .charge{margin:0}
+  .instruments .reaction {top:46px}
+  .instruments .callout{top:auto;bottom:17%}
+  .instruments .callout.countdown,.instruments.eliminated .callout{top:30%;bottom:auto}
+}
+@container (width < 300px) {
+  .instruments .standing b {font-size:15px}
+  .instruments .standing strong{font-size:19px}
+  .instruments .dial{font-size:25px}
+  .instruments .stage-name,.instruments .chain-plate span{display:none}
+  .instruments .route-plate strong{font-size:16px}
+  .instruments .receipt{margin-top:.6em;font-size:15px}
 }
 
+/* Six comic portraits, one row for each driver. */
+.driver-face {
+  flex:none;aspect-ratio:1;display:block;position:relative;--col:0%;--row:0%;
+  background:url(art/drivers.webp) var(--col) var(--row)/300% 200% no-repeat;
+  filter:drop-shadow(0 4px 0 #02091768);
+}
+.driver-face.driver-1{--row:100%}
+.driver-face.cheer{--col:50%}
+.driver-face.tired{--col:100%}
+.custom-driver .driver-face.driver-0 {background:var(--custom-face) center/contain no-repeat}
+.custom-driver .driver-face.driver-0:after {
+  content:"★";position:absolute;right:0;top:0;padding:.12em .26em;
+  background:var(--ink);border-radius:1em;color:var(--gold);font:400 1.25em/1.2 var(--race-type);
+}
+.custom-driver .driver-face.dizzy:after{content:"✦ ★ ✦";transform:rotate(9deg)}
+.custom-driver .driver-face.tired:after{content:"…"}
+#run #rx[data-state=over]{
+  background:var(--dots),linear-gradient(115deg,#081631 6%,#163561 70%,#164568);
+  position:absolute;isolation:isolate;
+}
+#rx[data-state=over]:before,#rx[data-state=over]:after {
+  content:"";position:fixed;inset:0 0 auto;height:clamp(12px,2.5vh,28px);z-index:-1;
+  background:var(--check) center/auto 100% repeat,var(--gold);
+  background-size:clamp(12px,2.5vh,28px) clamp(12px,2.5vh,28px),auto;
+}
+#rx[data-state=over]:after {top:auto;bottom:0}
+#rx[data-state=over] h2 {transform:rotate(-3deg);padding-bottom:.1em}
+.finish-board {
+  display:flex;gap:clamp(12px,2vw,36px);width:min(100%,1000px);justify-content:center;
+}
+.finish-board.pair{width:min(100%,1480px)}
+.finish-card {
+  flex:1;min-width:0;display:flex;align-items:center;gap:min(2vw,28px);text-align:left;
+  padding:clamp(16px,3vw,40px);background:var(--ink);border-bottom:7px solid var(--accent);
+  border-radius:12px;box-shadow:0 7px 0 #0005;
+}
+.finish-portrait {
+  flex:none;width:32%;position:relative;isolation:isolate;
+}
+.finish-portrait:before {
+  content:"";position:absolute;inset:7%;z-index:-1;border-radius:50%;
+  background:repeating-conic-gradient(#ffffff20 0 9deg,transparent 9deg 18deg),#204575;
+  box-shadow:0 0 0 .17em var(--accent);
+}
+.finish-board.pair .outcome{display:inline-block;width:100%;color:var(--paper)}
+.finish-card .highlight{display:block}
+.finish-card h3 {margin:0;color:var(--accent);font:400 clamp(28px,3.6vw,64px)/1 var(--race-type)}
+.finish-board.pair h3{font-size:clamp(25px,2.6vw,45px)}
+#rx .finish-card p{font-size:clamp(19px,1.95vw,34px);margin-top:.4em;text-wrap:pretty}
+#rx .finish-card .earned-time{color:var(--mint);font-size:clamp(22px,2.5vw,42px)}
+@media(max-width:940px) and (orientation:portrait){
+  .finish-board{flex-direction:column}
+  .finish-card{gap:14px;padding:14px}
+  .finish-card .finish-portrait{width:28%}
+  #rx .finish-card p{font-size:18px;margin-top:.2em}
+  .finish-board h3,.finish-board.pair h3{font-size:clamp(23px,5.8vw,36px)}
+}
+@media(max-width:700px),(max-height:540px) {
+  #rx{padding:4vh 4vw;gap:14px}
+  #rx .row{gap:12px}
+  #run #rx .row button{font-size:20px;padding:10px 13px;min-height:48px}
+  #rx[data-state=over]{padding-block:max(24px,5vh)}
+  #rx[data-state=over] h2{font-size:clamp(34px,8.5vh,50px)}
+  #rx .finish-card {gap:8px;border-bottom-width:4px;padding:10px}
+  #rx .finish-card h3{font-size:23px}
+  #rx .finish-card p{font-size:17px;margin-top:.16em}
+  #rx .finish-card .earned-time{font-size:20px}
+  .finish-card .finish-portrait{width:28%;max-width:130px}
+}
+@media(max-width:570px) {
+  #rx .finish-card .finish-portrait{max-width:94px}
+  .finish-board{flex-direction:column}
+  #rx .row button{flex:1 1 auto}
+}
 #replay {
   position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:16px;
   padding:12px 3vw max(12px,env(safe-area-inset-bottom));background:#07111b;
@@ -72,79 +274,31 @@
   #replay select{grid-row:2}
 }
 
-/* Clear the orbit without dimming the clock, impact prompts or input targets. */
-#run :is(#rp,#rf,#rm,#rs,#rg), #run #rt:not(.low) {opacity:var(--race-opacity,1)}
 
-/* Keep the race choices together and leave the track visible beside the menu. */
-#run #rx {overscroll-behavior:contain;scroll-padding:14px}
-#run #rx p {max-width:min(23em,100%);text-wrap:pretty}
-#run #rx[data-state="title"] p:last-of-type {
-  font-size:clamp(18px,2.6vh,26px);color:#fff2bd;
-  max-width: min(32em,100%);
+/* Thumb controls anchor to the edges and leave a clear line of sight. */
+#rk {--button:clamp(58px,min(16vw,19vh),106px)}
+#run #rk button {
+  position:absolute;bottom:max(14px,env(safe-area-inset-bottom));pointer-events:auto;
+  padding:0;display:grid;place-items:center;width:var(--button);height:var(--button);
+  color:var(--paper);background:var(--ink);border:3px solid var(--paper);border-radius:50%;
+  font:400 clamp(18px,calc(var(--button) * .30),29px)/1 var(--race-type);touch-action:none;box-shadow:0 4px 0 #02091783;
 }
-#run #rx .links {margin-top:0}
-#run #rx button {max-width:100%;overflow-wrap:anywhere}
-#run #rx .row:first-of-type button {font-size:clamp(22px,min(3.8vh,3.5vw),40px)}
-@media(max-width:850px),(max-height:540px) {
-  #run #rx {gap:12px;padding: max(16px,3vh) 5vw}
-  #run #rx h2::before {margin-bottom:12px}
-  #run #rx .row {gap:12px;margin-top:0}
-  #run #rx .row:first-of-type button {padding:10px 14px}
+#rk .l{left:10px}
+#rk .r{left:calc(18px + var(--button))}
+#run #rk .b{right:10px;border-color:var(--mint)}
+#run #rk .s{right:calc(18px + var(--button));border-color:var(--gold)}
+#run #rk .q{bottom:calc(30px + var(--button));right:12px;width:auto;min-width:70px;height:48px;padding:0 .55em;border-radius:8px;font-size:20px}
+#run #rk button.on {color:var(--ink);background:var(--gold)}
+#run.touch #solo-hud .duo-bottom {bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(58px,min(16vw,19vh),106px) + 16px)}
+@media(orientation:portrait), (max-width:419px) {
+  #run #rk .q {
+    right:auto;left:50%;transform:translateX(-50%);
+    bottom:calc(max(14px,env(safe-area-inset-bottom)) + var(--button) + 16px);
+  }
+  #run.touch #solo-hud .chain-plate{display:grid}
+  #run.touch #solo-hud .gauge{display:none}
+  #run.touch #solo-hud .charge{justify-content:center}
 }
-@media(max-width:540px) {
-  #run #rx .row {width:100%}
-  #run #rx .row button {flex:1 1 auto}
-  #run #rx[data-state="title"] .row:first-of-type button {font-size:clamp(18px,5vw,22px);padding:10px 6px}
-}
-@media(max-height:480px) and (orientation:landscape) {
-  #run #rx {gap:10px;padding:16px 4vw}
-  #run #rx h2 {font-size:36px}
-  #run #rx h2::before {display:none}
-  #run #rx p {font-size:18px;max-width:100%}
-}
-
-/* Local players share the stage, with one readable instrument panel per view. */
-#duo {position:absolute;inset:0;pointer-events:none}
-#duo .divider {position:absolute;background:#06101a;box-shadow:0 0 0 1px #fff9}
-#duo section {
-  position:absolute;overflow:hidden;container-type:size;
-  --accent:#ffbe24;font:800 22px/1.12 Arial,sans-serif;
-  color:white;font-variant-numeric:tabular-nums;
-}
-#duo section:last-child {--accent:#73e3ff}
-#duo .duo-top,#duo .duo-bottom {
-  position:absolute;inset:clamp(6px,2cqw,18px) clamp(6px,2cqw,18px) auto;
-  display:flex;align-items:flex-start;justify-content:space-between;gap:4px;
-  font-size:clamp(16px,min(3.7cqw,5.6cqh),32px)
-}
-#duo .duo-bottom {top:auto;bottom:clamp(6px,2cqw,18px);align-items:flex-end}
-#duo :is(.duo-top,.duo-bottom)>div,#duo .callout {
-  background:#07121cf5;padding:.4em .56em;box-shadow:0 3px 0 #0006;
-  border-radius:4px;white-space:nowrap
-}
-#duo .pilot {border-left:6px solid var(--accent);color:var(--accent)}
-#duo .pilot strong {margin-left:.22em;color:white}
-#duo .duo-top .seconds {
-  position:absolute;left:50%;transform:translateX(-50%);border-bottom:5px solid var(--accent);
-  font:bold italic clamp(25px,min(7cqw,10cqh),64px)/1 Arial,sans-serif;padding:.17em .34em
-}
-#duo .duo-top .urgent {background:#98091e;border-color:white}
-#duo .boost {color:var(--accent)}
-#duo .callout {
-  position:absolute;left:50%;top:24%;transform:translateX(-50%);max-width:96%;
-  font-weight:900;font-size:clamp(20px,min(6cqw,8cqh),52px);color:var(--accent)
-}
-#duo .callout.result {top:42%}
-#run #rx .duo-controls {
-  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
-  max-width:min(100%,840px);font:800 clamp(20px,3vh,34px)/1.25 Arial,sans-serif
-}
-#run #rx .duo-controls>div {padding:14px;background:#07121cf7;border-top:6px solid currentColor;color:#ffbe24}
-#run #rx .duo-controls>div+div {color:#73e3ff}
-#run #rx .duo-controls p {margin-top:6px;color:white;font-size:clamp(18px,2.5vh,26px)}
-#run #rx[data-state="setup"]>p {max-width:32em}
-#run #rx:is([data-state="pause"],[data-state="over"]) {background:#07121ce8}
-@media(max-width:650px) {
-  #run #rx .duo-controls {grid-template-columns:1fr;gap:10px}
-  #run #rx .duo-controls>div {padding:10px}
+@media(orientation:landscape) and (min-width:420px) {
+  #run #rk .q {right:auto;left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom))}
 }

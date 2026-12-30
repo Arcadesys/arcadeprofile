@@ -7,7 +7,8 @@ window.makeImpactReplay = function (env, root, view, opts) {
   bar.innerHTML=`<button type="button" id="toggle">Pause</button>
     <select aria-label="Collision"><option value="wall">Barrier hit</option><option value="back">Front impact</option><option value="pile">Pileup</option><option value="after">Aftermath</option><option value="roll">Chain reaction</option><option value="drivers">Traffic drivers</option><option value="slam">Body slam</option></select>
     <label>Frame <output>0</output><input type="range" min="0" max="590" value="0" aria-label="Crash frame"></label>
-    <a href="/race">Race menu</a>`;
+    <a>Race menu</a>`;
+  bar.querySelector('a').href = new URL('?race=run', location.href);
   root.append(bar);
   const button=bar.querySelector('button'),slider=bar.querySelector('input');
   const kind=bar.querySelector('select'),output=bar.querySelector('output');

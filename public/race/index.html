@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <base href="/race/">
+<link rel="preload" as="image" href="run/art/drivers.webp" fetchpriority="low">
 <link rel="canonical" href="https://www.thearcades.me/race">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
@@ -178,12 +179,14 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <script src="run/landing.js?v=pile2"></script>
 <script src="run/view.js?v=04854d6"></script>
 <script src="run/sounds.js"></script>
-<link rel="stylesheet" href="run/summer.css?v=04854d6">
+<link rel="stylesheet" href="run/summer.css?v=770ade3">
+<link rel="stylesheet" href="run/poster.css?v=770ade3">
 <script src="run/aftermath.js?v=bodyhit"></script>
-<script src="run/replay.js?v=bodyhit"></script>
+<script src="run/replay.js?v=770ade3"></script>
 <script src="run/duo.js?v=04854d6"></script>
-<script src="run/duo-hud.js?v=04854d6"></script>
-<script src="run/play.js?v=04854d6"></script>
+<script src="run/poster.js?v=770ade3"></script>
+<script src="run/race-ui.js?v=770ade3"></script>
+<script src="run/play.js?v=770ade3"></script>
 <script>
 {
 'use strict';
@@ -1301,6 +1304,7 @@ size();reset(true);dressHero();loadModels();
 if(playExtended){
   const F=makeFursona();
   run=makeRunPlay({T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),get muted(){return muted},
+    portrait(){return creator?.current ? creator.portrait(creator.current) : null},
     names(){const l=[['run0',creator?.current||F.fromSpecies('fox')],...[['wolf','#1fa2ff'],['bunny','#ff6ad5'],['bear','#35c43a'],['tiger','#8a4bff'],['frog','#ff8a1a']].map(([s,kart],i)=>['run'+(i+1),{...F.fromSpecies(s),kart}])];for(const[id,s]of l)if(!ZOO[id])ZOO[id]=F.asHero(s);return l.map(q=>q[0])},
     sound:{init:initAudio,radioOff(){station=3},hit,jingle,get ac(){return AC},get snd(){return snd}}});run.open()}
 // Small hook for checking the game from the console

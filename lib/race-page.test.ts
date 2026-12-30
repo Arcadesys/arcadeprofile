@@ -5,6 +5,7 @@ import test from 'node:test';
 
 const directory = path.join(process.cwd(), 'public/race');
 const html = readFileSync(path.join(directory, 'index.html'), 'utf8');
+const menu = readFileSync(path.join(directory, 'run/poster.js'), 'utf8');
 const play = readFileSync(path.join(directory, 'run/play.js'), 'utf8');
 
 test('the racing game ships every file it loads', () => {
@@ -14,7 +15,12 @@ test('the racing game ships every file it loads', () => {
     ...['roadster', 'couple', 'coupe', 'hatch', 'van', 'truck', 'villa', 'windmill', 'pagoda', 'temple'].map((name) => `models/${name}.js`),
   ];
   assert.ok(files.length > 15);
-  files.push('run/summer.css', 'run/music.mp3', 'cover.jpg');
+  files.push('run/music.mp3', 'cover.jpg');
+  for (const [, href] of html.matchAll(/<link rel="stylesheet" href="(run\/[^"]+)"/g)) {
+    files.push(href);
+    const css = readFileSync(path.join(directory, href.split('?')[0]), 'utf8');
+    for (const [, art] of css.matchAll(/url\((art\/[^)]+)\)/g)) files.push(`run/${art}`);
+  }
   for (const file of files) {
     const pathname = new URL(file, 'https://www.thearcades.me/race/').pathname;
     assert.ok(pathname.startsWith('/race/'), file);
@@ -29,12 +35,27 @@ test('Time Extended loads assets from /race and names its canonical address', ()
 
 test('Time Extended offers solo and two-player races directly at /race', () => {
   assert.ok(html.includes('<body data-race="run">'));
-  assert.match(html, /src="run\/duo\.js[^"]*"[\s\S]+src="run\/duo-hud\.js[^"]*"[\s\S]+src="run\/play\.js/);
-  assert.ok(play.includes("['Full race', () => start('full')"));
-  assert.ok(play.includes("['Short race', () => start('short')"));
-  assert.ok(play.includes("['Split screen', setup]"));
+  assert.match(html, /src="run\/duo\.js[^"]*"[\s\S]+src="run\/poster\.js[^"]*"[\s\S]+src="run\/race-ui\.js[^"]*"[\s\S]+src="run\/play\.js/);
+  assert.ok(menu.includes("'Full race','5 stages',()=>start('full')"));
+  assert.ok(menu.includes("'Short race','1 rival',()=>start('short')"));
+  assert.ok(menu.includes("'Split screen','2 players',setup"));
+  assert.ok(play.includes('RunPoster.menu('));
+  assert.ok(play.includes('RunUI.results('));
   assert.ok(play.includes('RunDuo.create('));
   assert.ok(!html.includes('openLegacyRace()'));
+});
+
+test('the menu and the race load the illustrated artwork and driver portraits', () => {
+  for (const [style, images] of [
+    ['poster.css', ['coast.webp', 'portrait.webp']],
+    ['summer.css', ['drivers.webp']],
+  ] as const) {
+    assert.ok(html.includes(`href="run/${style}`));
+    const css = readFileSync(path.join(directory, 'run', style), 'utf8');
+    for (const image of images) assert.ok(css.includes(`url(art/${image})`));
+  }
+  assert.ok(html.includes('rel="preload" as="image" href="run/art/drivers.webp"'));
+  assert.ok(html.includes('creator.portrait(creator.current)'));
 });
 
 test('saved Time Extended links retain their query and invitation when returning to /race', () => {

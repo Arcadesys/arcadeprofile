@@ -8,53 +8,46 @@ window.makeRunPlay = env => {
   const touchy = matchMedia('(pointer:coarse)').matches;
 
   /* ---------- Page ---------- */
-  const css = el('style'); css.textContent = `
-body.running>:not(#run):not(#gl){display:none!important}
-#run{position:fixed;inset:0;z-index:20;--h:min(1vh,.98vw);font-family:"Racing Sans One",Impact,sans-serif;color:#fff;pointer-events:none;user-select:none;-webkit-user-select:none;overflow:hidden}
-#run[hidden],#run [hidden]{display:none!important}
-#run .p{position:absolute;background:#120820;border-radius:calc(1.4*var(--h));line-height:1;white-space:nowrap}
-#run small{font:700 calc(5.6*var(--h))/1.1 "Saira Semi Condensed",Arial,sans-serif;letter-spacing:.01em;display:block}
-#rc{left:50%;top:calc(1.5*var(--h));transform:translateX(-50%);border:calc(.9*var(--h)) solid #120820;padding:calc(.6*var(--h)) calc(3*var(--h));font-size:calc(14.5*var(--h));display:flex;align-items:center;gap:calc(2*var(--h))}
-#rc.low{background:#c00018;border-color:#fff;font-size:calc(20*var(--h))}#rc.last{background:#c00018;border-color:#fff;font-size:calc(24*var(--h))}
-#rc i{display:none;gap:calc(1.6*var(--h))}#rc i b{width:calc(2*var(--h));height:calc(10*var(--h));background:#fff}#rc.held i{display:flex}
-#rg,#rl{top:calc(2.5*var(--h));padding:calc(1*var(--h)) calc(2.4*var(--h));font-size:calc(13*var(--h));text-align:center}
-#rg{left:calc(50% + 21*var(--h));background:#ffe11a!important;color:#120820}#rl{right:calc(50% + 21*var(--h));background:#c00018!important;border:calc(.8*var(--h)) solid #fff}#rl.count{background:#120820!important}
-#rp{left:calc(2*var(--h));top:calc(2*var(--h));padding:calc(1.2*var(--h)) calc(2.2*var(--h));font-size:calc(12*var(--h));color:#ffe11a}#rp small{color:#fff}
-#rf{right:calc(2*var(--h));top:calc(2*var(--h));padding:calc(1.6*var(--h)) calc(2.2*var(--h));font-size:calc(7*var(--h))}
-#run .bars{display:flex;gap:calc(.8*var(--h));margin-top:calc(1*var(--h))}#run .bars i{width:calc(5*var(--h));height:calc(4*var(--h));border:calc(.5*var(--h)) solid #fff}#run .bars i.f{background:#ffe11a}#rs .bars i.f{background:#7fe3ff}#rf{text-align:right}#rf .bars i{width:calc(3.4*var(--h))}#rf .bars i.now{height:calc(6.5*var(--h));margin-top:calc(-1.2*var(--h))}#rt.word{font-size:calc(19*var(--h));color:#ffe11a}#run.touch #rt.word{font-size:calc(15*var(--h))}
-#rm{left:calc(2*var(--h));bottom:calc(2*var(--h));padding:calc(1.2*var(--h)) calc(2.2*var(--h));font-size:calc(12*var(--h));color:#ffe11a}
-#rs{right:calc(2*var(--h));bottom:calc(2*var(--h));padding:calc(1.2*var(--h)) calc(2.2*var(--h));font-size:calc(11*var(--h));text-align:right}
-#rt{left:50%;top:calc(23.5*var(--h));transform:translateX(-50%);padding:calc(1.4*var(--h)) calc(3.4*var(--h));font-size:calc(10*var(--h));text-align:center}#rc.low~#rt{top:calc(26*var(--h))}#rc.last~#rt{top:calc(29.5*var(--h))}#rt.big,#rc~#rt.big{top:calc(29*var(--h));font-size:calc(30*var(--h));color:#ffe11a}#rt.good{background:#ffe11a;color:#120820}
-#rt.low,#rc~#rt.low{top:auto;bottom:calc(5*var(--h))}
-#rv{border:calc(1*var(--h)) solid #fff;background:none!important;border-radius:0!important}#rv small{position:absolute;left:0;bottom:0;background:#120820;padding:calc(1*var(--h)) calc(2*var(--h))}
-#run.touch #rm{bottom:auto;top:calc(26*var(--h))}#run.touch #rs{bottom:auto;top:calc(29*var(--h))}
-#rk{--w:min(104px,29vw)}#rk :is(div,button){padding:0;color:white;position:absolute;pointer-events:auto;bottom:18px;width:var(--w);height:var(--w);border-radius:50%;background:#120820;border:4px solid #fff;display:grid;place-items:center;font-size:27px;touch-action:none}#rk div.on{background:#ffe11a;color:#120820}
-#rk .l{left:14px}#rk .r{left:calc(var(--w) + min(26px,7vw))}#rk .s{right:130px}#rk .b{right:14px}#rk .q{top:calc(46.5*var(--h));left:14px;bottom:auto;height:min(60px,13.5vh);border-radius:14px}
-@media(max-aspect-ratio:1/1){#run{--h:min(1vh,.86vw)}#rg,#rl{left:50%;right:auto;transform:translateX(-50%);top:calc(27*var(--h))}#rt,#rc.low~#rt,#rc.last~#rt{top:calc(52*var(--h))}#rk .q{top:calc(68*var(--h));left:auto;right:14px;height:60px}}
-@media(max-width:560px){#rk .s{right:14px;bottom:calc(32px + var(--w))}}#run.touch #rt.low{bottom:140px}@media(max-width:560px){#run.touch #rt.low{bottom:260px}}
-#rx{position:absolute;inset:0;pointer-events:auto;background:#120820e6;display:flex;flex-direction:column;gap:2.4vh;align-items:center;justify-content:safe center;padding:3vh 4vw;overflow:auto;text-align:center}
-#rx h2{font-size:min(15vh,12vw);font-weight:400;line-height:1;margin:0;color:#ffe11a}#rx p{font:700 min(5.4vh,5.6vw)/1.25 "Saira Semi Condensed",Arial,sans-serif;margin:0;max-width:24em}
-#rx .row{display:flex;flex-wrap:wrap;gap:1.6vh 1.6vw;justify-content:center}
-#rx button{font:400 min(5.6vh,6vw)/1.1 "Racing Sans One",Impact,sans-serif;padding:.45em .9em;border-radius:.4em;border:4px solid #fff;background:#2c1650;color:#fff;cursor:pointer}#rx button.go{background:#ffe11a;color:#120820;border-color:#ffe11a;font-size:min(9vh,9vw)}#rx button:focus-visible{outline:6px solid #7fe3ff;outline-offset:4px}`;
-  const root = el('div'); root.id = 'run'; root.hidden = true; if (touchy) root.classList.add('touch'); document.head.append(css); document.body.append(root);
-  const plate = (id, html = '') => { const e = el('div', 'p'); e.id = id; e.innerHTML = html; root.append(e); return e; };
-  const H = { view: plate('rv', '<small></small>'), place: plate('rp', '<span></span><small></small>'), clock: plate('rc', '<i><b></b><b></b></i><span></span>'), loss: plate('rl', '<small></small><span></span>'), gain: plate('rg', '<span></span><small></small>'), left: plate('rf', '<span></span><small></small><div class="bars">' + '<i></i>'.repeat(5) + '</div>'), mult: plate('rm', '<span></span><div class="bars">' + '<i></i>'.repeat(5) + '</div>'), speed: plate('rs', '<span></span><div class="bars">' + '<i></i>'.repeat(4) + '</div>'), tell: plate('rt') };
+  const root = el('div', touchy ? 'touch' : '');
+  root.id = 'run';
+  root.hidden = true;
+  document.body.append(root);
+  const soloHud = RunUI.hud(root, false);
+  const duoHud = RunUI.hud(root, true);
+  const rivalView = el('div');
+  rivalView.id = 'rv';
+  rivalView.hidden = true;
+  rivalView.append(el('small'));
+  root.append(rivalView);
   let duo = null;
-  const duoHud = makeDuoHud(root);
   const pads = el('div'); pads.id = 'rk'; root.append(pads); const screen_ = el('div'); screen_.id = 'rx'; root.append(screen_); screen_.setAttribute('role', 'dialog');
-  const set = (e, sel, t) => { const q = sel ? e.querySelector(sel) : e; if (q.textContent !== t) q.textContent = t; };
+  const set = (e, sel, t) => { const q = e.querySelector(sel); if (q.textContent !== t) q.textContent = t; };
 
   /* ---------- Controls ---------- */
   const key = {}, hand = { l: 0, r: 0, s: 0, b: 0 }; let tap = 0, slidHeld = 0;
-  if (touchy) for (const [c, k, name] of [['l', 'l', 'Left'], ['r', 'r', 'Right'], ['s', 's', 'Slide'], ['b', 'b', 'Boost'], ['q', 'q', 'Pause']]) {
-    // Wait for release before opening the menu so a tap cannot also hit Resume.
-    if (k === 'q') {
-      const pauseButton = el('button', c, name);
-      pauseButton.onclick = () => pause(true);
-      pads.append(pauseButton);
-      continue;
+  const activatesPad = e => pads.contains(e.target) && (e.code === 'Space' || e.code === 'Enter');
+  if (touchy) {
+    for (const [code, name] of Object.entries({l:'Left', r:'Right', s:'Slide', b:'Boost'})) {
+      const button = el('button', code, name);
+      const press = value => event => {
+        event.preventDefault();
+        hand[code] = value;
+        button.classList.toggle('on', !!value);
+      };
+      const hold = press(1), release = press(0);
+      button.addEventListener('pointerdown', hold);
+      for (const type of ['pointerup', 'pointercancel', 'pointerleave', 'blur']) {
+        button.addEventListener(type, release);
+      }
+      button.addEventListener('keydown', e => { if (activatesPad(e)) hold(e); });
+      button.addEventListener('keyup', e => { if (activatesPad(e)) release(e); });
+      pads.append(button);
     }
-    const d = el('div', c, name), on = v => e => { e.preventDefault(); hand[k] = v; d.classList.toggle('on', !!v); }; d.addEventListener('pointerdown', on(1)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) d.addEventListener(n, on(0)); pads.append(d); }
+    // Wait for release so a tap cannot also hit Resume.
+    const pauseButton = el('button', 'q', 'Pause');
+    pauseButton.onclick = () => pause(true);
+    pads.append(pauseButton);
+  }
   const down = (...k) => k.some(c => key[c]) ? 1 : 0;
   function input() {
     let st = down('ArrowRight', 'KeyD') - down('ArrowLeft', 'KeyA') + hand.r - hand.l, slide = down('Space') || hand.s, boost = down('ShiftLeft', 'ShiftRight', 'ArrowUp', 'KeyW') || hand.b, brake = down('ArrowDown', 'KeyS');
@@ -62,19 +55,34 @@ body.running>:not(#run):not(#gl){display:none!important}
     if (slide && !slidHeld) tap = 30; slidHeld = slide; return { st: clamp(st, -1, 1), slide, boost: boost ? 1 : 0, brake: brake ? 1 : 0 };
   }
   addEventListener('keydown', e => {
-    if (replay || !on || e.metaKey || e.ctrlKey || env.busy()) return; e.stopImmediatePropagation(); const inPage = !screen_.hidden;
+    if (replay || !on || e.metaKey || e.ctrlKey || env.busy() || activatesPad(e)) return;
+    e.stopImmediatePropagation();
+    const inPage = !screen_.hidden;
     if (e.code === 'KeyM' && !e.repeat) toggleSound();
     if (!duo && e.code === 'KeyV' && !e.repeat) {
       option('rival', !opts.rival);
       const button = screen_.querySelector('[data-setting="rival"]');
       if (button) button.textContent = NAMES.rival();
     }
-    if (inPage && e.code === 'Escape' && state === 'options') { title(); return; }
-    if (inPage && state === 'setup' && e.code === 'Escape') { title(); return; }
-    if (inPage) { const l = [...screen_.querySelectorAll('button')], i = l.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.code]; if (step) { e.preventDefault(); l[(i + step + l.length) % l.length]?.focus(); } if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') pause(false); if (e.code === 'Enter' && i < 0) { e.preventDefault(); l[0]?.click(); } return; }
-    if (/Arrow|Space/.test(e.code)) e.preventDefault(); key[e.code] = 1; if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) pause(true);
+    if (inPage && e.code === 'Escape' && ['options','help'].includes(state)) { returnTo(state === 'help'?'controls':'options'); return; }
+    if (inPage && state === 'setup' && e.code === 'Escape') { returnTo('split'); return; }
+    if (inPage) {
+      const buttons = [...screen_.querySelectorAll('button')];
+      const i = buttons.indexOf(document.activeElement);
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.code];
+      if (step) {
+        e.preventDefault();
+        buttons[(i + step + buttons.length) % buttons.length]?.focus();
+      }
+      if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') pause(false);
+      if (e.code === 'Enter' && i < 0) { e.preventDefault(); buttons[0]?.click(); }
+      return;
+    }
+    if (/Arrow|Space/.test(e.code)) e.preventDefault();
+    key[e.code] = 1;
+    if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) pause(true);
   }, true);
-  addEventListener('keyup', e => { if (on) { key[e.code] = 0; if (screen_.hidden) e.stopImmediatePropagation(); } }, true);
+  addEventListener('keyup', e => { if (on) { key[e.code] = 0; if (screen_.hidden && !activatesPad(e)) e.stopImmediatePropagation(); } }, true);
   addEventListener('blur', () => { for (const k in key) key[k] = 0; if (on && state === 'race') pause(true); });
 
   /* ---------- Screens ---------- */
@@ -89,8 +97,28 @@ body.running>:not(#run):not(#gl){display:none!important}
     pads.inert = true;
     for (const k in hand) hand[k] = 0;
     for (const button of pads.children) button.classList.remove('on');
-    screen_.replaceChildren(el('h2', '', title), ...lines.map(t => el('p', '', t))); const row = el('div', 'row'); for (const [t, fn, go] of buttons) { const b = el('button', go ? 'go' : '', t); b.onclick = fn; if (fn === toggleSound) b.dataset.sound = ''; row.append(b); } screen_.append(row);
-    if (keys.length) { const r = el('div', 'row'); for (const k of keys) { const b = el('button', '', NAMES[k]()); b.dataset.setting = k; b.onclick = () => { option(k, NEXT[k]()); b.textContent = NAMES[k](); }; r.append(b); } screen_.append(r); } screen_.hidden = false; screen_.scrollTop = 0; screen_.querySelector('button').focus({ preventScroll: true });
+    screen_.replaceChildren(el('h2', '', title), ...lines.map(t => el('p', '', t)));
+    const row = el('div', 'row');
+    for (const [text, action, primary] of buttons) {
+      const button = el('button', primary ? 'go' : '', text);
+      button.onclick = action;
+      if (action === toggleSound) button.dataset.sound = '';
+      row.append(button);
+    }
+    screen_.append(row);
+    if (keys.length) {
+      const settings = el('div', 'row');
+      for (const k of keys) {
+        const button = el('button', '', NAMES[k]());
+        button.dataset.setting = k;
+        button.onclick = () => { option(k, NEXT[k]()); button.textContent = NAMES[k](); };
+        settings.append(button);
+      }
+      screen_.append(settings);
+    }
+    screen_.hidden = false;
+    screen_.scrollTop = 0;
+    screen_.querySelector('button').focus({ preventScroll: true });
   }
   const hide = () => { pads.inert = false; screen_.hidden = true; document.activeElement?.blur(); };
   const ALL = ['body', 'rival', 'crash', 'shake', 'calm'];
@@ -107,52 +135,74 @@ body.running>:not(#run):not(#gl){display:none!important}
     state = 'title';
     pick();
     deal();
-    show('Fur & Fenders', [
-      'Finish first or be the last kart running.',
-      'Near misses and slides buy you time.',
-      touchy ? 'Hold Left or Right to steer. Tap Slide in a turn.' : 'Arrow keys steer. Space slides. Shift boosts. Esc pauses.'
-    ], [['Full race', () => start('full'), 1], ['Short race', () => start('short')], ['Split screen', setup]]);
-    const links = el('div', 'row links');
-    for (const [label, action] of [
-      ['Options', settings],
-      ['Crash viewer', () => location.assign('/race?impact=1')],
+    if (!song.paused) song.pause();
+    screen_.dataset.state = state;
+    screen_.setAttribute('aria-label','Fur & Fenders · Time Extended');
+    screen_.hidden = false;
+    pads.inert = true;
+    pads.hidden = true;
+    soloHud.hide();
+    rivalView.hidden = true;
+    RunPoster.menu(screen_, { start, setup, controls: () => keyGuide(false), settings });
+  }
+  function returnTo(id) {
+    title();
+    const b=screen_.querySelector('[data-item="'+id+'"]');
+    b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'});
+  }
+  function settings() {
+    state='options';
+    show('Options', [], [['Back',()=>returnTo('options'),1],[soundLabel(),toggleSound]],ALL);
+    // Existing site links stay out of the three Time Extended race choices.
+    const games = el('div', 'row');
+    for (const [name, open] of [
       ['Street race', () => location.assign('/race/street.html')],
       ['Classic', () => location.assign('/race?race=classic')]
     ]) {
-      const button = el('button', '', label);
-      button.onclick = action;
-      links.append(button);
+      const button = el('button', '', name);
+      button.onclick = open;
+      games.append(button);
     }
-    screen_.append(links);
+    screen_.append(games);
   }
-  function settings() {
-    state = 'options';
-    show('Options', ['Choose how the camera moves and how you steer after a crash.'],
-      [['Back to menu', title, 1], [soundLabel(), toggleSound]], ALL);
-  }
-  function setup() {
-    state = 'setup';
-    show('Split screen', ['Two players and four rivals on the full course.'],
-      [['Start race', startDuo, 1], ['Back', title]]);
-    const controls = el('section', 'duo-controls');
-    for (const [player, keys] of [
-      ['Player 1', 'A / D steer · W boosts · S brakes · Space slides'],
-      ['Player 2', '← / → steer · ↑ boosts · ↓ brakes · Enter slides']
-    ]) {
-      const card = el('div');
-      card.append(el('strong', '', player), el('p', '', keys));
-      controls.append(card);
-    }
-    screen_.lastChild.before(controls,
-      el('p', '', 'Or connect gamepads in player order. Stick steers, A slides, X boosts, B brakes.'),
-      el('p', '', 'Esc or Start pauses both views.'));
+  function setup() {keyGuide(true);}
+  function keyGuide(two) {
+    state=two?'setup':'help';
+    const back=()=>returnTo(two?'split':'controls');
+    show(two?'Split screen':'Controls',[],two?[['Start race',startDuo,1],['Back',back]]:[['Back',back,1]]);
+    RunPoster.guide(screen_, two);
   }
   // Each course is built once, the first time it is raced
   function pick() { view = views[opts.course] ||= makeRunView(env, opts.course); Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); }
   const RIVALS = [['Bo', 'steady'], ['Ana', 'careful'], ['Cy', 'average'], ['Dee', 'brave'], ['Eli', 'wild']].map(([name, bot]) => ({ name, bot }));
-  function deal() { approach=null; view.lead=null; trailCount=0; race = duo?.race || RunRace.make({ path: view.path, seed: seed++, racers: [{ name: 'You', body: opts.body }, ...RIVALS.slice(0, opts.course === 'short' ? 1 : 5)] }); lastOne = false; view.load(race, env.names()); acc = 0; endT = 0; told = {}; gain = loss = null; tell(''); beep = 4; }
+  function deal() {
+    approach = view.lead = null;
+    trailCount = 0;
+    race = duo?.race || RunRace.make({
+      path: view.path, seed: seed++,
+      racers: [{ name: 'You', body: opts.body }, ...RIVALS.slice(0, opts.course === 'short' ? 1 : 5)]
+    });
+    lastOne = false;
+    view.load(race, env.names());
+    RunUI.setDriver(env.portrait());
+    acc = endT = wordT = goAt = 0;
+    told = {};
+    soloHud.reset();
+    duoHud.reset();
+    beep = 4;
+  }
   let lastOne = false, goAt = 0;
-  function start(course) { sound.init(); if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); } deal(); state = 'race'; loadSounds(); for (const k in key) key[k] = 0; tap = 0; hide(); }
+  function start(course) {
+    last = 0;
+    sound.init();
+    if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); }
+    deal();
+    state = 'race';
+    loadSounds();
+    clearControls();
+    tap = slidHeld = 0;
+    hide();
+  }
   const padIds = [null, null];
   let startHeld = false;
   function clearControls() {
@@ -166,7 +216,8 @@ body.running>:not(#run):not(#gl){display:none!important}
     Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash });
     duo = RunDuo.create(RunRace, view.path, seed++, RIVALS, opts.body);
     duoHud.hide();
-    for (const plate of Object.values(H)) plate.hidden = true;
+    soloHud.hide();
+    rivalView.hidden = true;
     pads.hidden = true;
     deal();
     clearControls();
@@ -197,70 +248,57 @@ body.running>:not(#run):not(#gl){display:none!important}
     padIds[padIds.indexOf(e.gamepad.index)] = null;
     pause(true);
   });
-  const NUM = n => Math.round(n).toLocaleString('en-US'), nth = n => ['', '1st', '2nd', '3rd'][n] || n + 'th', s1 = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
-  function finishDuo() {
+  function results() {
     state = 'over';
     quiet();
-    const lines = duo.drivers.map(r => {
-      const result = r.state === 'done' ? 'Finished' : 'Out of time';
-      return r.name + ' · ' + nth(race.place(r)) + ' · ' + result;
-    });
-    const winner = duo.drivers.find(r => race.place(r) === 1);
-    show(winner ? winner.name + ' wins!' : 'Race over', lines,
-      [['Race again', startDuo, 1], ['Race menu', title]]);
-  }
-  function finish() {
-    state = 'over'; quiet(); const r = race.racers[0], place = race.place(r), won = place === 1, q = r.stat, two = race.racers.length < 3, how = r.state === 'done' ? 'You crossed the line.' : won ? 'You outlasted ' + (two ? 'Bo.' : 'everyone.') : 'You ran out of time ' + Math.round(r.end.s / view.path.finish * 100) + '% of the way.';
-    const extra = s1(q.gained);
-    const summary = [how, extra === '0' ? 'Try a close pass to earn extra time.' :
-      `You earned ${extra} extra ${extra === '1' ? 'second' : 'seconds'}.`];
-    summary.push(q.far >= 20 ? `Longest flight: ${Math.round(q.far)} m.` :
-      q.worst ? `Worst crash: ${NUM(q.worst)} damage.` : 'Not a scratch.');
-    show(won ? 'You win!' : r.state === 'done' ? nth(place) : two ? 'Time’s up!' : 'Out! ' + nth(place),
-      summary, [['Play again', start, 1], opts.course === 'full' ?
-        ['Short race', () => start('short')] : ['Full race', () => start('full')], ['Race menu', title]]);
-    if (won) { if (!lastOne) voice('youWin', 6, .2); sound.jingle([72, 76, 79, 84, 88, 91]); } else sound.jingle([67, 64, 60, 55]);
+    pads.hidden = true;
+    soloHud.hide();
+    duoHud.hide();
+    rivalView.hidden = true;
+    const drivers = duo ? duo.drivers : [race.racers[0]];
+    const winner = drivers.find(r => race.place(r) === 1);
+    const heading = winner ? (duo ? winner.name + ' wins!' : 'You win!') :
+      (duo ? 'Race results' : drivers[0].state === 'out' ? 'Time’s up!' : 'Finish!');
+    const actions = duo ? [['Race again', startDuo, 1]] : [
+      ['Play again', start, 1],
+      opts.course === 'full' ? ['Short race', () => start('short')] : ['Full race', () => start('full')]
+    ];
+    show(heading, [], [...actions, ['Race menu', title]]);
+    RunUI.results(screen_, race, drivers);
+    if (!duo) {
+      if (winner) {
+        if (!lastOne) voice('youWin', 6, .2);
+        sound.jingle([72, 76, 79, 84, 88, 91]);
+      } else sound.jingle([67, 64, 60, 55]);
+    }
   }
 
   /* ---------- Display ---------- */
-  let gain = null, loss = null, tellT = 0, beep = 4;
-  const tell = (t, secs = 1, cls = '') => { H.tell.hidden = !t; H.tell.className = 'p ' + cls; H.tell.textContent = t; tellT = secs; };
-  const KIND = { pair: 'Threaded!', oncoming: 'Wrong side!', near: 'Close one', slide: 'Slide', swipe: 'Rubbed', slingshot: 'Slingshot', recovery: 'Saved it', takedown: 'Takedown!', gate: 'Checkpoint' };
-  const won = (s, label) => { if (gain && gain.t > .5) { gain.s += s; gain.label = label; gain.t = 1.6; } else gain = { s, label, t: 1.6 }; };
+  let beep = 4;
+  const tell = (text, seconds = 1, kind = '') => soloHud.note(0, text, race.t + seconds, kind);
   // The rival nearest to you who is still racing
   const rival = () => { const me = race.racers[0]; let b = race.racers[1]; for (const q of race.racers) if (q !== me && (q.state === 'run' || q.state === 'crash') && (b.state === 'out' || b.state === 'done' || Math.abs(q.P.s - me.P.s) < Math.abs(b.P.s - me.P.s))) b = q; return b; };
-  function hud(dt) {
-    const r = race.racers[0], o = rival(), c = r.crash, racing = state === 'race' || state === 'pause'; for (const k in H) if (!['gain', 'loss', 'tell', 'view'].includes(k)) H[k].hidden = !racing; pads.hidden = state !== 'race';
-    const n = Math.ceil(r.clock - 1e-6), cls = 'p' + (r.clock < 3 ? ' last' : r.clock < 10 ? ' low' : '') + (c ? ' held' : ''); if (H.clock.className !== cls) H.clock.className = cls; if (c || loss) H.place.hidden = true; if (c) H.left.hidden = H.mult.hidden = H.speed.hidden = true; set(H.clock, 'span', String(Math.max(0, n)));
-    if (gain && (gain.t -= dt) <= 0) gain = null; H.gain.hidden = !gain || !racing || !!c; if (gain) { set(H.gain, 'span', '+' + s1(gain.s)); set(H.gain, 'small', gain.label); }
-    if (c && (c.paid || c.damage > 0)) loss = { count: !c.paid, label: c.paid ? NUM(c.R * 10) + ' damage' : 'damage', d: c.damage * 10, s: c.price, t: 1.4 }; else if (loss && (loss.t -= dt) <= 0) loss = null;
-    H.loss.hidden = !loss || !racing; if (loss) { H.loss.classList.toggle('count', !!loss.count); set(H.loss, 'small', loss.label || 'damage'); set(H.loss, 'span', loss.count ? NUM(Math.round(loss.d / 50) * 50) : '−' + s1(loss.s)); }
-    set(H.place, 'span', nth(race.place(r))); const d = Math.round(o.P.s - r.P.s); set(H.place, 'small', o.state === 'out' ? (race.racers.length > 2 ? 'Last one running' : o.name + ' is out') : o.state === 'done' ? o.name + ' finished' : Math.abs(d) < 6 ? o.name + ' alongside' : o.name + ' ' + Math.abs(d) + ' m ' + (d > 0 ? 'ahead' : 'behind'));
-    set(H.left, 'span', (Math.max(0, view.path.finish - r.P.s) / 1000).toFixed(1) + ' km'); { const many = race.racers.length > 2, left = race.racers.filter(q => q.state === 'run' || q.state === 'crash').length; H.left.querySelector('small').hidden = H.left.lastChild.hidden = !many; if (many) { set(H.left, 'small', left + ' left'); [...H.left.lastChild.children].forEach((e, i) => e.className = i < r.stage ? 'f' : i === r.stage ? 'f now' : ''); } } set(H.mult, 'span', '×' + (1 + r.chain.n * .2).toFixed(1)); [...H.mult.lastChild.children].forEach((e, i) => e.className = i < r.chain.n ? 'f' : ''); set(H.speed, 'span', String(Math.round(r.P.v * 3.6))); [...H.speed.lastChild.children].forEach((e, i) => e.className = r.boost > (i + .5) / 4 ? 'f' : '');
-    // Leave the clock and steering controls visible throughout the approach.
-    const fade=approach?clamp(1-approach.amount/.34,0,1):1;
-    root.style.setProperty('--race-opacity',String(fade));
-    wordT -= dt; if ((tellT -= dt) <= 0) H.tell.hidden = true; if (!racing) H.tell.hidden = true;
-  }
   // One big word for each big hit. Never two at once
   let wordT = 0; const WORD = { 'loose lamp':'Pop!', 'loose bumper':'Bonk!', sign: 'Splat!', gong: 'Gong!', drum: 'Boom!', truck: 'Splat!', van: 'Clang!', taxi: 'Clang!', weaver: 'Clang!', bus: 'Splat!', cone: 'Splat!', wagon: 'Hay!', duck: 'Duck!', rig: 'Splat!', fence: 'Crash!', 'own kart': 'Oof!', 'own wheel': 'Own wheel!' };
   function word(e) { const rare = e.what === 'loose lamp' || e.what === 'loose bumper' || e.what === 'own wheel' || e.what === 'gong' || e.what === 'drum'; if (e.peak < (rare ? 6 : 10) || wordT > (rare ? .3 : 0)) return; wordT = rare ? .6 : .38; tell(WORD[e.what] || (e.part === 0 ? 'Bonk!' : e.part === 2 ? 'Bump!' : ['Thud!', 'Flop!', 'Whap!'][e.n % 3]), .55, 'word low'); }
   function happen(e) {
     view.event(e); const me = e.id === 0; hear(e, me);
+    soloHud.event(e, race.t);
     if(e.type==='roadHit' && Math.abs(e.s-race.racers[0].P.s)<90){
       play('van',e.hard?.78:.3,.88);
       if(e.hard)tell('Pileup!',.8,'big');
     }
     if(e.type==='pileup' && (e.root===0 || e.on===0 || me)) tell(e.bodyHit?'Body slam!':e.count+'-kart pileup!',1,'big');
     if (!me) return;
-    if (e.type === 'pay') won(e.s, KIND[e.kind]); if (e.type === 'gate') { won(e.s, race.racers.length > 2 ? 'Stage ' + (e.stage + 1) : KIND.gate); if (race.racers.length > 2) tell(view.path.stages[e.stage].name, 2.2); } if (e.type === 'full') tell('Clock full', 1, 'good'); if (e.type === 'saved') tell('Saved!', 1, 'good');
-    if(e.type==='ricochet')tell(e.racer!==undefined?'Double whammy!':'Ricochet!',.7,'big');
-    if (e.type === 'shunt') { gain = null; loss = { s: e.s, t: 1.3, label: 'hard hit' }; }
-    if (e.type === 'lane') tell('Keep right ▶', 2.4);
-    if (e.type === 'wobble') tell(e.dir > 0 ? '◀ Steer left' : 'Steer right ▶', 1.1); if (e.type === 'save') tell('', 0); if (e.type === 'scrape') { tell('', 0); loss = { s: e.s, t: 1.2, label: 'scrape' }; }
-    if (e.type === 'crash') { gain = null; loss = null; tell(opts.body === 'aim' ? '◀ Aim your leap ▶' : '◀ Steer your body ▶', opts.body === 'aim' ? .5 : 1.6, 'low'); }
-    if (e.type === 'hit') word(e); if (e.type === 'price') { const q = race.racers[0].stat; q.worst = Math.max(q.worst || 0, e.damage); if (e.far >= 20) { tell(`Flew ${e.far} m!`, .9, 'word low'); wordT = 1; } } if (e.type === 'payback') { tell('Got ' + race.racers[e.on].name + '!', 1, 'good word low'); wordT = 1; } if (e.type === 'takedown') tell('Takedown!', 1, 'good');
-    if (e.type === 'out') tell('Out of time', 9); if (e.type === 'done') tell('Finish!', 9, 'good');
+    if (e.type === 'gate' && race.racers.length > 2) tell(view.path.stages[e.stage].name, 2.2);
+    if (e.type === 'full') tell('Clock full', 1, 'good');
+    if (e.type === 'saved') tell('Saved!', 1, 'good');
+    if (e.type === 'ricochet') tell(e.racer !== undefined ? 'Double whammy!' : 'Ricochet!', .7, 'big');
+    if (e.type === 'crash') tell(opts.body === 'aim' ? '◀ Aim your leap ▶' : '◀ Steer your body ▶', opts.body === 'aim' ? .5 : 1.6, 'low');
+    if (e.type === 'hit') word(e);
+    if (e.type === 'price' && e.far >= 20) { tell('Flew ' + e.far + ' m!', .9, 'word low'); wordT = 1; }
+    if (e.type === 'payback') { tell('Got ' + race.racers[e.on].name + '!', 1, 'good word low'); wordT = 1; }
+    if (e.type === 'takedown') tell('Takedown!', 1, 'good');
   }
 
   /* ---------- Sound ---------- */
@@ -344,8 +382,8 @@ body.running>:not(#run):not(#gl){display:none!important}
 
   /* ---------- Loop ---------- */
   function layout() {
-    const W = innerWidth, Hh = innerHeight, r = race.racers[0], two = opts.rival && state === 'race' && (r.crash || r.pane > 0); if (r.crash) r.pane = .5; H.view.hidden = !two; if (!two) return [{ id: 0, box: { x: 0, y: 0, w: W, h: Hh, H: Hh } }];
-    const wide = W > Hh, a = Math.round(wide ? W * .58 : Hh * .6), b = wide ? { x: a, y: 0, w: W - a, h: Hh, H: Hh } : { x: 0, y: a, w: W, h: Hh - a, H: Hh }; Object.assign(H.view.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }); set(H.view, 'small', rival().name + ', full speed'); return [{ id: 0, box: wide ? { x: 0, y: 0, w: a, h: Hh, H: Hh } : { x: 0, y: 0, w: W, h: a, H: Hh } }, { id: rival().id, box: b }];
+    const W = innerWidth, Hh = innerHeight, r = race.racers[0], two = opts.rival && state === 'race' && (r.crash || r.pane > 0); if (r.crash) r.pane = .5; rivalView.hidden = !two; if (!two) return [{ id: 0, box: { x: 0, y: 0, w: W, h: Hh, H: Hh } }];
+    const wide = W > Hh, a = Math.round(wide ? W * .58 : Hh * .6), b = wide ? { x: a, y: 0, w: W - a, h: Hh, H: Hh } : { x: 0, y: a, w: W, h: Hh - a, H: Hh }; Object.assign(rivalView.style, { left: b.x + 'px', top: b.y + 'px', width: b.w + 'px', height: b.h + 'px' }); set(rivalView, 'small', rival().name + ', full speed'); return [{ id: 0, box: wide ? { x: 0, y: 0, w: a, h: Hh, H: Hh } : { x: 0, y: 0, w: W, h: a, H: Hh } }, { id: rival().id, box: b }];
   }
   // Keep the last 100 ms of steering and track coordinates at physics frequency.
   const trail=Array.from({length:12},()=>({})); let trailIndex=0,trailCount=0;
@@ -413,10 +451,11 @@ body.running>:not(#run):not(#gl){display:none!important}
         tone(n > 0 ? 440 : 880, n > 0 ? 440 : 880, .15, 'square', .15);
         voice(n > 0 ? 'say' + n : 'sayGo', n > 0 ? 4 : 5);
       }
-      if (duo.complete() && (endT += dt) > 1.2) finishDuo();
+      if (duo.complete() && (endT += dt) > 1.2) results();
     }
     const panes = duo.panes(innerWidth, innerHeight);
-    duoHud.draw(duo, panes, opts.crash);
+    if (state === 'race') duoHud.draw(race, panes, opts.crash);
+    else duoHud.hide();
     hum(dt);
     view.draw(panes, state === 'race' ? dt : 0, time);
   }
@@ -451,12 +490,20 @@ body.running>:not(#run):not(#gl){display:none!important}
       const n = Math.ceil(-race.t); if (n < beep && beep > 0) { beep = n; if (n > 0) { tell(String(n), .9, 'big'); tone(440, 440, .15, 'square', .15); voice('say' + n, 4); } else { tell('GO!', .8, 'big'); tone(880, 880, .4, 'square', .2); voice('sayGo', 5); if (race.racers.length > 2) goAt = 1.2; } }
       if (goAt > 0 && (goAt -= dt) <= 0) voice('stage0', 1);
       if (!lastOne && race.racers.length > 2 && r.state === 'run' && race.racers.every(q => q === r || q.state === 'out')) { lastOne = true; tell('Last one running! You win!', 3, 'good'); voice('lastOne', 6); sound.jingle([67, 72, 76, 79, 84]); }
-      if (r.state === 'out' || r.state === 'done') { endT += dt; if (endT > (r.state === 'out' ? 1.1 : 2)) finish(); }
-    } else if (state === 'over') { for (let i = 0; i < 2; i++) race.step(); race.events.length = 0; }
-    hud(dt); hum(dt); view.draw(layout(), state === 'pause' ? 0 : dt, time);
+      if (r.state === 'out' || r.state === 'done') { endT += dt; if (endT > (r.state === 'out' ? 1.1 : 2)) results(); }
+    }
+    const panes = layout();
+    pads.hidden = state !== 'race';
+    if (state === 'race') {
+      wordT -= dt;
+      const fade = approach ? clamp(1 - approach.amount / .34, 0, 1) : 1;
+      soloHud.draw(race, panes, opts.crash, rival(), fade);
+    } else soloHud.hide();
+    hum(dt);
+    view.draw(panes, state === 'pause' ? 0 : dt, time);
   }
   let replay;
-  function frame(t) { if (replay) return replay(t); const raw = last ? (t - last) / 1000 : .016; last = t; slow += (raw - slow) * .03; if (slow > .024 && slow < .2 && ratio > .8 && t > 6000) { ratio = Math.max(.8, ratio * .85); env.R3.setPixelRatio(ratio); slow = .016; } advance(clamp(raw, 0, .1), t / 1000); }
+  function frame(t) { if (replay) return replay(t); if (['title','setup','help','options','over'].includes(state)) {last = t;return;} const raw = last ? (t - last) / 1000 : .016; last = t; slow += (raw - slow) * .03; if (slow > .024 && slow < .2 && ratio > .8 && t > 6000) { ratio = Math.max(.8, ratio * .85); env.R3.setPixelRatio(ratio); slow = .016; } advance(clamp(raw, 0, .1), t / 1000); }
   function open() { on = true; ratio = env.R3.getPixelRatio(); root.hidden = false; document.body.classList.add('running'); title();
     if (new URLSearchParams(location.search).get('impact') === '1') {
       if(race.racers.length<3) {
