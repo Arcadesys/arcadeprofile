@@ -113,6 +113,9 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 .look-vector h1{color:#ff5a4a;text-shadow:0 0 22px #ff2a1c}
 .look-vector .card,.look-vector .dim{background:#000e}.look-vector .card{box-shadow:0 0 0 2px #ff5a4a}
 .look-vector button{background:#ff5a4a;color:#000}
+#title .foot>.row{background:#081624eb;border-radius:8px;padding:14px}
+#title .foot>.row :is(.rule,.boostrule){color:white}
+#title .foot>.row button:focus-visible{outline:4px solid white;box-shadow:0 0 0 8px #0963b6}
 </style>
 </head>
 <body data-race="run">
@@ -174,10 +177,10 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <script src="run/landing.js?v=pile2"></script>
 <script src="run/view.js?v=bodyhit"></script>
 <script src="run/sounds.js"></script>
-<link rel="stylesheet" href="run/summer.css?v=orbit">
+<link rel="stylesheet" href="run/summer.css?v=demo1">
 <script src="run/aftermath.js?v=bodyhit"></script>
 <script src="run/replay.js?v=bodyhit"></script>
-<script src="run/play.js?v=bodyhit"></script>
+<script src="run/play.js?v=demo1"></script>
 <script>
 {
 'use strict';
@@ -1295,7 +1298,7 @@ size();reset(true);dressHero();loadModels();
 // The new race, at ?race=run or with data-race="run" on the page's body. It has its own world, clock and display, and borrows the builders below
 if(playExtended){
   const F=makeFursona();
-  run=makeRunPlay({T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),
+  run=makeRunPlay({T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),get muted(){return muted},
     names(){const l=[['run0',creator?.current||F.fromSpecies('fox')],...[['wolf','#1fa2ff'],['bunny','#ff6ad5'],['bear','#35c43a'],['tiger','#8a4bff'],['frog','#ff8a1a']].map(([s,kart],i)=>['run'+(i+1),{...F.fromSpecies(s),kart}])];for(const[id,s]of l)if(!ZOO[id])ZOO[id]=F.asHero(s);return l.map(q=>q[0])},
     sound:{init:initAudio,radioOff(){station=3},hit,jingle,get ac(){return AC},get snd(){return snd}}});run.open()}
 // Small hook for checking the game from the console

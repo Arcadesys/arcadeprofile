@@ -74,3 +74,32 @@
 
 /* Clear the orbit without dimming the clock, impact prompts or input targets. */
 #run :is(#rp,#rf,#rm,#rs,#rg), #run #rt:not(.low) {opacity:var(--race-opacity,1)}
+
+/* Keep the race choices together and leave the track visible beside the menu. */
+#run #rx {overscroll-behavior:contain;scroll-padding:14px}
+#run #rx p {max-width:min(23em,100%);text-wrap:pretty}
+#run #rx[data-state="title"] p:last-of-type {
+  font-size:clamp(18px,2.6vh,26px);color:#fff2bd;
+  max-width: min(32em,100%);
+}
+#run #rx .links {margin-top:0}
+#run #rx button {max-width:100%;overflow-wrap:anywhere}
+#run #rx .row:first-of-type button {font-size:clamp(22px,min(3.8vh,3.5vw),40px)}
+@media(max-width:850px),(max-height:540px) {
+  #run #rx {gap:12px;padding: max(16px,3vh) 5vw}
+  #run #rx h2::before {margin-bottom:12px}
+  #run #rx .row {gap:12px;margin-top:0}
+  #run #rx .row:first-of-type button {padding:10px 14px}
+}
+@media(max-width:540px) {
+  #run #rx .row {width:100%}
+  #run #rx .row button {flex:1 1 auto}
+  #run #rx[data-state="title"] .row:first-of-type button {font-size:clamp(18px,5vw,22px);padding:10px 6px}
+  #run #rx .links button:first-child {flex-basis:100%}
+}
+@media(max-height:480px) and (orientation:landscape) {
+  #run #rx {gap:10px;padding:16px 4vw}
+  #run #rx h2 {font-size:36px}
+  #run #rx h2::before {display:none}
+  #run #rx p {font-size:18px;max-width:100%}
+}

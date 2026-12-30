@@ -2,7 +2,8 @@
 window.makeRunPlay = env => {
   'use strict';
   const { sound } = env, clamp = RunRoad.clamp, el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
-  const SAVE = 'time-extended-options', opts = { body: 'aim', rival: false, crash: 'full', shake: true, course: 'full', calm: matchMedia('(prefers-reduced-motion:reduce)').matches };
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const SAVE = 'time-extended-options', opts = { body: 'aim', rival: false, crash: reduced ? 'short' : 'full', shake: !reduced, course: 'full', calm: reduced };
   try { Object.assign(opts, JSON.parse(localStorage.getItem(SAVE)) || {}); } catch { /* no saved options */ }
   const touchy = matchMedia('(pointer:coarse)').matches;
 
@@ -60,7 +61,13 @@ body.running>:not(#run):not(#gl){display:none!important}
   }
   addEventListener('keydown', e => {
     if (replay || !on || e.metaKey || e.ctrlKey || env.busy()) return; e.stopImmediatePropagation(); const inPage = !screen_.hidden;
-    if (e.code === 'KeyM' && !e.repeat) env.mute(); if (e.code === 'KeyV' && !e.repeat) option('rival', !opts.rival);
+    if (e.code === 'KeyM' && !e.repeat) toggleSound();
+    if (e.code === 'KeyV' && !e.repeat) {
+      option('rival', !opts.rival);
+      const button = screen_.querySelector('[data-setting="rival"]');
+      if (button) button.textContent = NAMES.rival();
+    }
+    if (inPage && e.code === 'Escape' && state === 'options') { title(); return; }
     if (inPage) { const l = [...screen_.querySelectorAll('button')], i = l.indexOf(document.activeElement), step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.code]; if (step) { e.preventDefault(); l[(i + step + l.length) % l.length]?.focus(); } if ((e.code === 'Escape' || e.code === 'KeyP') && state === 'pause') pause(false); if (e.code === 'Enter' && i < 0) { e.preventDefault(); l[0]?.click(); } return; }
     if (/Arrow|Space/.test(e.code)) e.preventDefault(); key[e.code] = 1; if (!e.repeat && (e.code === 'KeyP' || e.code === 'Escape')) pause(true);
   }, true);
@@ -70,28 +77,71 @@ body.running>:not(#run):not(#gl){display:none!important}
   /* ---------- Screens ---------- */
   let on = false, state = 'title', view = null, views = {}, race = null, acc = 0, last = 0, seed = 1, endT = 0, told = {}, slow = 0, ratio = 0;
   const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(opts)); } catch { /* private window */ } };
-  const NAMES = { body: () => 'Body: ' + (opts.body === 'aim' ? 'aim the leap' : 'steer all the way'), rival: () => 'Watch rival: ' + (opts.rival ? 'on' : 'off'), crash: () => 'Crash view: ' + opts.crash, shake: () => 'Shake: ' + (opts.shake ? 'on' : 'off'), calm: () => 'Camera tilt: ' + (opts.calm ? 'low' : 'full') };
+  const NAMES = { body: () => opts.body === 'aim' ? 'Aim at launch' : 'Steer in midair', rival: () => 'Watch rival: ' + (opts.rival ? 'on' : 'off'), crash: () => 'Crash view: ' + opts.crash, shake: () => 'Shake: ' + (opts.shake ? 'on' : 'off'), calm: () => 'Camera tilt: ' + (opts.calm ? 'low' : 'full') };
   const NEXT = { body: () => opts.body === 'aim' ? 'steer' : 'aim', rival: () => !opts.rival, crash: () => ({ full: 'short', short: 'off', off: 'full' })[opts.crash], shake: () => !opts.shake, calm: () => !opts.calm };
   function option(k, v) { opts[k] = v; save(); if (view) Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); if (k === 'body' && race) race.racers[0].body = v; }
   function show(title, lines, buttons, keys = []) {
-    screen_.setAttribute('aria-label', title); pads.inert = true;
-    screen_.replaceChildren(el('h2', '', title), ...lines.map(t => el('p', '', t))); const row = el('div', 'row'); for (const [t, fn, go] of buttons) { const b = el('button', go ? 'go' : '', t); b.onclick = fn; row.append(b); } screen_.append(row);
-    if (keys.length) { const r = el('div', 'row'); for (const k of keys) { const b = el('button', '', NAMES[k]()); b.onclick = () => { option(k, NEXT[k]()); b.textContent = NAMES[k](); }; r.append(b); } screen_.append(r); } screen_.hidden = false; screen_.scrollTop = 0; screen_.querySelector('button').focus({ preventScroll: true });
+    screen_.setAttribute('aria-label', title);
+    screen_.dataset.state = state;
+    pads.inert = true;
+    for (const k in hand) hand[k] = 0;
+    for (const button of pads.children) button.classList.remove('on');
+    screen_.replaceChildren(el('h2', '', title), ...lines.map(t => el('p', '', t))); const row = el('div', 'row'); for (const [t, fn, go] of buttons) { const b = el('button', go ? 'go' : '', t); b.onclick = fn; if (fn === toggleSound) b.dataset.sound = ''; row.append(b); } screen_.append(row);
+    if (keys.length) { const r = el('div', 'row'); for (const k of keys) { const b = el('button', '', NAMES[k]()); b.dataset.setting = k; b.onclick = () => { option(k, NEXT[k]()); b.textContent = NAMES[k](); }; r.append(b); } screen_.append(r); } screen_.hidden = false; screen_.scrollTop = 0; screen_.querySelector('button').focus({ preventScroll: true });
   }
   const hide = () => { pads.inert = false; screen_.hidden = true; document.activeElement?.blur(); };
   const ALL = ['body', 'rival', 'crash', 'shake', 'calm'];
-  function title() { state = 'title'; pick(); deal(); show('Fur & Fenders', ['First to the finish, or last one running.', 'Wild driving wins time. Crashes cost it.', touchy ? 'Hold Left or Right. Tap Slide in a bend.' : 'Arrows steer. Space slides. Shift boosts.'], [['Full race', () => start('full'), 1], ['Short race', () => start('short')], ['Multiplayer & classic', () => location.assign('/race?race=classic')], ['Crash viewer', () => location.assign('/race?impact=1')]], ALL); }
+  const soundLabel = () => env.muted ? 'Sound off' : 'Sound on';
+  function toggleSound() {
+    env.mute();
+    song.muted = env.muted;
+    const button = screen_.querySelector('[data-sound]');
+    if (button) button.textContent = soundLabel();
+  }
+  function title() {
+    state = 'title';
+    pick();
+    deal();
+    show('Fur & Fenders', [
+      'Finish first or be the last kart running.',
+      'Near misses and slides buy you time.',
+      touchy ? 'Hold Left or Right to steer. Tap Slide in a turn.' : 'Arrow keys steer. Space slides. Shift boosts. Esc pauses.'
+    ], [['Full race', () => start('full'), 1], ['Short race', () => start('short')]]);
+    const links = el('div', 'row links');
+    for (const [label, action] of [
+      ['Multiplayer & classic', () => location.assign('/race?race=classic')],
+      ['Options', settings],
+      ['Crash viewer', () => location.assign('/race?impact=1')]
+    ]) {
+      const button = el('button', '', label);
+      button.onclick = action;
+      links.append(button);
+    }
+    screen_.append(links);
+  }
+  function settings() {
+    state = 'options';
+    show('Options', ['Choose how the camera moves and how you steer after a crash.'],
+      [['Back to menu', title, 1], [soundLabel(), toggleSound]], ALL);
+  }
   // Each course is built once, the first time it is raced
   function pick() { view = views[opts.course] ||= makeRunView(env, opts.course); Object.assign(view.opts, { calm: opts.calm, shake: opts.shake, crash: opts.crash }); }
   const RIVALS = [['Bo', 'steady'], ['Ana', 'careful'], ['Cy', 'average'], ['Dee', 'brave'], ['Eli', 'wild']].map(([name, bot]) => ({ name, bot }));
   function deal() { approach=null; view.lead=null; trailCount=0; race = RunRace.make({ path: view.path, seed: seed++, racers: [{ name: 'You', body: opts.body }, ...RIVALS.slice(0, opts.course === 'short' ? 1 : 5)] }); lastOne = false; view.load(race, env.names()); acc = 0; endT = 0; told = {}; gain = loss = null; tell(''); beep = 4; }
   let lastOne = false, goAt = 0;
-  function start(course) { sound.init(); if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); } deal(); state = 'race'; for (const k in key) key[k] = 0; tap = 0; hide(); }
-  function pause(v) { if (v && state === 'race') { state = 'pause'; quiet(); show('Paused', [], [['Keep driving', () => pause(false), 1], ['Start again', start], ['Quit', title]], ALL); } else if (!v && state === 'pause') { state = 'race'; hide(); last = 0; } }
+  function start(course) { sound.init(); if (course === 'short' || course === 'full') { opts.course = course; save(); pick(); } deal(); state = 'race'; loadSounds(); for (const k in key) key[k] = 0; tap = 0; hide(); }
+  function pause(v) { if (v && state === 'race') { state = 'pause'; quiet(); show('Paused', [], [['Keep driving', () => pause(false), 1], ['Start again', start], ['Quit', title], [soundLabel(), toggleSound]], ALL); } else if (!v && state === 'pause') { state = 'race'; hide(); last = 0; } }
   const NUM = n => Math.round(n).toLocaleString('en-US'), nth = n => ['', '1st', '2nd', '3rd'][n] || n + 'th', s1 = n => (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, '');
   function finish() {
     state = 'over'; quiet(); const r = race.racers[0], place = race.place(r), won = place === 1, q = r.stat, two = race.racers.length < 3, how = r.state === 'done' ? 'You crossed the line.' : won ? 'You outlasted ' + (two ? 'Bo.' : 'everyone.') : 'You ran out of time ' + Math.round(r.end.s / view.path.finish * 100) + '% of the way.';
-    show(won ? 'You win!' : r.state === 'done' ? nth(place) : 'Out! ' + (two ? '' : nth(place)), [how, `Danger won you ${s1(q.gained)} seconds.`, q.worst ? `Worst crash: ${NUM(q.worst)} damage.${q.far >= 20 ? ` Longest flight: ${Math.round(q.far)} m.` : ' Ouch.'}` : 'Not a scratch.'], [['Play again', start, 1], opts.course === 'full' ? ['Short race', () => start('short')] : ['Full race', () => start('full')]], ['body', 'rival']);
+    const extra = s1(q.gained);
+    const summary = [how, extra === '0' ? 'Try a close pass to earn extra time.' :
+      `You earned ${extra} extra ${extra === '1' ? 'second' : 'seconds'}.`];
+    summary.push(q.far >= 20 ? `Longest flight: ${Math.round(q.far)} m.` :
+      q.worst ? `Worst crash: ${NUM(q.worst)} damage.` : 'Not a scratch.');
+    show(won ? 'You win!' : r.state === 'done' ? nth(place) : two ? 'Time’s up!' : 'Out! ' + nth(place),
+      summary, [['Play again', start, 1], opts.course === 'full' ?
+        ['Short race', () => start('short')] : ['Full race', () => start('full')], ['Race menu', title]]);
     if (won) { if (!lastOne) voice('youWin', 6, .2); sound.jingle([72, 76, 79, 84, 88, 91]); } else sound.jingle([67, 64, 60, 55]);
   }
 
@@ -163,7 +213,7 @@ body.running>:not(#run):not(#gl){display:none!important}
   // Real recordings (run/sounds.js). A little change of pitch, and never the same take twice running, so repeats don't sound copied
   let bank = null; const lastTake = {};
   function loadSounds() {
-    if (bank || !sound.ac || !window.RunSounds) return; bank = {}; song.play().catch(() => {});
+    if (bank || !sound.ac || !window.RunSounds) return; bank = {}; if (!env.muted && state === 'race') song.play().catch(() => {});
     for (const [name, takes] of Object.entries(window.RunSounds)) { bank[name] = []; for (const text of takes) sound.ac.decodeAudioData(Uint8Array.from(atob(text), c => c.charCodeAt(0)).buffer, b => bank[name].push(b), () => {}); }
   }
   function play(name, v, rate = 1, pan = 0, wait = 0) {
@@ -188,7 +238,8 @@ body.running>:not(#run):not(#gl){display:none!important}
   // Music: an ordinary audio element, so it also plays when the game is opened from a file. Where a page may not set the volume (iPhones), it stops for a crash instead
   const song = new Audio('run/music.mp3'); song.loop = true; song.preload = 'auto'; song.volume = .5; const fixed = song.volume !== .5; let loud = .5, ownSong = false; song.addEventListener('playing', () => { if (!ownSong) { ownSong = true; sound.radioOff(); } });
   function music(dt, crash) {
-    if (!ownSong) { if (bank && song.paused && !document.hidden) song.play().catch(() => {}); return; } const off = !sound.snd.master || sound.snd.master.gain.value < .01 || document.hidden || state === 'pause', want = crash ? .03 : talkEnd > sound.ac.currentTime ? .2 : state === 'race' ? .35 : .3;
+    if (state === 'title' || state === 'options' || env.muted) { if (!song.paused) song.pause(); return; }
+    if (!ownSong) { if (bank && song.paused && !document.hidden && state === 'race') song.play().catch(() => {}); return; } const off = !sound.snd.master || sound.snd.master.gain.value < .01 || document.hidden || state === 'pause', want = crash ? .03 : talkEnd > sound.ac.currentTime ? .2 : state === 'race' ? .35 : .3;
     loud += (want - loud) * Math.min(1, dt * (crash ? 25 : 4)); if (off || fixed && crash) { if (!song.paused) song.pause(); } else { if (song.paused) song.play().catch(() => {}); if (!fixed) song.volume = clamp(loud, 0, 1); }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) song.pause(); });
@@ -301,6 +352,6 @@ body.running>:not(#run):not(#gl){display:none!important}
       replay = makeImpactReplay(env, root, view, opts);
       return;
     }
-    setTimeout(() => { sound.init(); loadSounds(); }, 200); /* so the countdown is ready to speak */ }
+  }
   return { open, frame, advance, start, get isOn() { return on; }, get race() { return race; }, set race(r) { race = r; view.load(r, env.names()); acc = 0; }, get view() { return view; }, pick(c) { opts.course = c; title(); }, get state() { return state; }, opts, option, key };
 };
