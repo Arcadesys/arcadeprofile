@@ -142,13 +142,13 @@ window.makeOnline = api => {
   /* ---------- Race ---------- */
   let says = [], sentAt = 0, last = 0;
   function start() {
-    const ids = [...people.values()].filter(p => p.here && !p.busy).map(p => p.id).sort(); if (!host() || ids.length < 2) return; const o = { k: 'start', n: ++count_ * 100 + Math.floor(Math.random() * 100), ids, seed: Math.random() * 2 ** 31 | 0, race: raceId, t0: now() + 4.5 };
+    const ids = [...people.values()].filter(p => p.here && !p.busy).map(p => p.id).sort(); if (!host() || ids.length < 2) return; const o = { k: 'start', n: ++count_ * 100 + Math.floor(Math.random() * 100), ids, seed: Math.random() * 2 ** 31 | 0, race: raceId, stages: api.stages, t0: now() + 4.5 };
     begin(o); say({ ...o, log: api_net().log }); api_net().sent = api_net().log.length; rules.busy = true;
   }
   function begin(o) {
     const order = [id, ...o.ids.filter(n => n !== id)]; race = { n: o.n, ids: o.ids, finals: new Map(), done: false, over: false }; says = []; screen = ''; root.hidden = true; menu.hidden = true; document.activeElement?.blur(); if (look0 === null) look0 = api.kart(); else api.kart(); raceId = o.race; api.setRace(o.race);
     const names = o.ids.map(n => person(n).name); race.cast = new Map(o.ids.map(n => [n, { name: names.filter(q => q === person(n).name).length > 1 ? person(n).name + ' ' + (n + 1) : person(n).name, spec: person(n).spec }])); for (const n of o.ids) person(n).raced = sec() + 6;
-    api.begin({ host: host(), seed: o.seed, t0: o.t0, log: host() ? null : [...o.log || []], now, menu: on => { menu.hidden = on ? !menu.hidden : true; if (!menu.hidden) menu.querySelector('button').focus({ preventScroll: true }); }, say: e => says.push(e), people: order.map(n => ({ n, slot: o.ids.indexOf(n), name: race.cast.get(n).name, far: n !== id, hero: F.asHero(race.cast.get(n).spec || F.fromSpecies('fox')) })) }); note(noted);
+    api.begin({ host: host(), stages: o.stages || 2, seed: o.seed, t0: o.t0, log: host() ? null : [...o.log || []], now, menu: on => { menu.hidden = on ? !menu.hidden : true; if (!menu.hidden) menu.querySelector('button').focus({ preventScroll: true }); }, say: e => says.push(e), people: order.map(n => ({ n, slot: o.ids.indexOf(n), name: race.cast.get(n).name, far: n !== id, hero: F.asHero(race.cast.get(n).spec || F.fromSpecies('fox')) })) }); note(noted);
   }
   function send() { const o = api.tell(); o.k = 'at'; o.n = race.n; o.t = Math.round(now() * 1000) / 1000; if (says.length) { o.e = says; says = []; } say(o); }
   // Runs every frame, and when messages arrive while the page is hidden
@@ -156,7 +156,7 @@ window.makeOnline = api => {
     const t = sec(); seated(); if (wanted && ws?.readyState === 1 && id > 0 && t - pinged > 2) ping(); else if (host() && t - pinged > 20) { pinged = t; say({ k: 'tick' }); }
     if (wanted && ws && id >= 0 && [...people.values()].some(p => p.here && p.id !== id) && t - heardAt > (race ? 3 : 6) && (race || id)) { const w = ws; ws = null; w.close(); dropped(); }
     if (!race) return; if (t - sentAt > EVERY && ws?.readyState === 1) { sentAt = t; send(); }
-    const my = api.seats()[0]; if (my.out && !race.done) { race.done = true; const v = api.standing(); race.mine = { v: v.value, win: !!v.win, dist: v.dist, downs: v.downs, crashes: v.crashes, t: now() }; if (host()) race.finals.set(0, race.mine); if (!race.over) note(v.win ? 'You finished ' + api.nth(v.place) + '. Watching the others.' : 'Out of time. Watching the others.'); }
+    const my = api.seats()[0]; if (my.out && !race.done) { race.done = true; const v = api.standing(); race.mine = { v: v.value, win: !!v.win, dist: v.dist, downs: v.downs, crashes: v.crashes, t: now() }; if (host()) race.finals.set(0, race.mine); }
     if (race.done && id && !race.over && t - (race.told || 0) > 1) { race.told = t; say({ k: 'final', n: race.n, ...race.mine }); }
     for (const q of api.seats()) if (q.far && !q.out && t - person(q.n).raced > SILENT) { q.out = 1; q.hero.visible = false; q.dolls?.clear(); q.gone = true; }
     if (host()) settle(); else if (t - person(0).raced > RETRY + 5) { closed(); }

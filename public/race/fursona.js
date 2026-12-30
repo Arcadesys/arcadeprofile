@@ -151,7 +151,7 @@ window.makeFursona = () => {
         const n = g.index ? g.toNonIndexed() : g.clone(), t = info && g.index ? Array.from(g.index.array, i => info[i]) : null;
         n.applyMatrix4(m ? stack[stack.length - 1].clone().multiply(m) : stack[stack.length - 1]); const a = n.attributes.position, k = a.count, q = new Float32Array(k * 3);
         if (typeof c === 'function') for (let i = 0; i < k; i++) q.set(c(v0.fromBufferAttribute(a, i), t ? t[i] : 0), i * 3); else { const v = Array.isArray(c) ? c : C(c); for (let i = 0; i < k; i++) q.set(v, i * 3); }
-        parts.push([a.array, n.attributes.normal.array, q]); return api;
+        parts.push([a.array, n.attributes.normal.array, q, api.part || 0]); return api;
       },
       ball: (c, p, s, d = 4, r) => api.add(ico(d), c, M(p, r, typeof s === 'number' ? [s, s, s] : s)),
       cone: (c, r, h, p, rot, s, n = 10) => api.add(new T.ConeGeometry(r, h, n), c, M(p, rot, s)),
@@ -173,8 +173,8 @@ window.makeFursona = () => {
       leaf: (c, pts, w, th = .45, up = [0, 0, 1]) => { const f = t => w * Math.pow(Math.sin(PI * (.2 + .8 * t)), .8); return api.tube(c, pts, f, t => f(t) * th, up, 10, 8); },
       geo(g, m) { const n = g.clone().applyMatrix4(m); parts.push([n.attributes.position.array, n.attributes.normal.array, n.attributes.color.array]); return api; },
       done() {
-        let n = 0; for (const p of parts) n += p[0].length; const a = [0, 1, 2].map(() => new Float32Array(n)); let o = 0; for (const p of parts) { p.forEach((v, i) => a[i].set(v, o)); o += p[0].length; }
-        const G = new T.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => G.setAttribute(k, new T.BufferAttribute(a[i], 3))); G.computeBoundingSphere(); return G;
+        let n = 0; for (const p of parts) n += p[0].length; const a = [0, 1, 2].map(() => new Float32Array(n)); let o = 0; for (const p of parts) { p.slice(0, 3).forEach((v, i) => a[i].set(v, o)); o += p[0].length; }
+        const G = new T.BufferGeometry(); ['position', 'normal', 'color'].forEach((k, i) => G.setAttribute(k, new T.BufferAttribute(a[i], 3))); { const t = new Float32Array(n / 3); let j = 0; for (const p of parts) { t.fill(p[3] || 0, j, j + p[0].length / 3); j += p[0].length / 3; } G.setAttribute('part', new T.BufferAttribute(t, 1)); } G.computeBoundingSphere(); return G;
       }
     }; return api;
   }
@@ -248,7 +248,7 @@ window.makeFursona = () => {
       if (s.extra === 'noser') k.ring('#ffc83c', .06, .014, [0, ny - .1, skin(0, ny - .1) - .015], [.2, 0, 0]);
 
       /* Eyes */
-      for (const q of [-1, 1]) {
+      for (const q of [-1, 1]) { k.part = q < 0 ? 1 : 2;
         const iris = q < 0 ? s.eyeL : s.eyeR, e = s.eyes === 'big' ? 1.22 : 1, closed = s.eyes === 'happy' || s.eyes === 'wink' && q > 0;
         k.in(M([q * (visor ? .22 : .255), .595, visor ? -.6 : -.53], [visor ? .22 : .1, -q * .34, 0], [e, e, 1]), () => {
           if (closed) k.ring(visor ? glow(iris) : dark, .11, .026, [0, -.05, -.05], [0, 0, 0], [1, .95, 1], PI);
@@ -269,9 +269,10 @@ window.makeFursona = () => {
         });
       }
 
+      k.part = 0;
       /* Ears */
       const E = { m: 1, s: .75, l: 1.3, xl: 1.65 }[s.earSize], inn = C(s.inner), et = s.earTip;
-      for (const q of [-1, 1]) {
+      for (const q of [-1, 1]) { k.part = q < 0 ? 3 : 4;
         const ear = (pts, w, prof, o = {}) => { const wf = t => w * prof(t) * Math.sqrt(Math.min(1, (t + .03) / .16)); k.tube((p, t) => et === 'all' ? mk : et === 'tip' ? mix(s.face === 'split' && q > 0 ? mk : main, mk, edge(t - (o.tipAt || .58), .05)) : s.face === 'split' && q > 0 ? mk : s.coat !== 'none' && s.coat !== 'back' && s.coat !== 'fade' ? mix(main, mk, coat(p, p.y, false, 0)) : main, pts, wf, t => wf(t) * .34 + .012, o.up || [0, 0, 1], 18, 14); if (!o.plain) { const f = o.front || [0, 0, -(w * .27 + .012)]; k.tube(inn, pts.map((p, i) => { const b = pts[Math.min(i, 1)]; return [lerp(pts[0][0], p[0], .86) + f[0], lerp(pts[0][1], p[1], .86) + f[1] + .02, lerp(pts[0][2], p[2], .86) + f[2]]; }), t => wf(t) * .64, t => wf(t) * .22 + .006, o.up || [0, 0, 1], 14, 10); } };
         const point = t => Math.pow(1 - t, .72), leaf = t => Math.pow(Math.sin(PI * (.14 + .85 * t)), .75), disc = t => Math.sqrt(Math.max(0, 1 - (2 * t - 1) ** 2)), P = (x, y, z) => [q * x, y, z];
         if (s.ears === 'point' || s.ears === 'tuft') { ear([P(.33, .74, .02), P(.4, .82 + .32 * E, .0), P(.45, .82 + .66 * E, .02)], .27 * (E * .6 + .4), point); if (s.ears === 'tuft') for (const a of [0, .1]) k.leaf(mk, [P(.44, .8 + .58 * E, .02), P(.47 + a * .4, .8 + .76 * E, .03), P(.5 + a, .8 + .95 * E, .06)], .05, .7); }
@@ -290,6 +291,7 @@ window.makeFursona = () => {
         if (s.rings !== 'none' && (s.rings !== 'one' || q > 0)) s.rings === 'studs' ? k.ball('#ffc83c', P(.61, .66, -.08), .045, 4) : k.ring('#ffc83c', .085, .017, P(.66, .56, -.04), [0, q * .7, 0]);
       }
 
+      k.part = 0;
       /* Horns */
       const hc = C(s.horn), banded = (p, t) => mix(hc, shade(s.horn, .72), edge(Math.sin(t * 44) - .3, .4));
       for (const q of [-1, 1]) { const P = (x, y, z) => [q * x, y, z], taper = r => t => r * Math.pow(1 - t * .97, .7), hn = s.horns;
@@ -364,7 +366,7 @@ window.makeFursona = () => {
     if (ty === 'horse') for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .1 + (i % 3) * .05; k.leaf(c, [[0, 0, 0], [Math.cos(a) * r * z, .14 * z, .34 * z], [Math.cos(a) * r * 1.5 * z, -.12 * z, (.55 + Math.sin(a) * r) * z], [Math.cos(a) * r * z, -.55 * z, (.5 + Math.sin(a) * r) * z]], .13 * z, .7); }
     if (ty === 'fan') for (let i = -3; i < 4; i++) k.leaf(c, [[0, 0, -.03], [i * .12 * z, .26 * z, (.4 - Math.abs(i) * .02) * z], [i * .25 * z, (.62 - Math.abs(i) * .06) * z, (.72 - Math.abs(i) * .03) * z]], .15 * z, .25);
     if (ty === 'paddle') T_([[0, 0, -.1], [0, .02, .35], [0, .16, .75], [0, .42, 1.05]], t => .29 * z * Math.pow(Math.sin(PI * (.1 + .88 * t)), .6), t => .06 * z);
-    if (ty === 'two' || ty === 'nine') { const n = ty === 'two' ? 2 : 9; for (let i = 0; i < n; i++) { const a = (i - (n - 1) / 2) * (n === 2 ? 1.1 : .3), x = Math.sin(a), y = Math.cos(a); T_([[0, 0, -.05], [x * .3, y * .22, .36], [x * .85, y * .7, .55], [x * 1.12, y * 1.15 + .05, .42 + (i % 2) * .12], [x * 1.1, y * 1.45 + .1, .3 + (i % 2) * .12]], fat(n === 2 ? .27 : .17), undefined, [0, 0, 1], n === 2 ? 30 : 20); } }
+    if (ty === 'two' || ty === 'nine') { const n = ty === 'two' ? 2 : 9; for (let i = 0; i < n; i++) { k.part=5+i; const a = (i - (n - 1) / 2) * (n === 2 ? 1.1 : .3), x = Math.sin(a), y = Math.cos(a); T_([[0, 0, -.05], [x * .3, y * .22, .36], [x * .85, y * .7, .55], [x * 1.12, y * 1.15 + .05, .42 + (i % 2) * .12], [x * 1.1, y * 1.45 + .1, .3 + (i % 2) * .12]], fat(n === 2 ? .27 : .17), undefined, [0, 0, 1], n === 2 ? 30 : 20); } }
     return k.done();
   }
 
