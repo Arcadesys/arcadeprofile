@@ -2,30 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<base href="/race/street-11d82ba/">
-<script>
-  // Static hosting resolves the directory index before conditional rewrites.
-  function openLegacyRace() {
-    const params = new URLSearchParams(location.search);
-    const invite = /^#[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(location.hash);
-    if (invite || params.has('race') || params.has('impact')) {
-      location.replace('/race/extended.html' + location.search + location.hash);
-    }
-  }
-  openLegacyRace();
-  addEventListener('hashchange', openLegacyRace);
-</script>
+<base href="/race/">
 <link rel="canonical" href="https://www.thearcades.me/race">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.thearcades.me/race">
-<meta property="og:title" content="Fur &amp; Fenders">
-<meta property="og:description" content="A free arcade kart racer in your browser. Snake through traffic, slam your rivals and race as your own fursona.">
+<meta property="og:title" content="Time Extended — Fur &amp; Fenders">
+<meta property="og:description" content="Race solo or play two-player split screen against four rivals. Dodge traffic, earn extra time and watch out for wrecked karts.">
 <meta property="og:image" content="https://www.thearcades.me/race/cover.jpg">
-<title>Fur &amp; Fenders</title>
+<title>Time Extended — Fur &amp; Fenders</title>
 <meta name="claude:search" content="Fur &amp; Fenders, also known as Afterglow Run. A 3D arcade kart racing game in the browser: race through five stages against the clock on a road generated as you drive. Drive well and it brings hairpins, rain, traffic and higher scores; struggle and it eases off. Chase camera, traffic and a synth radio. An outrun-style, checkpoint racer. Switch between neon synthwave, cartoon animal karts, red vector line art and the original look. Build your own fursona from 56 species and hundreds of options, then race as it in a kart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="A free arcade kart racer in your browser. Snake through traffic, slam your rivals and race as your own fursona.">
+<meta name="description" content="Race solo or play two-player split screen against four rivals. Dodge traffic, earn extra time and watch out for wrecked karts.">
 <style>
 @font-face{font-family:"Racing Sans One";src:url(vendor/fonts/racing-sans-one-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Saira Semi Condensed";font-weight:500;src:url(vendor/fonts/saira-semi-condensed-500.woff2) format("woff2");font-display:swap}
@@ -80,8 +68,9 @@ h2{font-size:clamp(34px,6vw,60px);line-height:1;margin:0;text-shadow:0 4px 0 #0a
 .card{background:#06294ae0;padding:14px 18px;max-width:640px;justify-self:end;font-size:20px;line-height:1.35}
 .card p{margin:0 0 10px}.card a{color:inherit;font-weight:700;text-underline-offset:4px}.card details p{font-size:18px}summary{font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:4px}summary:focus-visible{outline:3px solid var(--sun);outline-offset:3px}.card p:last-child{margin:0}
 kbd{font:700 14px "Saira Semi Condensed",sans-serif;background:#fff;color:#06294a;padding:1px 7px;border-radius:3px}
-button{font:400 22px "Racing Sans One",Impact,sans-serif;min-height:48px;padding:8px 24px;border:0;border-radius:4px;background:var(--hot);color:#fff;cursor:pointer}
-button.alt{background:#fff;color:#06294a;font-size:17px;min-height:44px}
+button,a.alt{font:400 22px "Racing Sans One",Impact,sans-serif;min-height:48px;padding:8px 24px;border:0;border-radius:4px;background:var(--hot);color:#fff;cursor:pointer}
+a.alt{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.alt,a.alt{background:#fff;color:#06294a;font-size:17px;min-height:44px}
 .foot :is(.sona,.together,.online){font-size:24px;min-height:60px;border:3px solid var(--sun)}
 #oface{float:right;width:clamp(96px,min(26vh,28vw),240px);border-radius:16px;border:4px solid #fff;background:#a9c6ec;margin-left:20px}
 button:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
@@ -125,6 +114,9 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 .look-vector h1{color:#ff5a4a;text-shadow:0 0 22px #ff2a1c}
 .look-vector .card,.look-vector .dim{background:#000e}.look-vector .card{box-shadow:0 0 0 2px #ff5a4a}
 .look-vector button{background:#ff5a4a;color:#000}
+#title .foot>.row{background:#081624eb;border-radius:8px;padding:14px}
+#title .foot>.row :is(.rule,.boostrule){color:white}
+#title .foot>.row :is(button,a):focus-visible{outline:4px solid white;box-shadow:0 0 0 8px #0963b6}
 </style>
 </head>
 <body data-race="run">
@@ -142,7 +134,7 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <section class="screen" id="title">
   <h1>Fur &amp; <br>Fenders</h1>
   <div class="foot">
-    <div class="row"><p class="big rule"></p><p class="boostrule"></p><button class="go" id="start">Start driving</button><button class="alt together">Play together</button><button class="alt online" hidden>Race online</button><button class="alt sona">Your fursona</button><button class="alt race">Race</button><button class="alt boosts">Boost</button><button class="alt radio" id="radio1">Radio</button><button class="alt look">Style</button></div>
+    <div class="row"><p class="big rule"></p><p class="boostrule"></p><button class="go" id="start">Start driving</button><button class="alt together">Play together</button><button class="alt online" hidden>Race online</button><a class="alt" id="extended" href="/race?race=run">Time Extended</a><button class="alt sona">Your fursona</button><button class="alt race">Race</button><button class="alt boosts">Boost</button><button class="alt radio" id="radio1">Radio</button><button class="alt look">Style</button></div>
     <div class="card">
       <p class="taps">The kart drives itself forward. Hold <b>Left</b> or <b>Right</b> to steer.</p>
       <p class="keys"><kbd>↑</kbd> gas &nbsp;<kbd>↓</kbd> brake &nbsp;<kbd>←</kbd> <kbd>→</kbd> steer. WASD and gamepads work too.</p>
@@ -168,20 +160,30 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <script src="vendor/three.min.js"></script>
 <script src="looks.js"></script>
 <script src="ragdoll.js"></script>
-<script src="fursona.js"></script>
+<script src="fursona.js?v=flop"></script>
 <script src="creator.js"></script>
 <script src="bumpers.js"></script>
 <script src="together.js"></script>
 <script src="online.js"></script>
 <script src="run/road.js"></script>
-<script src="run/crash.js"></script>
-<script src="run/race.js"></script>
-<script src="run/panels.js"></script>
-<script src="run/fleet.js"></script>
-<script src="run/streets.js"></script>
-<script src="run/view.js"></script>
+<script src="run/wreck.js?v=roll2"></script>
+<script src="run/crash.js?v=bodyhit"></script>
+<script src="run/traffic-driver.js?v=bodyhit"></script>
+<script src="run/roadwreck.js?v=roll2"></script>
+<script src="run/race.js?v=bodyhit"></script>
+<script src="run/rig.js?v=wreck"></script>
+<script src="run/flop.js?v=air"></script>
+<script src="run/elastic.js?v=wreck"></script>
+<script src="run/impact.js?v=pile2"></script>
+<script src="run/landing.js?v=pile2"></script>
+<script src="run/view.js?v=04854d6"></script>
 <script src="run/sounds.js"></script>
-<script src="run/play.js"></script>
+<link rel="stylesheet" href="run/summer.css?v=04854d6">
+<script src="run/aftermath.js?v=bodyhit"></script>
+<script src="run/replay.js?v=bodyhit"></script>
+<script src="run/duo.js?v=04854d6"></script>
+<script src="run/duo-hud.js?v=04854d6"></script>
+<script src="run/play.js?v=04854d6"></script>
 <script>
 {
 'use strict';
@@ -1281,20 +1283,24 @@ for(const b of document.querySelectorAll('.look'))b.onclick=()=>setLook(looks.ne
 for(const b of document.querySelectorAll('.race'))b.onclick=nextRace;for(const b of document.querySelectorAll('.boosts'))b.onclick=nextBoost;
 {let id=new URLSearchParams(location.search).get('boost');try{id=id||localStorage.getItem('afterglow-boost')}catch{}setBoost(id)}
 {let id=new URLSearchParams(location.search).get('race');try{id=id||localStorage.getItem('afterglow-race')}catch{}setRace(id)}
-size();reset(true);dressHero();const modelsReady=loadModels();
+size();reset(true);dressHero();loadModels();
 // The fursona creator. A saved character drives the kart, so racing from there switches to Wacky Karts
+// Shared links use /race#CODE, including invitations sent before Time Extended.
+ const invited = () => /^#[BCDFGHJKLMNPQRSTVWXZ]{4}$/.test(location.hash);
+ const playExtended = !invited() && (new URLSearchParams(location.search).get('race') || document.body.dataset.race) === 'run' && window.makeRunPlay && window.makeFursona && looks;
+ if(playExtended) addEventListener('hashchange', () => { if(invited()) location.reload(); });
 {const F=window.makeFursona?.(),wear=s=>s?setHero(F.asHero(s)):setHero(ZOO.fox);
  if(F&&window.makeCreator)creator=makeCreator({F,kartOf:s=>{wear(s);return makeKart(HERO)},onRace(s){for(const o of[party,online])if(o?.isOpen){o.made(s);return}wear(s);if(!karting())setLook('kart');start()},onClose(s){for(const o of[party,online])if(o?.isOpen){o.made(s);return}wear(s);draw();document.querySelector('.screen:not([hidden]) .sona')?.focus()}});
  for(const b of document.querySelectorAll('.sona')){b.hidden=!creator;b.onclick=()=>creator.open()}if(creator?.current)wear(creator.current);
  const stop=()=>{sizeSeats(1);cur.dev=cur.ui=null;wear(creator.current);size()};
- if(F&&creator&&window.makeTogether&&looks?.able)party=makeTogether({T,F,creator,online:()=>online?.isOn,cam,seats:()=>seats,seatUp,stop,start,karts:()=>{if(!karting())setLook('kart')},look:setLook,lookNow:()=>looks.now.id,idle(){mode='title';STAGES=5;reset(true)},pause,key,stat,MODES,race:()=>race,setRace,nextBoost,icon:bumpers.icon,watched,cheerFor,boostName:()=>boostBy.name,pts2,nth,secs,of,endedOf,CAM,as,jingle:n=>jingle(n),get mode(){return mode}});
+  if(F&&creator&&window.makeTogether&&looks?.able)party=makeTogether({T,F,creator,online:()=>online?.isOn,cam,seats:()=>seats,seatUp,stop,start,karts:()=>{if(!karting())setLook('kart')},look:setLook,lookNow:()=>looks.now.id,idle(){mode='title';STAGES=5;reset(true)},pause,key,stat,MODES,race:()=>race,setRace,nextBoost,icon:bumpers.icon,watched,cheerFor,boostName:()=>boostBy.name,pts2,nth,secs,of,endedOf,CAM,as,jingle:n=>jingle(n),get mode(){return mode}});
  for(const b of document.querySelectorAll('.together')){b.hidden=!party;b.onclick=()=>party.open()}
- if(party&&window.makeOnline)online=makeOnline({stages:PARTY.stages,F,creator,party,begin,tell,hear,standing:()=>as(seats[0],()=>({...stat(0),out:0})),end(){net=null;$('cheer').hidden=true;document.body.classList.remove('watching');$('hold').textContent='Pause';stop();setLook(online.look0);mode='title';STAGES=5;reset(true)},background,seats:()=>seats,kart(){const l=looks.now.id;if(!karting())setLook('kart');return l},MODES:[DASH,...MODES],race:()=>race,setRace,nextBoost,boostName:()=>boostBy.name,pts2,nth,key,jingle:n=>jingle(n),get racing(){return!!net},get mode(){return mode}});
+ if(party&&window.makeOnline&&!playExtended)online=makeOnline({stages:PARTY.stages,F,creator,party,begin,tell,hear,standing:()=>as(seats[0],()=>({...stat(0),out:0})),end(){net=null;$('cheer').hidden=true;document.body.classList.remove('watching');$('hold').textContent='Pause';stop();setLook(online.look0);mode='title';STAGES=5;reset(true)},background,seats:()=>seats,kart(){const l=looks.now.id;if(!karting())setLook('kart');return l},MODES:[DASH,...MODES],race:()=>race,setRace,nextBoost,boostName:()=>boostBy.name,pts2,nth,key,jingle:n=>jingle(n),get racing(){return!!net},get mode(){return mode}});
  for(const b of document.querySelectorAll('.online'))b.onclick=()=>online.open()}
 // The new race, at ?race=run or with data-race="run" on the page's body. It has its own world, clock and display, and borrows the builders below
-if((new URLSearchParams(location.search).get('race')||document.body.dataset.race)==='run'&&window.makeRunPlay&&window.makeFursona&&looks){
+if(playExtended){
   const F=makeFursona();
-  run=makeRunPlay({fleet:makeFleet({T,fetchModel,partGeo}),modelsReady,PM,scenery:{...G},T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),
+  run=makeRunPlay({T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),get muted(){return muted},
     names(){const l=[['run0',creator?.current||F.fromSpecies('fox')],...[['wolf','#1fa2ff'],['bunny','#ff6ad5'],['bear','#35c43a'],['tiger','#8a4bff'],['frog','#ff8a1a']].map(([s,kart],i)=>['run'+(i+1),{...F.fromSpecies(s),kart}])];for(const[id,s]of l)if(!ZOO[id])ZOO[id]=F.asHero(s);return l.map(q=>q[0])},
     sound:{init:initAudio,radioOff(){station=3},hit,jingle,get ac(){return AC},get snd(){return snd}}});run.open()}
 // Small hook for checking the game from the console

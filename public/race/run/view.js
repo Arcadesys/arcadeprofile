@@ -602,10 +602,20 @@ if(clearance<.095){
   // The cutaway owns its transforms, visibility, sky uniforms and light rig.
   // Reuse immutable track buffer attributes, including the exact banked wall.
   const surroundings=scene.children.filter(o=>o.isMesh || o.isGroup);
-  const localScenery=new T.Group(), stageSky=new T.Mesh(sky.geometry,sky.material.clone());
-  stageSky.frustumCulled=false; stageSky.renderOrder=-10;
-  const nearby=new T.Group(), replicas=new WeakMap();
-  function replica(src) {
+  // Each driver can be in a different cutaway at the same instant. Never reuse
+  // the other driver's transforms, elastic body, deformed panels or frame cache.
+  const layers = [];
+  function impactLayer(id) {
+    if (!layers[id]) {
+      const stageSky = new T.Mesh(sky.geometry, sky.material.clone());
+      stageSky.frustumCulled = false;
+      stageSky.renderOrder = -10;
+      layers[id] = { stageSky, localScenery: new T.Group(), nearby: new T.Group(),
+        replicas: new WeakMap(), render: makeImpactView(T, R3) };
+    }
+    return layers[id];
+  }
+  function clonePart(src, replicas) {
     if(replicas.has(src)) return replicas.get(src);
     let dst;
     if(src.isInstancedMesh) {
@@ -618,14 +628,15 @@ if(clearance<.095){
     if(src.matrixAutoUpdate) src.updateMatrix();
     dst.matrixAutoUpdate=false;dst.matrix.copy(src.matrix);
     dst.receiveShadow=!!src.isMesh;
-    for(const child of src.children) if(child.isMesh || child.isGroup) dst.add(replica(child));
+    for(const child of src.children) if(child.isMesh || child.isGroup) dst.add(clonePart(child, replicas));
     replicas.set(src,dst);
     return dst;
   }
   const bounded=new Set([...land,...patches,...chunks]);
-  let snapshotKey, snapshot, impactDraw;
-  function capture(c) {
-    snapshot?.dent?.g.dispose();
+  function capture(c, layer, driver) {
+    const { localScenery, stageSky, nearby, replicas } = layer;
+    const replica = src => clonePart(src, replicas);
+    layer.snapshot?.dent?.g.dispose();
     let dent;
     const f=put(p,c.s,c.x,0,{}),origin=V(f.x,f.y,f.z);
     const frame=basis(f).setPosition(origin).scale(V(KART,KART,KART)),inverse=frame.clone().invert();
@@ -695,7 +706,8 @@ if(clearance<.095){
       vehicle(car,s,q.x,q.v,0,hit);
       if(q.kind==='rig') nearby.children[nearby.children.length-1].children[0].matrix.makeRotationY(Math.PI);
     }
-    for(const a of actors.slice(1)) {
+    for(const a of actors) {
+      if (a === driver) continue;
       const q=a.r.P;
       if(a.r.crash || Math.abs(q.s-c.s)>100) continue;
       const root=new T.Group(), body=replica(a.k);
@@ -734,20 +746,24 @@ if(clearance<.095){
     preview.entry=lead.amount;
     drawImpact(preview,box,smooth(lead.amount/.21));
   }
-  function drawImpact(c,box,opacity=1) {
-    if(snapshotKey!==c) {snapshot=capture(c);snapshotKey=c;}
-    impactDraw ||= makeImpactView(T,R3);
+  function drawImpact(c,box,opacity=1,driver=actors[0]) {
+    const layer = impactLayer(driver.r.id);
+    if (layer.key !== c) {
+      layer.snapshot = capture(c, layer, driver);
+      layer.key = c;
+    }
+    const { snapshot } = layer;
     const phase=RunLanding.phase(c,opts.crash==="short");
     let exit=null;
     if(!c.previewOnly && phase>.56) {
       const toLocal=snapshot.inverse;
-      actors[0].body.g.updateMatrixWorld(true);
-      exit={phase,parts:actors[0].body.parts,eye:cam.position.clone().applyMatrix4(toLocal),
-        target:actors[0].look.clone().applyMatrix4(toLocal),
+      driver.body.g.updateMatrixWorld(true);
+      exit={phase,parts:driver.body.parts,eye:cam.position.clone().applyMatrix4(toLocal),
+        target:driver.look.clone().applyMatrix4(toLocal),
         up:cam.up.clone().transformDirection(toLocal),fov:cam.fov};
     }
-    impactDraw(actors[0],c,box,opts.shake,opts.calm,snapshot,opacity,
-      c.example?null:entryCamera,exit);
+    layer.render(driver,c,box,opts.shake,opts.calm,snapshot,opacity,
+      c.example || driver.r.id !== 0 ? null : entryCamera,exit);
   }
   function example(kind) {
     const pile=kind==='pile';
@@ -811,7 +827,7 @@ if(clearance<.095){
   }
 
   const opts = { calm: false, shake: true, crash: 'full' };
-  let shake = 0;
+
   const inv = new T.Matrix4();
   function aim(A, dt, box) {
     if(box.drivers||box.slam){
@@ -914,7 +930,8 @@ if(clearance<.095){
       at(p, f.s, F); { const up = clamp((f.y - 2) / 6, 0, 1); put(p, Math.max(1, f.s - 5 - up * 1.6), clamp(f.x + side * (3.1 - up), -F.hw, F.hw), Math.max(1.3, f.y * (.5 + up * .32) + 1.5), F); } e3.set(F.x, F.y, F.z); e1.lerp(e3, m); put(p, f.s + .3, f.x, f.y + .15, F); e3.set(F.x, F.y, F.z); e2.lerp(e3, m); A.punch *= Math.exp(-dt * 7); fov = lerp(fov, 52 - A.punch * (opts.calm ? 0 : 9), m);
     }
     if (!A.look.lengthSq()) A.look.copy(e2); const lag = A.mix > 0 ? 1 : Math.min(1, dt * 16); A.look.lerp(e2, lag); A.up.lerp(u1, c?.example?1:Math.min(1, dt * 5)).normalize();
-    const tall = box.w / box.h < 1 ? 14 : 0; A.fov = lerp(A.fov, fov + tall, c?.example?1:Math.min(1, dt * 8)); cam.position.copy(e1); if (k && shake > .01 && A.r === actors[0].r) { cam.position.x += Math.sin(shake * 91) * shake * .22; cam.position.y += Math.cos(shake * 73) * shake * .22; }
+    const shake = A.shake || 0;
+    const tall = box.w / box.h < 1 ? 14 : 0; A.fov = lerp(A.fov, fov + tall, c?.example?1:Math.min(1, dt * 8)); cam.position.copy(e1); if (k && shake > .01) { cam.position.x += Math.sin(shake * 91) * shake * .22; cam.position.y += Math.cos(shake * 73) * shake * .22; }
     cam.up.copy(A.up); cam.lookAt(A.look); cam.fov = A.fov; cam.aspect = box.w / box.h; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
   }
 
@@ -929,23 +946,27 @@ if(clearance<.095){
     set lead(value) { lead=value; }, get lead() {return lead;}, get actors() { return actors; }, get looks() { return looks; },
     load(r, names) {
       driverNames=names;
+      for (const layer of layers) if (layer) {
+        layer.snapshot?.dent?.g.dispose();
+        layer.key = layer.snapshot = null;
+      }
       for(const b of occupants.values())b.forget();
       occupants.clear();
 
-      for(const g of remnants)if(g)scene.remove(g);remnants.length=0;entryCamera=null; lead=null; for (const a of actors) a.forget(); for (const c of cars) {c.userData.dent?.g.dispose();c.userData.bodyDent?.g.dispose();c.userData.skin?.g.dispose();scene.remove(c);} race = r; actors = r.racers.map((q, i) => makeActor(q, names[i])); cars = r.cars.map(makeCar); shake = 0; for (const q of part) q.l = 0; },
+      for(const g of remnants)if(g)scene.remove(g);remnants.length=0;entryCamera=null; lead=null; for (const a of actors) a.forget(); for (const c of cars) {c.userData.dent?.g.dispose();c.userData.bodyDent?.g.dispose();c.userData.skin?.g.dispose();scene.remove(c);} race = r; actors = r.racers.map((q, i) => makeActor(q, names[i])); cars = r.cars.map(makeCar); for (const q of part) q.l = 0; },
     // What just happened, as light and dust
     event(e) {
-      const A = actors[e.id]; if (!A) return; const me = e.id === 0;
-      if (e.type === 'rub' || e.type === 'knock') { puff(spot(A, e.side), e.type === 'knock' ? 12 : 5, .5, 9, .4, .28, 0, [1, .85, .3], 1, 14); A.squash = Math.max(A.squash, e.type === 'knock' ? .8 : .35); if (me) shake = Math.max(shake, e.type === 'knock' ? .5 : .15); }
-      if (e.type === 'bang') { A.squash = 1; puff(spot(A), 10, .8, 8, .5, .9, 2, [1, 1, 1], .8); if (me) shake = .8; }
-      if (e.type === 'crash') { A.body.ripple.value.set(0,0); A.printed = null; puff(spot(A), 26, 1, 14, .6, .4, 0, [1, .8, .2], 1, 14); puff(spot(A), 8, 1.8, 7, .5, 1, 3, [.95, .95, 1], .3); if (me) shake = 1.2; }
+      const A = actors[e.id]; if (!A) return; let shake = A.shake || 0;
+      if (e.type === 'rub' || e.type === 'knock') { puff(spot(A, e.side), e.type === 'knock' ? 12 : 5, .5, 9, .4, .28, 0, [1, .85, .3], 1, 14); A.squash = Math.max(A.squash, e.type === 'knock' ? .8 : .35); shake = Math.max(shake, e.type === 'knock' ? .5 : .15); }
+      if (e.type === 'bang') { A.squash = 1; puff(spot(A), 10, .8, 8, .5, .9, 2, [1, 1, 1], .8); shake = .8; }
+      if (e.type === 'crash') { A.body.ripple.value.set(0,0); A.printed = null; puff(spot(A), 26, 1, 14, .6, .4, 0, [1, .8, .2], 1, 14); puff(spot(A), 8, 1.8, 7, .5, 1, 3, [.95, .95, 1], .3); shake = 1.2; }
       if (e.type === 'hit') {
         const c = A.r.crash, b = c?.sc?.boxes[e.box], hard = clamp(e.peak / 22, 0, 1); A.body.ripple.value.set(0,hard*.24); A.shut = Math.max(A.shut, .5 + hard * .5); A.punch = Math.max(A.punch, hard);
         if (A.wheel.on < 0 && e.peak > 8 && e.what !== 'own kart' && c?.rec) { const f = frameOf(c), s0 = race.base(c); toss(A, A.wheel, s0 + f[23], c.x + f[21], Math.max(.4, f[22]), c.v * .4, (Math.random() - .5) * 8, 9); }
         if (b && b.car !== undefined && e.peak > 6) { const u = cars[b.car].userData; u.rock = Math.min(.3, u.rock + .06 + hard * .2); u.vy = Math.max(u.vy, 2 + hard * 4); }
         if (b && e.peak > 7 && (b.board !== undefined || b.car !== undefined) && !A.printed?.has(e.box)) { (A.printed ||= new Set()).add(e.box); print(A, b, frameOf(c), c.T || 0); }
         if (e.what === 'gong' || e.what === 'drum') puff(spot(A), 22, .6, 13, .5, .5, 0, [1, .8, .1], 1, 4);
-        puff(spot(A), Math.min(10, 3 + e.peak * .3 | 0), .4, 7, .35, .45, .6, [1, .95, .5], 1, 6); if (me) shake = Math.max(shake, Math.min(.9, e.peak * .03)); }
+        puff(spot(A), Math.min(10, 3 + e.peak * .3 | 0), .4, 7, .35, .45, .6, [1, .95, .5], 1, 6); shake = Math.max(shake, Math.min(.9, e.peak * .03)); }
       if(e.type==='roadHit'){
         const u=cars[e.car].userData;u.rock=e.hard?.24:.08;u.vy=e.hard?0:.85;
         put(p,e.s,e.x,.65,F);
@@ -960,20 +981,30 @@ if(clearance<.095){
         const rival=actors[e.racer];
         if(rival){rival.squash=.8;puff(spot(rival),12,1,6,.4,.45,.2,[1,.8,.3],1,8)}
       }
-      if (e.type === 'shunt') { A.drop = .34; puff(spot(A), 16, .8, 10, .5, .4, 0, [1, .8, .2], 1, 10); if (me) shake = 1; }
+      if (e.type === 'shunt') { A.drop = .34; puff(spot(A), 16, .8, 10, .5, .4, 0, [1, .8, .2], 1, 10); shake = 1; }
       if (e.type === 'back') A.drop = 1; if (e.type === 'back') puff(spot(A), 14, 1.5, 6, .4, .8, 2, [.6, 1, .8], .8);
+      A.shake = shake;
     },
     // panes: [{ id, box }] with boxes in page pixels
     draw(panes, dt, time) {
-      shake *= Math.exp(-dt * 6); U.time.value = time;
-      for (const A of actors) { poseActor(A, dt, time); const P = A.r.P; if (P.drift && dt > 0 && Math.random() < dt * 60) for (const q of [-1, 1]) puff(spot(A, q * 1.1), 1, .2, 2, .6, .5, 2.4, [.95, .95, 1], .55); if (A.r.boosting && dt > 0 && Math.random() < dt * 90) { put(p, P.s - 1.6, P.x, .5, F); puff({ x: F.x, y: F.y, z: F.z }, 2, .5, 2, .16, .6, 1.5, [.5, .85, 1], .95); } }
+      U.time.value = time;
+      for (const A of actors) { A.shake = (A.shake || 0) * Math.exp(-dt * 6); poseActor(A, dt, time); const P = A.r.P; if (P.drift && dt > 0 && Math.random() < dt * 60) for (const q of [-1, 1]) puff(spot(A, q * 1.1), 1, .2, 2, .6, .5, 2.4, [.95, .95, 1], .55); if (A.r.boosting && dt > 0 && Math.random() < dt * 90) { put(p, P.s - 1.6, P.x, .5, F); puff({ x: F.x, y: F.y, z: F.z }, 2, .5, 2, .16, .6, 1.5, [.5, .85, 1], .95); } }
       // A streak behind a driver in the air
       if (dt > 0) for (const A of actors) if (A.r.crash && A.at && A.at.y > 1.6 && !A.r.crash.paid) { put(p, A.at.s, A.at.x, A.at.y, F); puff({ x: F.x, y: F.y, z: F.z }, 1, .15, .4, .55, .7, 0, [1, 1, 1], .6); }
       motes(dt);
-      for (const { id, box } of panes) {
-        const A = actors[id], c = A.r.crash;
+      // Culling in one pane must never hide a distant player in the next.
+      for (const a of actors) a.inWorld = a.g.visible;
+      const multi = panes.length > 1;
+      if (multi) R3.setScissorTest(true);
+      for (const { id, box, split, shot } of panes) {
+        if (multi) {
+          R3.setViewport(box.x, box.H - box.y - box.h, box.w, box.h);
+          R3.setScissor(box.x, box.H - box.y - box.h, box.w, box.h);
+          for (const a of actors) a.g.visible = a.inWorld;
+        }
+        const A = actors[id], c = split ? shot : A.r.crash;
         const phase=c?RunLanding.phase(c,opts.crash==='short'):1;
-        const active=!box.roadside && id===0 && c && c.w.kind!=='debris' && (c.example||opts.crash!=='off') && phase<1;
+        const active=!box.roadside && (split || id===0) && c && (split || c.w.kind!=='debris') && (c.example||opts.crash!=='off') && phase<1;
         const opacity=active?smooth((1-phase)/.066):0;
         // Keep following the live ragdoll offscreen during the breakdown.
         // Once the preview is opaque, only one scene needs a full render.
@@ -984,7 +1015,7 @@ if(clearance<.095){
         }
         if (active && opacity>=.999) {
           aim(A,dt,box);
-          drawImpact(c,box);
+          drawImpact(c,box,1,A);
           continue;
         }
         if (panes.length === 1) R3.setViewport(box.x, box.H-box.y-box.h, box.w, box.h);
@@ -997,9 +1028,13 @@ if(clearance<.095){
         if (!box.roadside && A.at && A.mix > .5) cars.forEach((g, i) => { if (!g.visible) return; const q = race.cars[i]; inv.copy(g.matrix).invert(); a1.copy(cam.position).applyMatrix4(inv); a2.copy(e2).applyMatrix4(inv); for (let k = 0; k < 9; k++) { a3.lerpVectors(a1, a2, k * .1); if (Math.abs(a3.x) < q.w / 2 && Math.abs(a3.z) < q.l / 2 && a3.y > 0 && a3.y < q.h) { g.visible = false; return; } } });
         for (const o of actors) if (o !== A && !o.r.crash) { const d = o.r.P.s - A.r.P.s, near = o.g.position.distanceTo(cam.position) < 4.2 || !A.r.crash && d < -1.8 && d > -11 && Math.abs(o.r.P.x - A.r.P.x) < 2.6; o.k.visible = !near; }
         dots.material.uniforms.h.value = box.h * R3.getPixelRatio() * .9; sky.position.copy(cam.position); hemi.color.set('#c6dfff'); hemi.groundColor.set('#786c62'); looks?.light(); if (looks) looks.draw(undefined, panes.length > 1 || c?.example || box.roadside ? box : undefined); else R3.render(scene, cam); for (const o of actors) o.k.visible = true;
-        if(active) drawImpact(c,box,opacity);
+        if(active) drawImpact(c,box,opacity,A);
         else if(id===0 && !c && lead && opts.crash!=='off') approachShot(A,box);
         else if(id===0 && !c) entryCamera=null;
+      }
+      if (multi) {
+        R3.setScissorTest(false);
+        R3.setViewport(0, 0, innerWidth, innerHeight);
       }
     }
   };
