@@ -4,7 +4,7 @@ import path from 'node:path';
 import test from 'node:test';
 
 const directory = path.join(process.cwd(), 'public/race');
-const html = readFileSync(path.join(directory, 'index.html'), 'utf8');
+const html = readFileSync(path.join(directory, 'extended.html'), 'utf8');
 
 test('the racing game ships every file it loads', () => {
   const files = [
@@ -21,7 +21,7 @@ test('the racing game ships every file it loads', () => {
   }
 });
 
-test('the racing game works at /race and names its own address', () => {
+test('Time Extended loads assets from /race and names its canonical address', () => {
   assert.ok(html.includes('<base href="/race/">'), 'files would load from the wrong folder');
   assert.ok(html.includes('<link rel="canonical" href="https://www.thearcades.me/race">'));
 });
@@ -40,10 +40,10 @@ test('Classic links back to Time Extended before game scripts load', () => {
 });
 
 test('Fur & Fenders loads the isolated street build with both previous modes available', () => {
-  const street = readFileSync(path.join(directory, 'street.html'), 'utf8');
+  const street = readFileSync(path.join(directory, 'index.html'), 'utf8');
   const folder = 'street-11d82ba';
   assert.ok(street.includes(`<base href="/race/${folder}/">`));
-  assert.ok(street.includes('openClassicInvite()'));
+  assert.ok(street.includes('openLegacyRace()'));
   assert.ok(street.includes('src="run/panels.js"'));
   for (const [, src] of street.matchAll(/<script[^>]+src="([^"]+)"/g)) {
     assert.ok(existsSync(path.join(directory, folder, src)), src);
