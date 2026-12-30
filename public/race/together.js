@@ -57,8 +57,9 @@ body:has(.dim:not([hidden])) .pane,.pane[hidden]{display:none}.pane div{position
 .pane .id i,.board i{font-style:normal;background:var(--c);color:#14081f;text-shadow:none;border:3px solid #14081f;border-radius:.2em;padding:0 .3em}
 .pane .bo{right:2.5%;bottom:2.5%;width:42%;text-align:right;font-size:calc(5*var(--u))}.pane .bo u{display:block;margin-top:.15em;height:calc(4*var(--u));border:3px solid #fff;background:#14081f;box-shadow:0 0 0 2px #14081f}.pane .bo u s{display:block;height:100%;background:#4fc4ff}
 .pane .bo.full u s{background:#ffe11a}
+.pane .bu{left:2.5%;bottom:calc(4% + 15*var(--u));width:calc(15*var(--u));text-align:center;font-size:calc(5.5*var(--u));line-height:1}.pane .bu svg{display:block;width:100%}
 .pane [data-h=drift]{left:3%;right:3%;bottom:calc(4% + 11*var(--u));text-align:center;font-size:calc(5.6*var(--u));color:#ffe11a;white-space:pre-wrap;opacity:0}.pane [data-h=drift].on{opacity:1}
-.pane .done{inset:0;margin:auto;width:fit-content;height:fit-content;max-width:92%;background:#14081f;border:6px solid var(--c);border-radius:16px;padding:.3em .6em;text-align:center;font-size:calc(10*var(--u));line-height:1.05;text-shadow:none}.pane .done small{display:block;font-size:.5em}
+.pane .done.cheer{--k:calc(1.05*var(--u));top:14%}.pane .done.cheer strong{font-size:calc(24*var(--k))}.pane .cheer[hidden]{display:none}
 .pane [hidden]{display:none}
 .board{background:#14081f;padding:3%;display:flex;flex-direction:column;justify-content:center;gap:4%}.board p{margin:0;font-size:calc(9*var(--u));display:flex;gap:.4em;white-space:nowrap}
 .split{position:fixed;background:#14081f;pointer-events:none}
@@ -122,8 +123,8 @@ body:has(.dim:not([hidden])) .pane,.pane[hidden]{display:none}.pane div{position
   function pane(i, name) {
     const box = el('div', 'pane'), q = {}, add = (n, cls) => { const e = q[n] = el('div', cls); box.append(e); return e; }; box.style.setProperty('--c', COLOR[i]);
     add('place', 'pl num'); add('clock', 'ck num'); add('value', 'vl'); add('note', 'nt num'); for (const h of ['delta', 'pop', 'drift']) add(h, 'num').dataset.h = h;
-    const id = add('id', 'id'); id.append(el('i', 'num', i + 1), el('span', '', name)); const bo = add('boost', 'bo'), u = el('u'); q.label = el('span'); q.fill = el('s'); u.append(q.fill); bo.append(q.label, u);
-    const done = add('done', 'done num'); done.hidden = true; q.doneText = el('span'); done.append(q.doneText, el('small', '', 'Watching the leader')); document.body.append(box); return { box, q };
+    q.bumpers = api.icon(add('bump', 'bu')); const id = add('id', 'id'); id.append(el('i', 'num', i + 1), el('span', '', name)); const bo = add('boost', 'bo'), u = el('u'); q.label = el('span'); q.fill = el('s'); u.append(q.fill); bo.append(q.label, u);
+    const done = add('done', 'done num'); done.hidden = true; done.className = 'done cheer'; done.append(el('span'), el('b', 'num'), el('strong', 'num')); document.body.append(box); return { box, q };
   }
   const plateTex = (i, round) => { const c = el('canvas'); c.width = c.height = 256; const x = c.getContext('2d'); if (round) { x.beginPath(); x.moveTo(90, 190); x.lineTo(166, 190); x.lineTo(128, 250); x.closePath(); x.lineJoin = 'round'; x.lineWidth = 20; x.strokeStyle = '#000'; x.stroke(); x.fillStyle = COLOR[i]; x.fill(); x.beginPath(); x.arc(128, 104, 92, 0, 7); x.fillStyle = COLOR[i]; x.fill(); x.lineWidth = 16; x.stroke(); } else { x.fillStyle = '#000'; x.fillRect(0, 0, 256, 256); x.fillStyle = COLOR[i]; x.fillRect(12, 26, 232, 204); } x.fillStyle = '#000'; x.font = '900 ' + (round ? 160 : 210) + 'px system-ui,Arial,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(i + 1, 128, round ? 112 : 138); return new T.CanvasTexture(c); };
   const drop = s => { if (s.badge) { s.badge.parent?.remove(s.badge); s.badge = null; } };
@@ -148,8 +149,8 @@ body:has(.dim:not([hidden])) .pane,.pane[hidden]{display:none}.pane div{position
       const v = api.as(s, () => api.stat(dt)), { q } = panes[s.i], race = api.race(); l.push({ i: s.i, v, name: s.name });
       set(q.place, api.nth(v.place)); set(q.clock, String(Math.ceil(v.clock))); q.clock.classList.toggle('low', v.clock < 10 && !v.ended); set(q.value, race.id === 'dash' ? '' : race.label + ' ' + api.pts2(v.value)); set(q.note, v.note);
       set(q.label, v.label); q.fill.style.width = v.boost * 100 + '%'; q.boost.classList.toggle('full', v.boost >= 1);
-      if (v.out && q.done.hidden) { q.done.hidden = false; set(q.doneText, v.win ? 'Finished ' + api.nth(v.place) : 'Out of time'); }
-      for (const n of ['boost', 'value', 'clock', 'note', 'drift', 'pop', 'delta']) q[n].hidden = !!v.out;
+      if (v.out) { const w = api.watched(); q.done.hidden = false; api.cheerFor(q.done, w, w ? (v.win ? 'You made it! Cheer for' : 'You are out. Cheer for') : ''); }
+      q.bumpers(v.bumpers); for (const n of ['boost', 'bump', 'value', 'clock', 'note', 'drift', 'pop', 'delta']) q[n].hidden = !!v.out;
       if (!v.fall) q.drift.hidden = true; // slide and slipstream read-outs would sit on top of the kart, so only the crash tips stay
     }
     if (board) { l.sort((a, b) => a.v.place - b.v.place); l.forEach((o, i) => { const e = board.children[i], t = api.nth(o.v.place) + '|' + o.name + o.i; if (e.dataset.t === t) return; e.dataset.t = t; e.textContent = ''; e.style.setProperty('--c', COLOR[o.i]); e.append(el('span', '', api.nth(o.v.place)), el('i', '', o.i + 1), el('span', '', o.name)); }); }

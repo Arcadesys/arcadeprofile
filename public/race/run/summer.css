@@ -1,0 +1,105 @@
+/* Summer circuit — clear the centre of the road and keep controls opaque. */
+#run #rx {
+  align-items:flex-start; text-align:left; gap:clamp(10px,1.9vh,22px);
+  padding:5vh 5.5vw;
+  background:linear-gradient(100deg,#080f17 2%,#08121bee 32%,#07101bcc 51%,#0c172211 84%);
+}
+#run #rx h2 {
+  font:italic 1000 clamp(38px,min(7.7vw,12vh),130px)/.98 "Arial Black",Arial,sans-serif;
+  text-transform:uppercase; letter-spacing:-.065em; color:white;
+  text-shadow:3px 4px 0 #070d14; padding-right:.15em;
+}
+#run #rx h2::before {
+  content:"TIME EXTENDED";display:block;width:fit-content;
+  background:repeating-linear-gradient(115deg,#ffbd26 0 8px,transparent 8px 12px) right center/48px 100% no-repeat,linear-gradient(#ffbd26,#ffbd26) left center/calc(100% - 48px) 100% no-repeat;
+  padding:6px 68px 6px 12px;margin-bottom:1em;
+  color:#07121a;text-shadow:none;font:bold italic clamp(17px,2.2vh,28px)/1 Arial,sans-serif;letter-spacing:.12em;
+}
+#run #rx p {font:700 clamp(19px,min(2.5vw,3.6vh),38px)/1.2 Arial,sans-serif;text-shadow:1px 2px 4px black}
+#run #rx .row{justify-content:flex-start;gap:13px;max-width:min(650px,65vw);margin-top:1.3vh}
+#run #rx button {
+  min-height:48px; padding:.55em .85em; font:800 clamp(18px,2.5vh,28px)/1.12 Arial,sans-serif;
+  background:#101e2b;color:white;border:2px solid #e4eef7;border-radius:3px;
+}
+#run #rx .row:first-of-type button{font:bold italic clamp(23px,4.3vh,50px)/1 Arial,sans-serif;text-transform:uppercase}
+#run #rx button.go,#run #rx button:hover{background:#ffbe24;color:#080f17;border-color:#ffbe24}
+#run #rx button:focus-visible{outline:4px solid white;outline-offset:3px;box-shadow:0 0 0 9px #066ebe}
+#run .p:not(#rv){border-radius:2px;background:#07111bf5;box-shadow:0 4px 0 #0006}
+#run #rc:not(.low):not(.last){border-color:#07111b;border-bottom:5px solid #ffbd26}
+#run #rc.low,#run #rc.last,#run #rl:not(.count){background:#a60018}
+#run #rp,#run #rm{color:#ffc443;border-left:6px solid #ffc443}
+#run #rf,#run #rs{border-right:6px solid white}
+#run #rc.held{font-size:calc(9*var(--h));left:2%;transform:none}
+#run #rc.held i b{height:calc(7*var(--h))}
+@media(max-width:850px),(max-height:540px){
+  #run #rx{background:linear-gradient(100deg,#050f1af5,#07131ec9);padding:4vh 5vw}
+  #run #rx .row{max-width:100%}
+  #run #rx h2{font-size:clamp(32px,8.6vw,64px)}
+}
+#run #rc.held ~ #rl{right:2%;left:auto;top:2%;transform:none;font-size:calc(8*var(--h))}
+#run #rc.held ~ #rl small{font-size:calc(4.8*var(--h))}
+#run:not(.touch) #rt.low{bottom:calc(23*var(--h));font-size:calc(7.6*var(--h))}
+#run:not(.touch) #rc.held ~ #rt.low{bottom:3%}
+#run #rt{max-width:90vw;white-space:normal;overflow-wrap:anywhere;width:max-content}
+#run #rs span::after{content:" km/h";font:700 max(16px,calc(3.4*var(--h))) Arial,sans-serif}
+@media(max-aspect-ratio:1/1){
+  #run #rp small{max-width:29vw;white-space:normal}
+  #run #rc.held ~ #rl{max-width:55vw}
+}
+
+#replay {
+  position:absolute;inset:auto 0 0;display:flex;align-items:center;gap:16px;
+  padding:12px 3vw max(12px,env(safe-area-inset-bottom));background:#07111b;
+  color:white;pointer-events:auto;font:bold clamp(18px,2vw,24px)/1.15 Arial,sans-serif;
+}
+#replay :is(button,a,select) {
+  font:inherit;color:white;background:#13273b;border:2px solid #eef5ff;border-radius:4px;
+  padding:8px 14px;min-height:50px;display:inline-flex;align-items:center;text-decoration:none;
+}
+#replay button{background:#ffbf21;color:#08121c;border-color:#ffbf21;min-width:105px;justify-content:center}
+#replay label{display:flex;gap:8px;align-items:center;flex:1;min-width:0}
+#replay output{font-variant-numeric:tabular-nums;min-width:3ch}
+#replay input{min-width:0;width:100%;height:44px;accent-color:#ffc22a;cursor:pointer}
+#replay :focus-visible{outline:4px solid #75e6ff;outline-offset:4px}
+@media(max-width:750px){
+  #replay{display:grid;grid-template-columns:auto 1fr auto;gap:8px;padding:10px}
+  #replay label{grid-area:1/1/2/4}
+  #replay :is(button,a,select){min-width:0;padding:5px;justify-content:center}
+}
+@media(max-width:360px){
+  #replay{grid-template-columns:1fr 1fr}
+  #replay label,#replay select{grid-column:1/-1}
+  #replay select{grid-row:2}
+}
+
+/* Clear the orbit without dimming the clock, impact prompts or input targets. */
+#run :is(#rp,#rf,#rm,#rs,#rg), #run #rt:not(.low) {opacity:var(--race-opacity,1)}
+
+/* Keep the race choices together and leave the track visible beside the menu. */
+#run #rx {overscroll-behavior:contain;scroll-padding:14px}
+#run #rx p {max-width:min(23em,100%);text-wrap:pretty}
+#run #rx[data-state="title"] p:last-of-type {
+  font-size:clamp(18px,2.6vh,26px);color:#fff2bd;
+  max-width: min(32em,100%);
+}
+#run #rx .links {margin-top:0}
+#run #rx button {max-width:100%;overflow-wrap:anywhere}
+#run #rx .row:first-of-type button {font-size:clamp(22px,min(3.8vh,3.5vw),40px)}
+@media(max-width:850px),(max-height:540px) {
+  #run #rx {gap:12px;padding: max(16px,3vh) 5vw}
+  #run #rx h2::before {margin-bottom:12px}
+  #run #rx .row {gap:12px;margin-top:0}
+  #run #rx .row:first-of-type button {padding:10px 14px}
+}
+@media(max-width:540px) {
+  #run #rx .row {width:100%}
+  #run #rx .row button {flex:1 1 auto}
+  #run #rx[data-state="title"] .row:first-of-type button {font-size:clamp(18px,5vw,22px);padding:10px 6px}
+  #run #rx .links button:first-child {flex-basis:100%}
+}
+@media(max-height:480px) and (orientation:landscape) {
+  #run #rx {gap:10px;padding:16px 4vw}
+  #run #rx h2 {font-size:36px}
+  #run #rx h2::before {display:none}
+  #run #rx p {font-size:18px;max-width:100%}
+}

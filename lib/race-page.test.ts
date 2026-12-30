@@ -13,10 +13,24 @@ test('the racing game ships every file it loads', () => {
     ...['roadster', 'couple', 'coupe', 'hatch', 'van', 'truck', 'villa', 'windmill', 'pagoda', 'temple'].map((name) => `models/${name}.js`),
   ];
   assert.ok(files.length > 15);
-  for (const file of files) assert.ok(existsSync(path.join(directory, file)), `missing file: ${file}`);
+  files.push('run/summer.css', 'run/music.mp3', 'cover.jpg');
+  for (const file of files) {
+    const pathname = new URL(file, 'https://www.thearcades.me/race/').pathname;
+    assert.ok(pathname.startsWith('/race/'), file);
+    assert.ok(existsSync(path.join(directory, pathname.slice('/race/'.length))), `missing file: ${file}`);
+  }
 });
 
 test('the racing game works at /race and names its own address', () => {
   assert.ok(html.includes('<base href="/race/">'), 'files would load from the wrong folder');
   assert.ok(html.includes('<link rel="canonical" href="https://www.thearcades.me/race">'));
+});
+
+test('Time Extended defaults to the new race and keeps classic multiplayer available', () => {
+  assert.ok(html.includes('<body data-race="run">'));
+  assert.match(html, /src="run\/play\.js/);
+  const play = readFileSync(path.join(directory, 'run/play.js'), 'utf8');
+  const online = readFileSync(path.join(directory, 'online.js'), 'utf8');
+  assert.ok(play.includes('/race?race=classic'));
+  assert.ok(online.includes("const RELAY = 'https://afterglow-run.arcadesys.workers.dev'"));
 });

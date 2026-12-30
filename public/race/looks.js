@@ -1,6 +1,6 @@
 // Art styles. Each one changes the light and sky, then redraws the finished picture through its own filter.
 // If this file or the graphics features it needs are missing, the game draws itself the plain way.
-window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground }) => {
+window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground, summer = false }) => {
   const T = THREE, col = h => new T.Color(h), lerp = (a, b, t) => a + (b - a) * t;
   const LIST = [
     { id: 'neon', name: 'Neon Outrun' },
@@ -29,7 +29,7 @@ window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground }) => {
   const X = new T.Vector3(), Y = new T.Vector3(), Z = new T.Vector3(), C = new T.Vector3();
   function aim() {
     // The light comes in from the side, so shadows rake across the road instead of hiding behind things
-    Z.set(.72, .95, .45).normalize();
+    if (summer) Z.copy(U.sunD.value).normalize(); else Z.set(.72, .95, .45).normalize();
     cam.getWorldDirection(C); C.y = 0; C.normalize().multiplyScalar(REACH * .72).add(cam.position);
     // Step in whole shadow-map pixels, or the edges crawl while driving
     X.set(0, 1, 0).cross(Z).normalize(); Y.crossVectors(Z, X);
@@ -61,7 +61,8 @@ window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground }) => {
     U.sunB.value = s === 'neon' ? 1.5 : 1.1; U.sunS.value = retro ? .0125 : .0022; U.retro.value = retro ? 1 : 0; U.grid.value = retro ? 1 : 0;
     if (s === 'plain') return;
     aim();
-    if (s === 'kart') hemi.groundColor.lerp(col('#fff'), .45);
+    if (summer) { U.sunB.value=3.8; U.sunS.value=.0011; }
+    else if (s === 'kart') hemi.groundColor.lerp(col('#fff'), .45);
     if (s === 'neon') { hemi.color.set('#8a7cff'); sun.color.set('#ff8ad0'); }
     if (s === 'vector') { hemi.color.set('#fff'); hemi.groundColor.set('#777'); }
   }
@@ -80,6 +81,22 @@ window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground }) => {
   const shared = { tC: { value: null }, tD: { value: null }, tB: { value: null }, px: { value: new T.Vector2() }, ui: { value: 1 } };
   const pass = body => new T.ShaderMaterial({ uniforms: { ...shared, src: { value: null }, sp: { value: new T.Vector2() } }, vertexShader: VS, fragmentShader: HEAD + 'uniform sampler2D src;uniform vec2 sp;' + body, depthTest: false, depthWrite: false });
   const FINAL = {
+    summer: pass(`void main(){
+      vec3 c=max(texture2D(tC,u).rgb,vec3(0.));
+      vec3 bloom=texture2D(tB,u).rgb;
+      float l=lum(c);
+      c=mix(vec3(l),c,1.13);
+      c*=mix(vec3(.81,.94,1.09),vec3(1.07,1.02,.91),smoothstep(.14,.88,l));
+      c+=bloom*vec3(.062,.045,.028);
+      c=max(vec3(0.),(c-.16)*1.13+.135);
+      // Compress highlights from the floating point buffer, leaving midtones clear.
+      vec3 high=max(c-.69,0.);
+      c=min(c,vec3(.69))+.31*(1.-exp(-high*3.22));
+      vec2 q=u-.5;
+      c*=1.03-.39*dot(q,q);
+      c+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)*.022;
+      gl_FragColor=vec4(c,1.);
+    }`),
     kart: pass(`void main(){float d=ld(u);bool sky=d>F*.7;vec3 c=min(texture2D(tC,u).rgb,vec3(1.2));
      float l=lum(c);c=max(mix(vec3(l),c,1.5),0.);l=max(lum(c),.001);
      // Flat steps of light, like painted cartoon cels
@@ -132,13 +149,13 @@ window.makeLooks = ({ R3, scene, cam, sun, hemi, U, ground }) => {
     cam.layers.set(0); R3.setRenderTarget(main); R3.render(scene, cam);
     const auto = R3.autoClear, sh = R3.shadowMap.autoUpdate; R3.shadowMap.autoUpdate = false; R3.autoClear = false;
     shared.tC.value = main.texture; shared.tD.value = main.depthTexture;
-    if (now.id !== 'kart') {
+    if (summer || now.id !== 'kart') {
       bright.uniforms.wires.value = now.id === 'neon' ? 1 : 0; bright.uniforms.cut.value = now.id === 'neon' ? .62 : .8;
       run(bright, glow[0]); for (let i = 1; i < glow.length; i++) run(down, glow[i], glow[i - 1]);
       for (let i = glow.length - 1; i; i--) run(up, glow[i - 1], glow[i]);
       shared.tB.value = glow[0].texture;
     }
-    run(FINAL[now.id], null);
+    run(FINAL[summer ? 'summer' : now.id], null);
     // Layer 1 holds the markers. They go on top untouched, so no style can dim them or draw outlines over them
     cam.layers.set(1); R3.render(scene, cam); cam.layers.enable(0); R3.autoClear = auto; R3.shadowMap.autoUpdate = sh;
   }
