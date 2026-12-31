@@ -2,6 +2,7 @@ import { createResendUnsubscribeToken, newProcessingToken, redisCommand, verific
 import { MailRejectedError, readMailConfig, sendMail } from './mail-transport';
 import type { Audience } from './subscribe-types';
 import { tagEmailPublishingLink } from './email-campaign-links';
+import { CARL_GIFT, subscriberGiftFiles } from './subscriber-gift';
 
 type WelcomeLink = { label: string; url: string };
 type WelcomeCopy = {
@@ -11,6 +12,15 @@ type WelcomeCopy = {
 };
 
 const priority: Audience[] = ['all', 'fiction', 'essays', 'lab', 'queer-columns'];
+
+// Every signup box promises Carl, so every welcome hands it over.
+const SITE = 'https://www.thearcades.me';
+const [carlPdf, carlEpub] = subscriberGiftFiles(CARL_GIFT);
+const carlParagraph: Array<string | WelcomeLink> = carlPdf && carlEpub
+  ? ['Your free story is here. Carl is about an aging android who only knows how to keep working. ',
+    { label: 'Download Carl as a PDF', url: `${SITE}${carlPdf.url}` }, ' or ',
+    { label: 'as an EPUB ebook', url: `${SITE}${carlEpub.url}` }, '.']
+  : [];
 const copy: Partial<Record<Audience, WelcomeCopy>> = {
   all: {
     subject: "Welcome to The Arcades' writing",
@@ -73,8 +83,12 @@ export function primaryWritingWelcomeAudience(audiences: Audience[]): Audience |
 export function buildWritingWelcomeEmail(audiences: Audience[], unsubscribeUrl?: string) {
   const audience = primaryWritingWelcomeAudience(audiences);
   if (!audience) throw new Error('A writing welcome email needs a selected audience');
-  const message = copy[audience];
-  if (!message) throw new Error('Writing welcome copy is unavailable');
+  const base = copy[audience];
+  if (!base) throw new Error('Writing welcome copy is unavailable');
+  // Carl goes right after the opening thank-you line.
+  const message = carlParagraph.length
+    ? { ...base, paragraphs: [base.paragraphs[0], carlParagraph, ...base.paragraphs.slice(1)] }
+    : base;
   // A fixed label for the welcome, not the reader's chosen topic or identity.
   const paragraphs = message.paragraphs.map((paragraph) => paragraph.map((part) =>
     typeof part === 'string' ? part : { ...part, url: tagEmailPublishingLink(part.url, 'writing-welcome', 'welcome') }));
