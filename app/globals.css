@@ -1985,3 +1985,44 @@ html[data-contrast="high"] .lights-toggle .dock-trigger[aria-pressed="true"] {
   text-underline-offset: .2em;
 }
 .post-header .related-study:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+
+/* Campfire: the Zoo chapter-title treatment, scoped to this essay only. */
+.dd-post-main .post-header.zoo-title-treatment {
+  background: linear-gradient(145deg, #08070c 0%, #171020 52%, #081821 100%);
+  color: #f7f2ff;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+  border-radius: 0.75rem;
+  gap: 0.75rem;
+}
+.dd-post-main .zoo-title-treatment .post-header__series {
+  color: #ffd166;
+  font-size: clamp(1rem, 1.7vw, 1.25rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.dd-post-main .post-header.zoo-title-treatment h1 {
+  margin: 0;
+  color: #fff;
+  font-family: var(--font-sans);
+  font-size: clamp(2.7rem, 7vw, 5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.dd-post-main .zoo-title-treatment .post-header__lede,
+.dd-post-main .zoo-title-treatment .post-header__meta {
+  color: #d5cce3;
+}
+.dd-post-main .zoo-title-treatment .post-header__lede {
+  font-size: clamp(1.2rem, 2vw, 1.55rem);
+  line-height: 1.55;
+}
+html[data-contrast="high"] .dd-post-main .post-header.zoo-title-treatment {
+  background: #000;
+  border: 2px solid #fff;
+}
+html[data-contrast="high"] .dd-post-main .zoo-title-treatment :is(.post-header__series, .post-header__lede, .post-header__meta) { color: #fff; }

@@ -192,7 +192,7 @@ export default async function ProjectPostPage({ params }: Props) {
       />
       <main className="dd-post-main">
         <article className="longform-article">
-          <header className="post-header">
+          <header className={slug === 'the-singularity-log' && postSlug === 'we-forgot-how-to-sit-around-a-campfire' ? 'post-header zoo-title-treatment' : 'post-header'}>
             <Link className="post-header__series" href={introHref}><span aria-hidden="true">← </span>{project.title}</Link>
             <h1>{post.title}</h1>
             {post.excerpt ? <p className="post-header__lede">{post.excerpt}</p> : null}
