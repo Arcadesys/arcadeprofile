@@ -10,7 +10,7 @@
         {...Race.RIDES.taxi,id:0,x0:-2,s0:440,v0:0,ph:0,kind:'taxi'},
         {...Race.RIDES.rig,id:1,x:-3,x0:-3,v0:29,v:-29,off:343,zone:0,kind:'rig'}
       ];
-      const race=Race.make({path:{...path,zones:[zone],cars},racers:[{name:'You'},{name:'Bo'}]});
+      const race=Race.make({showcase:true,path:{...path,zones:[zone],cars},racers:[{name:'You'},{name:'Bo'}]});
       race.t=0;
       race.road.stop(race.cars[0],0);
       Object.assign(race.racers[0].P,{s:210,x:4,v:28});
@@ -22,7 +22,7 @@
       ...Race.RIDES.rig,kind:'rig',id,x:zone.x+[0,1.1,-.25][id],x0:zone.x,v:-26,v0:26,
       zone:0,off:zone.b-s-gap,sig:0
     }));
-    const race=Race.make({path:{...path,zones:[zone],cars},racers:[{name:'You'}]});
+    const race=Race.make({showcase:true,path:{...path,zones:[zone],cars},racers:[{name:'You'}]});
     race.t=0;
     Object.assign(race.racers[0].P,{s:s-19,x:zone.x,v:68});
     return race;

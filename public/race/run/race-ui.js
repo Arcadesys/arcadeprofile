@@ -1,5 +1,5 @@
 // One HUD per human driver. Feedback follows the race clock, never wall time or
-// the slow-motion camera. Nothing in this module advances or mutates the race.
+// animation timing. Nothing in this module advances or mutates the race.
 window.RunUI = (() => {
   'use strict';
   const label = {
@@ -120,7 +120,7 @@ window.RunUI = (() => {
           ui.penalty = 0;
           ui.recoverUntil = -Infinity;
           break;
-        case 'price': ui.penalty = e.s; break;
+        case 'price': ui.penalty = e.s; ui.recoverUntil = now + 2; break;
         case 'back': ui.recoverUntil = now + 2; break;
       }
     }
@@ -130,7 +130,7 @@ window.RunUI = (() => {
       Object.assign(node, {x, y, w, h});
       Object.assign(node.style, { left:x+'px', top:y+'px', width:w+'px', height:h+'px' });
     }
-    function draw(race, panes, mode, rival, fade = 1) {
+    function draw(race, panes, rival) {
       show(layer, true);
       if (split) {
         const a = panes[0].box, b = panes[1].box;
@@ -138,20 +138,20 @@ window.RunUI = (() => {
         else bounds(divider, 0, a.h, a.w, b.y - a.h);
       }
       for (const [id, ui] of panels.entries()) {
-        const { box, shot } = panes[id];
+        const { box } = panes[id];
         bounds(ui.panel, box.x, box.y, box.w, box.h);
-        const r = race.racers[id], done = RunDuo.finished(r);
+        const seat = panes[id].id;
+        if (ui.panel.dataset.driver !== String(seat)) {
+          ui.panel.dataset.driver = seat;
+          ui.panel.querySelector('.driver-face').className = 'driver-face driver-' + seat + ' dizzy';
+        }
+        const r = race.racers[seat], done = RunDuo.finished(r);
         const c = r.state === 'crash' ? r.crash : null;
         const held = c && !c.paid;
         const reacting = !done && (c ? c.hits > 0 || c.paid : race.t < ui.recoverUntil);
-        const slow = c && mode !== 'off' && RunLanding.phase(shot || c, mode === 'short') < 1;
         ui.panel.classList.toggle('wrecked', !!c);
         ui.panel.classList.toggle('recovering', !!reacting);
         ui.panel.classList.toggle('eliminated', done);
-        if (ui.fade !== fade) {
-          ui.panel.style.setProperty('--visibility', fade);
-          ui.fade = fade;
-        }
         put(ui.rank, place(race.place(r)));
         if (rival) {
           const d = Math.round(rival.P.s - r.P.s);
@@ -164,7 +164,7 @@ window.RunUI = (() => {
         ui.bank.classList.toggle('urgent', !done && left <= 10 && !held);
         put(ui.clockState, held ? 'Clock held' : !done && left <= 10 ? 'Hurry!' : '');
         const bonus = ui.award;
-        const cost = reacting && ui.penalty > 0;
+        const cost = race.t < ui.recoverUntil && ui.penalty > 0;
         const earned = !done && !c && bonus && race.t < bonus.until;
         show(ui.receipt, cost || earned);
         if (cost || earned) {
@@ -178,7 +178,7 @@ window.RunUI = (() => {
           put(ui.damage, damage ? number(damage * 10) + ' damage' : 'Ouch!');
         }
         put(ui.distance, (Math.max(0, race.p.finish - r.P.s) / 1000).toFixed(1) + ' km');
-        put(ui.stage, c ? (slow ? 'Slow motion' : 'Crash') :
+        put(ui.stage, c ? 'Tumble' :
           race.p.stages.length > 1 ? 'Stage ' + (r.stage + 1) + '/' + race.p.stages.length : 'To finish');
         put(ui.mult, '×' + (1 + r.chain.n * .2).toFixed(1));
         const boost = Math.round(r.boost * 100);
@@ -192,9 +192,6 @@ window.RunUI = (() => {
         if (done) message = r.state === 'out' ? 'Out of time' : 'Finished!';
         else if (race.t < 0) message = String(Math.ceil(-race.t));
         else if (split && race.t < .65 && !c) message = 'GO!';
-        else if (split && held && c.k / RunRace.HZ <= RunRace.SET.aimLock) {
-          message = (r.body === 'aim' ? 'Aim ' : 'Steer ') + (id ? '← / →' : 'A / D');
-        }
         show(ui.message, message);
         if (message) {
           put(ui.message, message);
@@ -223,8 +220,7 @@ window.RunUI = (() => {
       title.append(element('span', 'outcome', status));
       const progress = Math.floor(100 * (r.end?.s ?? r.P.s) / race.p.finish);
       const q = r.stat;
-      const highlight = q.far >= 20 ? 'Longest flight ' + Math.round(q.far) + ' m' :
-        r.crashes ? number(q.damage) + ' damage' : 'No crashes';
+      const highlight = q.lost ? 'Time lost ' + seconds(q.lost) : 'No time lost';
       const feat = element('p', 'feat', (finished ? '100' : Math.min(99, progress)) + '% complete ');
       feat.append(element('span', 'highlight', highlight));
       body.append(title, element('p', 'earned-time', 'Time earned ' + seconds(q.gained)), feat);

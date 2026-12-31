@@ -57,8 +57,7 @@ body.running > :not(#run):not(#gl) { display:none!important }
   display:flex;align-items:flex-start;justify-content:space-between;
   font:700 clamp(17px,min(3.4cqw,3cqh),34px)/1.1 var(--label-type);
 }
-.instruments .duo-bottom{top:auto;bottom:var(--gutter);align-items:flex-end;opacity:var(--visibility)}
-.instruments .rank-plate,.instruments .route-plate {opacity:var(--visibility)}
+.instruments .duo-bottom{top:auto;bottom:var(--gutter);align-items:flex-end}
 .instruments .standing,.instruments .route-plate,.instruments .power-plate,
 .instruments .chain-plate,.instruments .dial,.instruments .callout,.instruments .damage {
   border-radius:.19em;box-shadow:0 .17em 0 #020a1c94;background:var(--ink);
