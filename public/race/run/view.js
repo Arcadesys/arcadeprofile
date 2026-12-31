@@ -392,6 +392,23 @@ if(clearance<.095){
   const detail = (A, near) => { if (A.near === near) return; A.near = near; for (const [m, g] of A.heavy) m.geometry = near ? g : lighter(g); };
   let race = null, actors = [], cars = [];
   const QF = new T.Quaternion(), QK = new T.Quaternion(), looseWheel = new T.CylinderGeometry(.5, .5, .5, 14);
+  // Reserve the near half of the depth buffer for the tumbling kart in
+  // its own pane. Its parts still depth-test against one another. Restore
+  // normal depth after each mesh, including when draws are interleaved.
+  let foregroundKart = null;
+  function protectTumble(k) {
+    function before(renderer) {
+      if (foregroundKart === k) renderer.getContext().depthRange(0, .5);
+    }
+    function after(renderer) {
+      if (foregroundKart === k) renderer.getContext().depthRange(0, 1);
+    }
+    k.traverse(o => {
+      if (!o.isMesh) return;
+      o.onBeforeRender = before;
+      o.onAfterRender = after;
+    });
+  }
   function makeActor(r, name) {
     const g = new T.Group(), k = makeKart(name), u = k.userData; k.scale.setScalar(KART); k.traverse(o => { if (o.material === propMat) o.material = kartMat; }); g.add(k); const sh = shadow(2, 3.8); g.add(sh); scene.add(g);
     if (r.id) k.add(new T.Mesh(kit().box('#15171c', 1.96, .86, .06, 0, .78, 1.5).box('#ffd800', 1.8, .7, .08, 0, .78, 1.53).done(), kartMat));
@@ -401,6 +418,7 @@ if(clearance<.095){
     const paint = new T.MeshLambertMaterial({ color: r.id ? PAINT[(r.id - 1) % PAINT.length] : '#ff3a2a' }), dark = new T.MeshLambertMaterial({ color: '#22242c' }), bits = [[1.5, .4, .12], [1.5, .4, .12], [.12, .4, 1.3], [.12, .4, 1.3], [.8, .1, .9], [.5, .3, .5]].map((q, i) => { const m = new T.Mesh(new T.BoxGeometry(...q), i < 5 ? paint : dark); m.visible = false; scene.add(m); return { m, on: 0, r: V() }; }), wheel = { m: new T.Mesh(new T.TorusGeometry(.3, .07, 8, 18), dark), on: 0, r: V() }; wheel.m.visible = false; scene.add(wheel.m); bits.push(wheel);
     const heavy = []; k.traverse(o => { if (o.isMesh && o.geometry.attributes.position.count > 1500) heavy.push([o, o.geometry]); });
     if (r.id) { const t = canvasTex(256, 96, (x, w, h) => { x.fillStyle = '#ffd800'; x.fillRect(0, 0, w, h); x.fillStyle = '#120820'; x.font = '400 88px "Racing Sans One",Impact,sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(r.name.toUpperCase(), w / 2, h / 2 + 6); }, false), m = new T.Mesh(new T.PlaneGeometry(1.86, .74), new T.MeshBasicMaterial({ map: t })); m.position.set(0, .78, 1.58); k.add(m); }
+    protectTumble(k);
     return { r, g, k, u, pieces:RunWreck.pieces(T,scene), shapes:env.ZOO[name], heavy, near: true, sh, ring, wheels, bits, wheel, prints: [], flat: new Float32Array(N), shut: 0, punch: 0, drop: 0, T: 0, body: makeBody(name), squash: 0, lean: 0, cam: V(), look: V(), up: V(0, 1, 0), mix: 0, focus: null, fov: 64, forget() { this.pieces.dispose();scene.remove(g); wheels.forEach(w => scene.remove(w)); for (const b of bits) scene.remove(b.m); for (const q of this.prints) q.parent?.remove(q); this.body.forget(); } };
   }
   const PAINT = ['#1fa2ff', '#ff6ad5', '#35c43a', '#8a4bff', '#ff8a1a'];
@@ -1031,11 +1049,21 @@ if(clearance<.095){
         for (const o of actors) for (const b of o.bits) if (b.on) b.m.visible = b.m.position.distanceTo(cam.position) > 3.4; // never let a loose piece fill the view
         for (const o of actors) detail(o, o === A || o.g.position.distanceTo(cam.position) < 16);
         for (const o of actors) o.g.visible = o.g.visible && o.g.position.distanceTo(cam.position) < 600;
-        for (const g of cars) { const e = g.matrix.elements; if (g.visible && Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z) < Math.max(5.5, g.userData.l / 2 + 2.6)) g.visible = false; }
+        const tumble = !box.roadside && c?.tumble;
+        const kartDistance = tumble ? cam.position.distanceTo(A.g.position) : 0;
+        for (const g of cars) {
+          if (!g.visible) continue;
+          const e = g.matrix.elements;
+          const d = Math.hypot(e[12] - cam.position.x, e[13] - cam.position.y, e[14] - cam.position.z);
+          if (d < Math.max(5.5, g.userData.l / 2 + 2.6)) g.visible = false;
+          // Include the ends of long, angled vehicles as the kart passes through.
+          else if (tumble && d < kartDistance + g.userData.l) foregroundKart = A.k;
+        }
         // Nothing may stand between the camera and a driver in the air
         if (!box.roadside && A.at && A.mix > .5) cars.forEach((g, i) => { if (!g.visible) return; const q = race.cars[i]; inv.copy(g.matrix).invert(); a1.copy(cam.position).applyMatrix4(inv); a2.copy(e2).applyMatrix4(inv); for (let k = 0; k < 9; k++) { a3.lerpVectors(a1, a2, k * .1); if (Math.abs(a3.x) < q.w / 2 && Math.abs(a3.z) < q.l / 2 && a3.y > 0 && a3.y < q.h) { g.visible = false; return; } } });
         for (const o of actors) if (o !== A && !o.r.crash) { const d = o.r.P.s - A.r.P.s, near = o.g.position.distanceTo(cam.position) < 4.2 || !A.r.crash && d < -1.8 && d > -11 && Math.abs(o.r.P.x - A.r.P.x) < 2.6; o.k.visible = !near; }
         dots.material.uniforms.h.value = box.h * R3.getPixelRatio() * .9; sky.position.copy(cam.position); hemi.color.set('#c6dfff'); hemi.groundColor.set('#786c62'); looks?.light(); if (looks) looks.draw(undefined, panes.length > 1 || c?.example || box.roadside ? box : undefined); else R3.render(scene, cam); for (const o of actors) o.k.visible = true;
+        foregroundKart = null;
         if(active) drawImpact(c,box,opacity,A);
       }
       if (multi) {
