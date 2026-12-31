@@ -32,30 +32,11 @@
     }}));
   }
 
-  // Elastic driver animation caches poses by object identity. Keep one stable
-  // read-through view per impact, slowing only the close-up and its fragments.
-  // The live throw, input window, collision solver and recovery stay in RunRace.
-  function camera(hz, hold) {
-    let original, shot;
-    return crash => {
-      if (!crash) { original = shot = null; return null; }
-      if (original !== crash) {
-        original = crash;
-        shot = Object.create(crash);
-      }
-      const age = crash.k / hz;
-      const t = Math.min(age, Math.min(.75, age) * .48 + Math.max(0, age - .75) * 1.3);
-      shot.k = t * hz;
-      shot.T = (crash.T || 0) * Math.max(0, t - hold) / Math.max(.001, age - hold);
-      return shot;
-    };
-  }
-
   function create(Race, path, seed, rivals, body) {
     const racers = [{ name: 'Player 1', body }, { name: 'Player 2', body }, ...rivals.slice(1, 5)];
     const race = Race.make({ path, seed, racers });
     const drivers = race.racers.slice(0, 2);
-    const seats = drivers.map(() => ({ camera: camera(Race.HZ, Race.SET.hold), slide: false, tap: 0 }));
+    const seats = drivers.map(() => ({ slide: false, tap: 0 }));
     function reset() {
       for (const seat of seats) { seat.slide = false; seat.tap = 0; }
     }
@@ -75,7 +56,7 @@
       return layout(w, h).map(pane => {
         const r = drivers[pane.id];
         pane.split = true;
-        pane.shot = seats[pane.id].camera(r.state === 'crash' ? r.crash : null);
+        pane.shot = r.state === 'crash' ? r.crash : null;
         return pane;
       });
     }

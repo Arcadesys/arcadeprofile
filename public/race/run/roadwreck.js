@@ -35,6 +35,18 @@
       dent(car,{offset:x-car.x,ds:w.ds,power:Math.min(1,.5+w.closing/85)});
       if(!car.stopped && !car.braking)car.braking={owner,until:race.tick+Math.round(hold*hz),v:w.vf??0};
     }
+    // A twisted frame and loose components stay in the impact lane. A
+    // secondary hit can scatter them, but does not spawn another frame.
+    function shed(c,owner,hw){
+      if(c.w.kind==='debris')return;
+      const x=Math.max(1-hw,Math.min(hw-1,c.x));
+      function drop(kind,dx,z,w,l,h,index){
+        insert({scrap:kind,owner,index,s:c.s+z,x:x+dx,w,l,h,v:0,id:-1-scrap.length});
+      }
+      drop('kart',0,3,1.45,2.35,.75,0);
+      drop('wheel',x>0?-1.5:1.5,5,.54,.54,.34,0);
+      drop('bumper',0,7,.9,.35,.24,1);
+    }
     function leave(c,owner,base){
       if(!c.rec?.length || c.leftWreck)return;
       c.leftWreck=true;
@@ -188,7 +200,7 @@
       if(speed>=9)scatter(car,first,speed,dir,x);
       emit(car,first,speed,true);
     }
-    return {obstacles,scrap,advance,hit,leave,dent,stop,step,danger,pace,active,overlaps};
+    return {obstacles,scrap,advance,hit,shed,leave,dent,stop,step,danger,pace,active,overlaps};
   }
   const api={make};
   if(typeof module!=='undefined')module.exports=api;else root.RoadWreck=api;

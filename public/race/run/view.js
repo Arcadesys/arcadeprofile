@@ -425,8 +425,32 @@ if(clearance<.095){
   frameOf.o = new Float32Array(N * 3 + 7 + 12 + N);
   // The steering wheel stays in the driver's hands until something knocks it out of them
   function grip(A) { const a = A.body.P[7], b = A.body.P[8], m = A.wheel.m; A.wheel.on = -1; m.visible = true; m.position.copy(a).add(b).multiplyScalar(.5); m.scale.setScalar(1.15); m.lookAt(A.body.P[1]); }
+  const rollAxis = new T.Vector3();
   function poseActor(A, dt, time) {
     const r = A.r, P = r.P, c = r.crash; A.squash *= Math.exp(-dt * 7);
+    if (c?.tumble) {
+      // Two ballistic arcs, rotating the complete seated rig around its
+      // centre. Keep the shadow on the banked road and the camera level.
+      const u = c.k / c.span, first = u < .57;
+      const t = first ? u / .57 : Math.min(1, (u - .57) / .36);
+      const height = 4 * t * (1 - t) * (first ? 2.35 : .94);
+      const front = c.w.kind === 'back', side = c.w.n[0] || 1;
+      rollAxis.set(front ? 1 : .28, 0, side * (front ? .25 : 1)).normalize();
+      seated(A, true);
+      A.drop = A.slip = A.lean = 0;
+      A.at = null;
+      A.g.visible = A.sh.visible = true;
+      A.ring.visible = false;
+      put(p, P.s, P.x, 0, F);
+      A.g.position.set(F.x, F.y, F.z);
+      A.g.quaternion.setFromRotationMatrix(basis(F, -P.h));
+      A.k.scale.setScalar(KART);
+      A.u.body.rotation.set(0,0,0);
+      A.k.quaternion.setFromAxisAngle(rollAxis, opts.calm ? .45 * Math.sin(t * Math.PI) : 2 * Math.PI * t);
+      A.k.position.set(0,-.75,0).applyQuaternion(A.k.quaternion);
+      A.k.position.y += .75 + height * (opts.calm ? .35 : 1);
+      return;
+    }
     A.pieces.sample(c,c?.T||0,(o,x,y,z)=>{
       put(p,race.base(c)+z,c.x+x,y,F);o.position.set(F.x,F.y,F.z);
     });
@@ -452,7 +476,7 @@ if(clearance<.095){
     seated(A, true); A.sh.visible = true; A.at = null; put(p, P.s, P.x, (1 - (1 - A.drop) ** 2) * 2.6, F); const slip = P.drift ? P.drift * P.b : 0; A.slip = lerp(A.slip || 0, slip, Math.min(1, dt * 9)); A.lean = lerp(A.lean, P.st, Math.min(1, dt * 8));
     A.g.position.set(F.x, F.y, F.z); A.g.quaternion.setFromRotationMatrix(basis(F, -(P.h + A.slip + P.st * .03) + (r.loose > 0 ? Math.sin(r.loose * 9) * .55 : 0) + (r.wob ? Math.sin(time * 22) * .16 : 0)));
     A.k.position.set(0, 0, 0); A.k.quaternion.set(0, 0, 0, 1); const q = A.squash; A.k.scale.set(KART * (1 + q * .22), KART * (1 - q * .16), KART * (1 - q * .1)); A.u.body.rotation.set(-(r.boosting ? .05 : r.braking ? -.06 : 0), 0, A.lean * .1 + (r.wob ? -r.wob.dir * .22 : 0)); A.u.body.position.y = Math.abs(Math.sin(time * 9)) * .03;
-    wag(A.k, P.st + slip * .8, P.v, dt, time, r.id * 7); A.g.visible = r.safe <= 0 || Math.floor(time * 12) % 3 > 0; A.ring.visible = r.safe > 0; A.ring.scale.setScalar(.75 + .25 * clamp(r.safe / Race.SET.safe, 0, 1));
+    wag(A.k, P.st + slip * .8, P.v, dt, time, r.id * 7); A.g.visible = true; A.ring.visible = r.safe > 0; A.ring.scale.setScalar(.75 + .25 * clamp(r.safe / Race.SET.safe, 0, 1));
   }
   // Persistent damage is built lazily from the race log. Each new dent
   // starts with the previous crushed skin, never the shared vehicle mesh.
@@ -530,7 +554,7 @@ if(clearance<.095){
     }
   }
   function poseCars(v,dt,time,observer) {
-    const c = v.crash, own = !observer && c?.sc && c.k / 120 > Race.SET.hold ? c.sc.boxes : null, s0 = c ? race.base(c) : 0;
+    const c = v.crash?.tumble ? null : v.crash, own = !observer && c?.sc && c.k / 120 > Race.SET.hold ? c.sc.boxes : null, s0 = c ? race.base(c) : 0;
     const viewer=observer||v.P.s;
     roadside(viewer);posePassengers(viewer);
     // A private skin per struck car. Derive contact from the recorded
@@ -730,30 +754,6 @@ if(clearance<.095){
   }
   // Both cameras use the kart's road basis, including banking and elevation.
   // Recompute the local frame from the live kart, so a turn away still works.
-  function trackFrame(s,x) {
-    const q=put(p,s,x,0,{});
-    return basis(q).setPosition(q.x,q.y,q.z).scale(V(KART,KART,KART));
-  }
-  let lead=null, entryCamera=null;
-  function approachShot(A,box) {
-    const r=A.r,P=r.P,side=lead.side;
-    const preview=lead.preview ||= {
-      s:P.s,x:P.x,k:0,seed:0,v:P.v,w:{kind:'wall',n:[-side,0]},
-      started:race.t, previewOnly:true
-    };
-    const sample=lead.sample||P;
-    const current=trackFrame(sample.s,sample.x).invert();
-    const eye=cam.position.clone().applyMatrix4(current);
-    const direction=cam.getWorldDirection(V()).transformDirection(current);
-    const target=eye.clone().addScaledVector(direction,Math.hypot(eye.x,eye.z));
-    entryCamera={eye,target,up:cam.up.clone().transformDirection(current),fov:cam.fov};
-    preview.origin=current.multiply(trackFrame(preview.s,preview.x));
-    preview.yaw=sample.h+(A.slip||0)+P.st*.03;
-    preview.gap=(at(p,sample.s,{}).hw+Race.EDGE-side*sample.x)/KART;
-    preview.elapsed=race.t-preview.started;
-    preview.entry=lead.amount;
-    drawImpact(preview,box,smooth(lead.amount/.21));
-  }
   function drawImpact(c,box,opacity=1,driver=actors[0]) {
     const layer = impactLayer(driver.r.id);
     if (layer.key !== c) {
@@ -771,27 +771,11 @@ if(clearance<.095){
         up:cam.up.clone().transformDirection(toLocal),fov:cam.fov};
     }
     layer.render(driver,c,box,opts.shake,opts.calm,snapshot,opacity,
-      c.example || driver.r.id !== 0 ? null : entryCamera,exit);
+      null,exit);
   }
-  // Render the actual impact materials and the camera dissolve while the
-  // menu still covers the grid. Nothing enters the race or its event queue.
   function prewarm(panes) {
-    // An abrupt camera cut can push every other kart into the distance.
-    // Build the smaller meshes before the race instead of on that frame.
+    // Grid and distance variants use the same shaders as the tumble.
     for (const actor of actors) for (const [, geometry] of actor.heavy) lighter(geometry);
-    for (const {id, box} of panes) {
-      const driver = actors[id];
-      driver.body.prepare();
-      const {s, x} = driver.r.P;
-      const sample = {s, x, k: 30, v: 68, seed: 0,
-        w: {kind: 'wall', n: [-1, 0], closing: 24}};
-      // Three.js compiles different shaders for the camera dissolve's
-      // render target and for the direct-to-canvas pass. Exercise both.
-      drawImpact(sample, box, 0, driver);
-      sample.k = 0;
-      drawImpact(sample, box, 1, driver);
-    }
-    // Replace the warm-up shot with the real grid in this same frame.
     this.draw(panes, 0, 0);
   }
   function example(kind) {
@@ -909,7 +893,7 @@ if(clearance<.095){
       cam.fov=58;cam.aspect=box.w/box.h;cam.updateProjectionMatrix();cam.updateMatrixWorld();
       return;
     }
-    const r = A.r, P = r.P, c = r.crash, k = opts.calm ? 0 : opts.shake ? 1 : 0; let want = 0, s = P.s, v = P.v;
+    const r = A.r, P = r.P, c = r.crash?.tumble ? null : r.crash, k = opts.calm ? 0 : opts.shake ? 1 : 0; let want = 0, s = P.s, v = P.v;
     if(c?.example)want=1;
     else if (c) { const t = c.k / 120, away = c.away || 3, view = opts.crash === 'full' ? c.away ? away - .3 : 99 : opts.crash === 'short' ? 1.9 : 0; want = t < view || c.dead && opts.crash !== 'off' ? 1 : 0; s = P.s; v = c.v * .75; if (want && A.mix < .02) A.focus = null; }
     A.mix = want > A.mix ? Math.min(want, A.mix + dt * 5) : Math.max(want, A.mix - dt * 3.2);
@@ -972,7 +956,7 @@ if(clearance<.095){
 
   return {
     scene, cam, path: p, opts, drawImpact, drawReplay, example, prewarm, get race(){return race;},
-    set lead(value) { lead=value; }, get lead() {return lead;}, get actors() { return actors; }, get looks() { return looks; },
+    get actors() { return actors; }, get looks() { return looks; },
     load(r, names) {
       driverNames=names;
       for (const layer of layers) if (layer) {
@@ -982,13 +966,13 @@ if(clearance<.095){
       for(const b of occupants.values())b.forget();
       occupants.clear();
 
-      for(const g of remnants)if(g)scene.remove(g);remnants.length=0;entryCamera=null; lead=null; for (const a of actors) a.forget(); for (const c of cars) {c.userData.dent?.g.dispose();c.userData.bodyDent?.g.dispose();c.userData.skin?.g.dispose();scene.remove(c);} race = r; actors = r.racers.map((q, i) => makeActor(q, names[i])); cars = r.cars.map(makeCar); for (const q of part) q.l = 0; },
+      for(const g of remnants)if(g)scene.remove(g);remnants.length=0; for (const a of actors) a.forget(); for (const c of cars) {c.userData.dent?.g.dispose();c.userData.bodyDent?.g.dispose();c.userData.skin?.g.dispose();scene.remove(c);} race = r; actors = r.racers.map((q, i) => makeActor(q, names[i])); cars = r.cars.map(makeCar); for (const q of part) q.l = 0; },
     // What just happened, as light and dust
     event(e) {
       const A = actors[e.id]; if (!A) return; let shake = A.shake || 0;
       if (e.type === 'rub' || e.type === 'knock') { puff(spot(A, e.side), e.type === 'knock' ? 12 : 5, .5, 9, .4, .28, 0, [1, .85, .3], 1, 14); A.squash = Math.max(A.squash, e.type === 'knock' ? .8 : .35); shake = Math.max(shake, e.type === 'knock' ? .5 : .15); }
       if (e.type === 'bang') { A.squash = 1; puff(spot(A), 10, .8, 8, .5, .9, 2, [1, 1, 1], .8); shake = .8; }
-      if (e.type === 'crash') { A.body.ripple.value.set(0,0); A.printed = null; puff(spot(A), 26, 1, 14, .6, .4, 0, [1, .8, .2], 1, 14); puff(spot(A), 8, 1.8, 7, .5, 1, 3, [.95, .95, 1], .3); shake = 1.2; }
+      if (e.type === 'crash') { A.body.ripple.value.set(0,0); A.printed = null; puff(spot(A), 26, 1, 14, .6, .4, 0, [1, .8, .2], 1, 14); puff(spot(A), 8, 1.8, 7, .5, 1, 3, [.95, .95, 1], .3); shake = 0; }
       if (e.type === 'hit') {
         const c = A.r.crash, b = c?.sc?.boxes[e.box], hard = clamp(e.peak / 22, 0, 1); A.body.ripple.value.set(0,hard*.24); A.shut = Math.max(A.shut, .5 + hard * .5); A.punch = Math.max(A.punch, hard);
         if (A.wheel.on < 0 && e.peak > 8 && e.what !== 'own kart' && c?.rec) { const f = frameOf(c), s0 = race.base(c); toss(A, A.wheel, s0 + f[23], c.x + f[21], Math.max(.4, f[22]), c.v * .4, (Math.random() - .5) * 8, 9); }
@@ -1011,7 +995,7 @@ if(clearance<.095){
         if(rival){rival.squash=.8;puff(spot(rival),12,1,6,.4,.45,.2,[1,.8,.3],1,8)}
       }
       if (e.type === 'shunt') { A.drop = .34; puff(spot(A), 16, .8, 10, .5, .4, 0, [1, .8, .2], 1, 10); shake = 1; }
-      if (e.type === 'back') A.drop = 1; if (e.type === 'back') puff(spot(A), 14, 1.5, 6, .4, .8, 2, [.6, 1, .8], .8);
+      if (e.type === 'back') puff(spot(A), 14, 1.5, 6, .4, .8, 2, [.6, 1, .8], .8);
       A.shake = shake;
     },
     // panes: [{ id, box }] with boxes in page pixels
@@ -1032,16 +1016,11 @@ if(clearance<.095){
           for (const a of actors) a.g.visible = a.inWorld;
         }
         const A = actors[id], c = split ? shot : A.r.crash;
-        const phase=c?RunLanding.phase(c,opts.crash==='short'):1;
+        const phase=c && !c.tumble?RunLanding.phase(c,opts.crash==='short'):1;
         const active=!box.roadside && (split || id===0) && c && (split || c.w.kind!=='debris') && (c.example||opts.crash!=='off') && phase<1;
         const opacity=active?smooth((1-phase)/.066):0;
         // Keep following the live ragdoll offscreen during the breakdown.
         // Once the preview is opaque, only one scene needs a full render.
-        if (id===0 && !c && lead?.amount>=.21 && opts.crash!=='off') {
-          aim(A,dt,box);
-          approachShot(A,box);
-          continue;
-        }
         if (active && opacity>=.999) {
           aim(A,dt,box);
           drawImpact(c,box,1,A);
@@ -1058,8 +1037,6 @@ if(clearance<.095){
         for (const o of actors) if (o !== A && !o.r.crash) { const d = o.r.P.s - A.r.P.s, near = o.g.position.distanceTo(cam.position) < 4.2 || !A.r.crash && d < -1.8 && d > -11 && Math.abs(o.r.P.x - A.r.P.x) < 2.6; o.k.visible = !near; }
         dots.material.uniforms.h.value = box.h * R3.getPixelRatio() * .9; sky.position.copy(cam.position); hemi.color.set('#c6dfff'); hemi.groundColor.set('#786c62'); looks?.light(); if (looks) looks.draw(undefined, panes.length > 1 || c?.example || box.roadside ? box : undefined); else R3.render(scene, cam); for (const o of actors) o.k.visible = true;
         if(active) drawImpact(c,box,opacity,A);
-        else if(id===0 && !c && lead && opts.crash!=='off') approachShot(A,box);
-        else if(id===0 && !c) entryCamera=null;
       }
       if (multi) {
         R3.setScissorTest(false);

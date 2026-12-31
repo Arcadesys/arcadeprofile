@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-time-server="https://time-extended-races.arcadesys.workers.dev">
 <head>
 <meta charset="utf-8">
 <base href="/race/">
@@ -9,12 +9,12 @@
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://www.thearcades.me/race">
 <meta property="og:title" content="Time Extended — Fur &amp; Fenders">
-<meta property="og:description" content="Race solo or play two-player split screen against four rivals. Dodge traffic, earn extra time and watch out for wrecked karts.">
+<meta property="og:description" content="Race solo, split screen or online with a friend. Dodge traffic, earn extra time and watch out for wrecked karts.">
 <meta property="og:image" content="https://www.thearcades.me/race/cover.jpg">
 <title>Time Extended — Fur &amp; Fenders</title>
 <meta name="claude:search" content="Fur &amp; Fenders, also known as Afterglow Run. A 3D arcade kart racing game in the browser: race through five stages against the clock on a road generated as you drive. Drive well and it brings hairpins, rain, traffic and higher scores; struggle and it eases off. Chase camera, traffic and a synth radio. An outrun-style, checkpoint racer. Switch between neon synthwave, cartoon animal karts, red vector line art and the original look. Build your own fursona from 56 species and hundreds of options, then race as it in a kart.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Race solo or play two-player split screen against four rivals. Dodge traffic, earn extra time and watch out for wrecked karts.">
+<meta name="description" content="Race solo, split screen or online with a friend. Dodge traffic, earn extra time and watch out for wrecked karts.">
 <style>
 @font-face{font-family:"Racing Sans One";src:url(vendor/fonts/racing-sans-one-400.woff2) format("woff2");font-display:swap}
 @font-face{font-family:"Saira Semi Condensed";font-weight:500;src:url(vendor/fonts/saira-semi-condensed-500.woff2) format("woff2");font-display:swap}
@@ -170,23 +170,26 @@ body.touch:has(#dmg:not([hidden])) #drift{bottom:44%}
 <script src="run/wreck.js?v=roll2"></script>
 <script src="run/crash.js?v=bodyhit"></script>
 <script src="run/traffic-driver.js?v=bodyhit"></script>
-<script src="run/roadwreck.js?v=roll2"></script>
-<script src="run/race.js?v=b827f81"></script>
+<script src="run/roadwreck.js?v=a2e5f91"></script>
+<script src="run/race.js?v=a2e5f91"></script>
 <script src="run/rig.js?v=wreck"></script>
 <script src="run/flop.js?v=air"></script>
 <script src="run/elastic.js?v=wreck"></script>
 <script src="run/impact.js?v=pile2"></script>
 <script src="run/landing.js?v=b827f81"></script>
-<script src="run/view.js?v=b827f81"></script>
+<script src="run/view.js?v=a2e5f91"></script>
 <script src="run/sounds.js"></script>
-<link rel="stylesheet" href="run/summer.css?v=770ade3">
+<link rel="stylesheet" href="run/summer.css?v=a2e5f91">
 <link rel="stylesheet" href="run/poster.css?v=770ade3">
-<script src="run/aftermath.js?v=bodyhit"></script>
+<script src="run/aftermath.js?v=a2e5f91"></script>
 <script src="run/replay.js?v=770ade3"></script>
-<script src="run/duo.js?v=04854d6"></script>
-<script src="run/poster.js?v=770ade3"></script>
-<script src="run/race-ui.js?v=770ade3"></script>
-<script src="run/play.js?v=b827f81"></script>
+<script src="run/duo.js?v=a2e5f91"></script>
+<script src="run/poster.js?v=a2e5f91"></script>
+<script src="run/race-ui.js?v=a2e5f91"></script>
+<link rel="stylesheet" href="run/online.css?v=a2e5f91">
+<script src="run/net-state.js?v=a2e5f91"></script>
+<script src="run/lobby.js?v=a2e5f91"></script>
+<script src="run/play.js?v=a2e5f91"></script>
 <script>
 {
 'use strict';
@@ -1305,7 +1308,7 @@ if(playExtended){
   const F=makeFursona();
   run=makeRunPlay({T,R3,kit,GLOW,zoo,ZOO,makeKart,KART,wag,kartMat,propMat,shadow,canvasTex,G,banner,PAINTS,sky,dots:pts.material,makeLooks:window.makeLooks,busy:()=>creator?.isOpen,mute:()=>setMute(!muted),get muted(){return muted},
     portrait(){return creator?.current ? creator.portrait(creator.current) : null},
-    names(){const l=[['run0',creator?.current||F.fromSpecies('fox')],...[['wolf','#1fa2ff'],['bunny','#ff6ad5'],['bear','#35c43a'],['tiger','#8a4bff'],['frog','#ff8a1a']].map(([s,kart],i)=>['run'+(i+1),{...F.fromSpecies(s),kart}])];for(const[id,s]of l)if(!ZOO[id])ZOO[id]=F.asHero(s);return l.map(q=>q[0])},
+    names(online=false){const l=[[online?'netfox':'run0',(!online&&creator?.current)||F.fromSpecies('fox')],...[['wolf','#1fa2ff'],['bunny','#ff6ad5'],['bear','#35c43a'],['tiger','#8a4bff'],['frog','#ff8a1a']].map(([s,kart],i)=>['run'+(i+1),{...F.fromSpecies(s),kart}])];for(const[id,s]of l)if(!ZOO[id])ZOO[id]=F.asHero(s);return l.map(q=>q[0])},
     sound:{init:initAudio,radioOff(){station=3},hit,jingle,get ac(){return AC},get snd(){return snd}}});run.open()}
 // Small hook for checking the game from the console
 window.afterglow={get run(){return run},get hero(){return hero},cam,seats:()=>seats,all,of,as,get party(){return party},get online(){return online},get net(){return net},at,get P(){return P},get clock(){return clock},set clock(v){clock=v},get mode(){return mode},get live(){return live},cars,key,THEMES,start,advance,setLook,setRace,setBoost,rivals,setHero,ZOO,showEnd,get creator(){return creator},setBot(v){bot=v},go(c=0){count=c},jump(r,c,h=.15,seed=7){reset(bot,r,c,h,seed);P.v=70},get heat(){return heat},set heat(v){heat=v},get wet(){return wet},set wet(v){wet=v;applyEnv(1)},set boost(v){boost=v},down,knock,wreckMe,struck,wearOff,get tdT(){return tdT},get WATCH(){return WATCH},get TOUGH(){return TOUGH},dolls,addFighter,get score(){return score},get place(){return place},get lead(){return lead},get rows(){return rows},get chain(){return chain},get bestChain(){return bestChain},gapAt,gap,get stats(){return{taken,dealt,downs,crashes,hairs,peak,passes,ended,win:P.win}},info:()=>R3.info.render,look(x,y,z,tx=0,ty=.7,tz=0){hero.updateMatrixWorld();cam.position.set(x,y,z).applyMatrix4(hero.matrixWorld);cam.up.set(0,1,0);cam.fov=40;cam.updateProjectionMatrix();cam.lookAt(V3(tx,ty,tz).applyMatrix4(hero.matrixWorld));draw()}};

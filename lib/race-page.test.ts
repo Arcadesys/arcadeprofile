@@ -45,6 +45,16 @@ test('Time Extended offers solo and two-player races directly at /race', () => {
   assert.ok(!html.includes('openLegacyRace()'));
 });
 
+test('Time Extended invites use the dedicated room service at /race', () => {
+  const host = 'time-extended-races.arcadesys.workers.dev';
+  assert.ok(html.includes(`data-time-server="https://${host}"`));
+  assert.ok(menu.includes("'Race online'"));
+  assert.match(html, /src="run\/net-state\.js[^"]*"[\s\S]+src="run\/lobby\.js[^"]*"[\s\S]+src="run\/play\.js/);
+  assert.ok(play.includes('RunLobby.open('));
+  const config = readFileSync(path.join(process.cwd(), 'next.config.mjs'), 'utf8');
+  assert.ok(config.split('\n').some(line => line.includes('connect-src') && line.includes(`wss://${host}`)));
+});
+
 test('the menu and the race load the illustrated artwork and driver portraits', () => {
   for (const [style, images] of [
     ['poster.css', ['coast.webp', 'portrait.webp']],

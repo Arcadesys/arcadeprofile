@@ -24,11 +24,12 @@ const SET = {
   wreck: { front: [24, 84], side: [9, 38], wall: [8, 21] }, guard: .6, guardBack: .5,
   shunt: 1.15, shuntCost: 1,  // up to this many times too hard is a shunt: it hurts, but you keep driving
   hold: .4, aimLock: .3, tries: 4, least: 2, most: 15, tell: .3,
-  // How long the driver flies, in simulated seconds: more damage, longer flight. from: the damage that buys the shortest one. each: the damage that buys another second
+  tumble: { min: 2.05, max: 2.6 },
+  // Standalone Crash viewer. How long the driver flies, in simulated seconds: more damage, longer flight. from: the damage that buys the shortest one. each: the damage that buys another second
   flight: { least: 1, most: 4, from: 600, each: 420, grace: .9 }, lead: .3,
   // Contact to control, in race seconds. The aim window and price are included.
   recovery: { min: 2.05, max: 2.9, tailRate: 4.35 },
-  // Computer opponents keep their original downtime and race balance.
+  // Computer opponents in the viewer use the original timing.
   botPace: { up: .62, on: .88, slow: 5, tell: .6 },
   backPace: .75, safe: 1.5,
   wobble: 1.1, save: .35, scrape: .5
@@ -139,7 +140,7 @@ const BOARD = { sign: { hx: 1, hy: .9, hz: .12, y: 3 }, gong: { hx: 1.25, hy: 1.
 function boards(p) { const l = [], A = {}; for (let i = 0; i * EVERY < p.len - 60; i++) { const s = i * EVERY + 8; Road.at(p, s, A); const turn = A.k > .003 ? 1 : A.k < -.003 ? -1 : 0, kind = turn ? 'sign' : ['sign', 'gong', 'sign', 'drum', 'sign'][i % 5]; l.push({ s, side: i % 2 ? 1 : -1, turn, kind, ...BOARD[kind] }); } return l; }
 
 /* ---------- A race ---------- */
-function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady' }], path } = {}) {
+function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady' }], path } = {}) {
   const p = path || Road.make(), cars = (p.cars ||= traffic(p)).map(c => ride(p, { ...c }, 0)), A = {}, signs = p.boards ||= boards(p), START = p.stages[0], n0 = racers.length, R = { p, cars, seed, tick: 0, t: -SET.count, racers: [], events: [], hits: 0, over: false };
   const say = (type, r, o) => { R.events.push({ type, id: r.id, tick: R.tick, ...o }); if (R.events.length > 400) R.events.splice(0, 200); };
   racers.forEach((d, i) => R.racers.push({
@@ -151,7 +152,7 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
   const drivers=R.drivers=Drivers.make(R,Road.at);
   const road=R.road=(node?require('./roadwreck.js'):root.RoadWreck).make(R,(car,o,speed,hard)=>{
     const s=car.s+Math.sign(o.s-car.s)*car.l*.5;
-    if(hard){drivers.eject(car,speed,true);drivers.eject(o,speed,false)}
+    if(hard && showcase){drivers.eject(car,speed,true);drivers.eject(o,speed,false)}
     say('roadHit',R.racers[o.owner],{car:car.id,target:o.id,s,x:(car.x+o.x)*.5,speed,hard});
   },HZ,SET.hold);
   const moveCar=c=>ride(p,c,R.t);
@@ -244,10 +245,25 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
   /* ----- Crash ----- */
   function wreck(r, w) {
     const P = r.P; r.crash = { w, start: R.tick, k: 0, v: P.v, s: P.s, x: P.x, aim: 0, st0: Math.sign(r.in?.st || 0), free: 0, price: null, away: null, hits: 0, damage: 0, z: 0, bx: P.x, live: r.body === 'steer' && !r.bot, seed: seed * 1009 + r.id * 131 + ++r.crashes * 17, hitRival: 0 };
+    // The standalone Crash viewer can still stage its recorded stunt.
+    // In a race the entire kart rolls, on the shared road clock.
+    if (!showcase) {
+      const c = r.crash;
+      const force = clamp((w.closing - 8) / 60, 0, 1);
+      c.tumble = true;
+      c.hits = 1;
+      c.damage = c.R = Math.round(Crash.SC.per * (.68 + force * 1.3));
+      c.span = Math.round(HZ * lerp(SET.tumble.min, SET.tumble.max, force));
+      c.away = c.span * STEP;
+      c.h = P.h;
+      c.z = Math.max(0, Math.min(p.finish - 5 - P.s, 20 + .3 * P.v + 20 * force));
+      c.bx = clearing(c.s + c.z, c.x * .5, Math.max(24, c.v * SET.backPace)).x;
+      r.boosting = r.braking = false;
+    }
     if(w.car)road.hit(w.car,r.id,w,P.x);
     r.state = 'crash'; r.wob = null; r.loose = 0; r.slide = 0; r.chain = { n: 0, kind: '', t: 0 }; P.drift = 0; P.b = 0; r.hold = R.t; say('crash', r, { v: P.v, closing: w.closing, what: w.car?.kind || (w.kind === 'wall' ? 'barrier' : 'racer') });
   }
-  const base = c => c.s + (c.w.kind === 'back' ? c.w.vf * SET.hold : 0);
+  const base = c => c.s + (!c.tumble && c.w.kind === 'back' ? c.w.vf * SET.hold : 0);
   // Everything the driver could hit in the next second, as boxes measured from the kart
   function scene(r) {
     const c = r.crash, w = c.w, s = base(c), a = Road.at(p, s, A), B = [], box = (name, x, y, z, hx, hy, hz, o) => B.push({ name, x, y, z, hx, hy, hz, c: 1, s: 0, vx: 0, vz: 0, ...o });
@@ -298,6 +314,27 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
       weight += pace.slow / (1 + u * u * u * u);
     }
     return STEP * (c.T < .3 ? pace.up : pace.on) / weight;
+  }
+  function tumbling(r) {
+    const c = r.crash, P = r.P, u = ++c.k / c.span;
+    if (c.k === Math.round(.3 * HZ)) {
+      road.shed(c, r.id, Road.at(p, c.s + 3, A).hw);
+    }
+    P.s = c.s + c.z * u * (1.25 - .25 * u);
+    P.h = c.h * (1 - u) ** 3;
+    // Rebound away from the barrier immediately, easing into the lane.
+    P.x = lerp(c.x, c.bx, 1 - (1 - u) ** 3);
+    P.v = lerp(c.v, Math.max(24, c.v * SET.backPace), u);
+    if (c.k < c.span) return;
+    // Hold the clock through both bounces. Settle exactly once on landing.
+    const damagePrice = Math.round(4.8 * (c.R / Crash.SC.per) ** 1.375 * 10) / 10;
+    c.price = clamp(Math.max(damagePrice, Math.ceil(c.span * 10 / HZ) / 10), SET.least, SET.most);
+    c.dead = r.clock <= c.price;
+    c.paid = 1;
+    cost(r, c.price);
+    r.stat.damage += c.R * 10;
+    say('price', r, {s:c.price, damage:c.R * 10, hits:1, far:0});
+    back(r);
   }
   function crashing(r, I) {
     const c = r.crash, k = ++c.k, t = k * STEP, sg = Math.sign(I.st);
@@ -438,16 +475,26 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
   }
   function back(r) {
     const c = r.crash, P = r.P;
-    road.leave(c,r.id,base(c));
+    if (!c.tumble) road.leave(c,r.id,base(c));
+    else if (r.clock <= 0) { r.last = c; r.crash = null; }
     if (r.clock <= 0) { r.clock = 0; return out(r, c.start); }
-    r.state = 'run'; const at = clearing(clamp(base(c) + c.z, c.s, p.finish - 5), c.bx, Math.max(24, c.v * SET.backPace)); Object.assign(P, newKart(at.s, at.x), { v: Math.max(24, c.v * SET.backPace) }); r.safe = SET.safe; r.guard = { front: SET.guardBack, left: SET.guardBack, right: SET.guardBack }; r.was.clear(); r.last = c; r.crash = null; say('back', r);
+    const v = Math.max(24, c.v * SET.backPace);
+    const at = c.tumble ? P : clearing(clamp(base(c) + c.z, c.s, p.finish - 5), c.bx, v);
+    r.state = 'run';
+    Object.assign(P, newKart(at.s, at.x), {v});
+    r.safe = SET.safe;
+    r.guard = {front: SET.guardBack, left: SET.guardBack, right: SET.guardBack};
+    r.was.clear();
+    r.last = c;
+    r.crash = null;
+    say('back', r);
   }
   function out(r, at) { r.state = 'out'; r.outAt = at; r.end = { s: r.P.s, v: r.P.v }; say('out', r); }
 
   /* ----- One racer, one step ----- */
   function live(r, I) {
     const P = r.P, dt = STEP; r.in = I; r.stat.top = Math.max(r.stat.top, P.v);
-    if (r.state === 'crash') return crashing(r, I);
+    if (r.state === 'crash') return r.crash.tumble ? tumbling(r) : crashing(r, I);
     if (r.state !== 'run') { P.v = Math.max(0, P.v - (r.state === 'out' ? 26 : 14) * dt); P.s = Math.min(p.len - 10, P.s + P.v * dt); P.h *= .97; P.x *= .999; return; }
     r.clock -= dt; r.stat.drove += dt; if (r.safe > 0 && (r.safe -= dt) <= 0) say('unsafe', r);
     if (r.clock <= 0) { r.clock = 0; return out(r, R.tick); }
@@ -555,6 +602,6 @@ function make({ seed = 1, racers = [{ name: 'You' }, { name: 'Bo', bot: 'steady'
   R.wreck = (id, w) => wreck(R.racers[id], w);
   return R;
 }
-const API = { debrisLimit, make, boards, traffic, ride, SET, KART, RIDES, BOARD, WALL, EDGE: C.wall, STEP, HZ };
+const API = { drive, debrisLimit, make, boards, traffic, ride, SET, KART, RIDES, BOARD, WALL, EDGE: C.wall, STEP, HZ };
 if (node) module.exports = API; else root.RunRace = API;
 })(typeof window !== 'undefined' ? window : globalThis);

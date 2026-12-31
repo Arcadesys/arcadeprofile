@@ -2,7 +2,7 @@
 window.RunPoster = (() => {
   'use strict';
   const el = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text });
-  function menu(screen_, {start, setup, controls, settings}) {
+  function menu(screen_, {start, setup, controls, settings, online}) {
     screen_.innerHTML = `
       <div class="scene" aria-hidden="true"></div>
       <div class="ticket">
@@ -40,6 +40,7 @@ window.RunPoster = (() => {
       ['full','Full race','5 stages',()=>start('full')],
       ['short','Short race','1 rival',()=>start('short')],
       ['split','Split screen','2 players',setup],
+      ...(online ? [['online','Race online','Invite',online]] : []),
       ['controls','Controls','',controls],
       ['options','Options','',settings],
       ['replay','Crash viewer','',()=>location.assign(new URL('?race=run&impact=1', location.href))]
@@ -69,6 +70,7 @@ window.RunPoster = (() => {
       full:'<path d="M5 29 10 4M10 5c8-5 12 4 20-1l-3 15c-9 5-12-5-20 0"/><path fill="currentColor" stroke="none" d="m10 5 7-1-1 7-7 1zm12 1 7-1-1 7-7 1zm-6 5 6 1-1 7-6-2z"/>',
       short:'<circle cx="16" cy="18" r="11"/><path d="M12 2h8m-4 1v4m8 3 3-3M16 18l5-6"/><circle cx="16" cy="18" r="1.3" fill="currentColor"/>',
       split:'<circle cx="10" cy="11" r="5"/><path d="M2 27v-2c0-9 16-9 16 0v2H2Zm18-21a5 5 0 1 1 1 10m1 3c5 0 8 2 8 8h-7"/>',
+      online:'<circle cx="16" cy="16" r="13"/><ellipse cx="16" cy="16" rx="6" ry="13"/><path d="M3 16h26M6 8h20M6 24h20"/>',
       go:'<path d="m10 5 11 11-11 11" stroke-width="5"/>',
       controls:'<rect x="2" y="6" width="28" height="20" rx="4"/><path d="M7 12h.6m4.9 0h.6m5 0h.6m5 0h.6M7 16.5h.6m4.9 0h.6m5 0h.6m5 0h.6M10 21h12"/>',
       options:'<path d="M3 9h5m8 0h13M3 23h13m8 0h5"/><circle cx="12" cy="9" r="4"/><circle cx="20" cy="23" r="4"/>',
