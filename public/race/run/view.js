@@ -90,7 +90,7 @@ window.makeRunView = (env, course) => {
   // A strip along the road. pts: [x beyond the half width or fraction of it, height] pairs; u runs across, v along
   function strip(i0, i1, pts, mat, vEvery, uv) {
     const n = i1 - i0 + 1, w = pts.length, P = new Float32Array(n * w * 3), N = new Float32Array(n * w * 3), Q = new Float32Array(n * w * 2), I = [];
-    for (let i = 0; i < n; i++) for (let j = 0; j < w; j++) { const [side, out, y] = pts[j], s = (i0 + i) * DS; put(p, s, 0, 0, F); const x = side * (F.hw + out), o = (i * w + j); P.set([F.x + F.rx * x + F.ux * y, F.y + F.ry * x + F.uy * y, F.z + F.rz * x + F.uz * y], o * 3); const k = pts[Math.min(w - 2, j)], k2 = pts[Math.min(w - 2, j) + 1], up = Math.abs(k2[2] - k[2]) > .3; N.set(up ? [-side * F.rx, -side * F.ry, -side * F.rz] : [F.ux, F.uy, F.uz], o * 3); Q.set(uv === 'up' ? [s / vEvery, j / (w - 1)] : [j / (w - 1), s / vEvery], o * 2); if (i && j) { const d = o, c = o - 1, b = o - w, a = b - 1; I.push(a, b, c, b, d, c); } }
+    for (let i = 0; i < n; i++) for (let j = 0; j < w; j++) { const [side, out, y] = pts[j], s = (i0 + i) * DS; put(p, s, 0, 0, F); const x = uv === 'island' ? Road.DIVIDER + side * F.island : side * (F.hw + out), o = (i * w + j); P.set([F.x + F.rx * x + F.ux * y, F.y + F.ry * x + F.uy * y, F.z + F.rz * x + F.uz * y], o * 3); const k = pts[Math.min(w - 2, j)], k2 = pts[Math.min(w - 2, j) + 1], up = Math.abs(k2[2] - k[2]) > .3; N.set(up ? [-side * F.rx, -side * F.ry, -side * F.rz] : [F.ux, F.uy, F.uz], o * 3); Q.set(uv === 'up' ? [s / vEvery, j / (w - 1)] : [j / (w - 1), s / vEvery], o * 2); if (i && j) { const d = o, c = o - 1, b = o - w, a = b - 1; I.push(a, b, c, b, d, c); } }
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(P, 3)); g.setAttribute('normal', new T.BufferAttribute(N, 3)); g.setAttribute('uv', new T.BufferAttribute(Q, 2)); g.setIndex(I); g.computeBoundingSphere(); const m = flat(g, mat); chunks.push(m); return m;
   }
   for (let i = 0; i < p.N - 1; i += 50) {
@@ -105,6 +105,71 @@ window.makeRunView = (env, course) => {
     for (const l of by.values()) { const g = new T.BufferGeometry(), c = new T.Vector3(); for (const n in geo.attributes) g.setAttribute(n, geo.attributes[n]); g.setIndex(geo.index); for (const f of l) c.add(new T.Vector3().setFromMatrixPosition(f)); c.multiplyScalar(1 / l.length); g.boundingSphere = new T.Sphere(c, PATCH * .75 + 30); const m = many(g, mat, l); m.frustumCulled = true; patches.push(m); }
   };
   const basis = (o, turn = 0) => { const m = new T.Matrix4().makeBasis(V(o.rx, o.ry, o.rz), V(o.ux, o.uy, o.uz), V(-o.tx, -o.ty, -o.tz)); return turn ? m.multiply(new T.Matrix4().makeRotationY(turn)) : m; };
+  // Flyover signs are part of the road, so each driver sees their own
+  // approach. The two lanes meet again before the next checkpoint.
+  if (p.A.forks.length) {
+    const ink = '#081631', cream = '#fff8dc', gold = '#ffcb29', mint = '#4eede3';
+    const split = canvasTex(1536, 224, (ctx,w,h) => {
+      ctx.fillStyle = ink; ctx.fillRect(0,0,w,h);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '900 italic 138px "Saira Semi Condensed",Arial,sans-serif';
+      for (const side of [-1,1]) {
+        ctx.save();
+        ctx.translate(w/2,0);
+        ctx.fillStyle = side > 0 ? gold : mint;
+        ctx.fillRect(side > 0 ? 8 : -w/2+12,12,w/2-20,h-24);
+        ctx.fillStyle = ink;
+        ctx.fillText(side > 0 ? 'TIGHT' : 'WIDE', side*288, h*.55, 464);
+        ctx.scale(side,1);
+        ctx.beginPath();
+        ctx.moveTo(538,145);ctx.lineTo(634,68);ctx.lineTo(594,68);
+        ctx.lineTo(594,31);ctx.lineTo(711,31);ctx.lineTo(711,148);
+        ctx.lineTo(674,148);ctx.lineTo(674,96);ctx.lineTo(567,180);
+        ctx.closePath();ctx.fill();ctx.restore();
+      }
+    },false);
+    const face = new T.MeshBasicMaterial({map:split});
+    const post = new T.MeshLambertMaterial({color:ink});
+    const island = canvasTex(512,512,(ctx,w,h)=>{
+      ctx.fillStyle='#176550';ctx.fillRect(0,0,w,h);
+      for (const start of [0,w-60]) {
+        ctx.fillStyle=cream;ctx.fillRect(start,0,60,h);
+        ctx.fillStyle='#d83b31';ctx.fillRect(start+6,0,48,h/2);
+      }
+      ctx.strokeStyle=cream;ctx.lineWidth=20;ctx.lineJoin='round';
+      ctx.beginPath();ctx.moveTo(98,88);ctx.lineTo(256,302);ctx.lineTo(414,88);ctx.stroke();
+    });
+    const median = new T.MeshBasicMaterial({map:island,side:T.DoubleSide});
+    for (const {a,b} of p.A.forks) {
+      strip(a/DS,b/DS,[[-1,0,.055],[0,0,.055],[1,0,.055]],median,12,'island');
+      at(p,a-68,F);
+      const group=new T.Group(), w=2*(F.hw+HX)+2;
+      const panel=new T.Mesh(new T.PlaneGeometry(w,w*224/1536),face);
+      panel.position.y=8;group.add(panel);
+      for (const side of [-1,1]) {
+        const leg=new T.Mesh(new T.BoxGeometry(.62,9,.62),post);
+        leg.position.set(side*(w/2-.4),4.5,0);group.add(leg);
+      }
+      group.applyMatrix4(basis(F).setPosition(F.x,F.y,F.z));
+      group.userData.road=1;scene.add(group);
+    }
+
+    // Striped kerbs pick out the apex of each fast bend, even at night.
+    const kerb = (color) => new T.MeshBasicMaterial({map:canvasTex(128,256,(ctx,w,h)=>{
+      ctx.fillStyle=cream;ctx.fillRect(0,0,w,h);
+      ctx.fillStyle=color;ctx.fillRect(0,0,w,h/2);
+      ctx.fillStyle=ink;ctx.fillRect(0,0,9,h);ctx.fillRect(w-9,0,9,h);
+    }),side:T.DoubleSide});
+    const dayKerb=kerb('#db252b'), nightKerb=kerb('#0073a0');
+    for (let i=0; i<p.finish/DS; i++) {
+      if (Math.abs(p.ky[i])<.005) continue;
+      const side=Math.sign(p.ky[i]), start=i;
+      while (i+1<p.finish/DS && side*p.ky[i+1]>=.005) i++;
+      const night = course === 'full' && i*DS >= p.stages[4].s;
+      strip(start,i,[[side,-.6,.045],[side,.65,.045]],night?nightKerb:dayKerb,8);
+    }
+  }
+
   // Boards hung from the fence: big arrows in the bends, plain stripes on the straights
   const arrow = dir => canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#ffe11a'; x.fillRect(0, 0, w, h); x.fillStyle = '#120820'; x.lineWidth = 46; x.strokeStyle = '#120820'; x.lineJoin = 'miter'; for (const o of [-46, 46]) { x.beginPath(); x.moveTo(w / 2 + o - dir * 34, 40); x.lineTo(w / 2 + o + dir * 34, h / 2); x.lineTo(w / 2 + o - dir * 34, h - 40); x.stroke(); } x.lineWidth = 14; x.strokeRect(7, 7, w - 14, h - 14); }, false);
   const plain = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h); x.fillStyle = '#7a2ad8'; x.beginPath(); x.arc(w / 2, h / 2 + 34, 58, 0, 7); x.fill(); for (const [a, b] of [[-66, -30], [-24, -66], [24, -66], [66, -30]]) { x.beginPath(); x.ellipse(w / 2 + a, h / 2 + b, 24, 32, a / 200, 0, 7); x.fill(); } x.lineWidth = 14; x.strokeStyle = '#120820'; x.strokeRect(7, 7, w - 14, h - 14); }, false);
@@ -647,7 +712,11 @@ if(clearance<.095){
   /* ---------- Cameras ---------- */
   const e1 = V(), e2 = V(), e3 = V(), u1 = V(), UP = V(0, 1, 0);
   function chase(A, s, x, v, o, l, u, back = 7, high = 3.5) {
-    put(p, Math.max(1, s - back), x * .86, high, F); o.set(F.x, F.y, F.z); put(p, s + clamp(v * .42, 13, 34), x * .5, .9, F); l.set(F.x, F.y, F.z); at(p, s, F); const calm = opts.calm, most = calm ? 6 : 20, roll = clamp(F.bank * 57.3 * (calm ? .25 : .6), -most, most) / 57.3; u.set(F.rx, 0, F.rz).normalize().multiplyScalar(Math.sin(roll)).addScaledVector(UP, Math.cos(roll));
+    // Follow the selected branch as it opens, especially on a narrow split screen.
+    const branch = smooth(at(p, s, F).island / 3);
+    put(p, Math.max(1, s - back), x * (.86 + .13 * branch), high, F);
+    o.set(F.x, F.y, F.z);
+    put(p, s + clamp(v * .42, 13, 34), x * (.5 + .35 * branch), .9, F); l.set(F.x, F.y, F.z); at(p, s, F); const calm = opts.calm, most = calm ? 6 : 20, roll = clamp(F.bank * 57.3 * (calm ? .25 : .6), -most, most) / 57.3; u.set(F.rx, 0, F.rz).normalize().multiplyScalar(Math.sin(roll)).addScaledVector(UP, Math.cos(roll));
   }
   // The cutaway owns its transforms, visibility, sky uniforms and light rig.
   // Reuse immutable track buffer attributes, including the exact banked wall.

@@ -36,8 +36,8 @@ test('Time Extended loads assets from /race and names its canonical address', ()
 test('Time Extended offers solo and two-player races directly at /race', () => {
   assert.ok(html.includes('<body data-race="run">'));
   assert.match(html, /src="run\/duo\.js[^"]*"[\s\S]+src="run\/poster\.js[^"]*"[\s\S]+src="run\/race-ui\.js[^"]*"[\s\S]+src="run\/play\.js/);
-  assert.ok(menu.includes("'Full race','5 stages',()=>start('full')"));
-  assert.ok(menu.includes("'Short race','1 rival',()=>start('short')"));
+  assert.ok(menu.includes("'Full race','5:30 max',()=>start('full')"));
+  assert.ok(menu.includes("'Short race','1:05 max',()=>start('short')"));
   assert.ok(menu.includes("'Split screen','2 players',setup"));
   assert.ok(play.includes('RunPoster.menu('));
   assert.ok(play.includes('RunUI.results('));
@@ -49,6 +49,10 @@ test('Time Extended invites use the dedicated room service at /race', () => {
   const host = 'time-extended-races.arcadesys.workers.dev';
   assert.ok(html.includes(`data-time-server="https://${host}"`));
   assert.ok(menu.includes("'Race online'"));
+  assert.ok(!html.includes('data-draft-pass'));
+  assert.ok(!html.includes('time-extended-itch-preview'));
+  assert.ok(html.includes('Only checkpoints add time.'));
+  assert.ok(html.includes('earn boost from close passes'));
   assert.match(html, /src="run\/net-state\.js[^"]*"[\s\S]+src="run\/lobby\.js[^"]*"[\s\S]+src="run\/play\.js/);
   assert.ok(play.includes('RunLobby.open('));
   const config = readFileSync(path.join(process.cwd(), 'next.config.mjs'), 'utf8');

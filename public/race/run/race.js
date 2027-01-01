@@ -14,10 +14,10 @@ const { rngOf } = Road;
 const debrisLimit=part=>part<0?12:part===1?15:20;
 const SET = {
   count: 3,                 // countdown
-  // Seconds at the start, at each gate, and the most the clock can hold, are with each course in road.js
-  worth: { short: .95, full: 1.1 },   // how much danger pays on each course: the one difficulty setting
-  pay: { takedown: 4, pair: 3.5, oncoming: 2.2, slide: 1.5, slingshot: 1.7, near: 1.4, swipe: 1.3, recovery: 1.1 },
-  payMost: 6, fade: .72, fadeBack: { short: 12, full: 7 },   // each repeat of a trick pays this much of the last, and one repeat is forgotten after this many seconds
+  // Fractions of a full tank. Only the start and gates in road.js grant seconds.
+  boostPay: { takedown: .28, pair: .245, oncoming: .16, slide: .11, slingshot: .12, near: .1, swipe: .09, recovery: .08 },
+  passWindow: 3,             // time to straighten out after lining up a pass
+  maxBoostAward: .4, fade: .72, fadeBack: { short: 12, full: 7 },   // each repeat of a trick pays this much of the last, and one repeat is forgotten after this many seconds
   near: 2.3, nearOn: 3.2,        // how close counts as a close one, and the same for oncoming traffic
   chainHold: 6, chainStep: 1.5,
   // Speed into something, in m/s, that wrecks you: with no armour and with full armour
@@ -51,6 +51,20 @@ const WALL = .7;            // the wall stands this far past the furthest a kart
 
 /* ---------- The kart, in road coordinates: s along, x across, h heading ---------- */
 const C = { VMAX: 82, G: 20, bendGrip: .35, bendDrift: .78, bankG: 20, turn: .13, load: .045, push: 3, hold: 3, holdFree: 2.3, heavy: .24, dBase: .10, dSteer: .16, gradeA: 13, loadMin: .35, loadMax: 1.25, trail: .18, catch: 9, room: 3, wall: 1.2 };
+// The median is a tapered rumble kerb, not a head-on crash. Scrub speed
+// when steering into it, and let a kart that straightens up carry its pace.
+function besideIsland(P, half) {
+  if (!half) return;
+  const d = P.x - Road.DIVIDER, side = d < 0 ? -1 : 1;
+  const edge = half + Math.min(half, KART.w / 2);
+  if (Math.abs(d) >= edge) return;
+  P.x = Road.DIVIDER + side * edge;
+  if (P.h * side < 0) {
+    P.v *= 1 - Math.abs(P.h) * .45;
+    P.h = 0;
+  }
+  if (P.kick * side < 0) P.kick = 0;
+}
 function drive(P, I, a, dt) {
   const v = P.v, cb = Math.cos(a.bank), sb = Math.sin(a.bank), low = smooth(v / 14);
   P.st += clamp(I.st - P.st, -dt * (I.st ? 5.5 : 8), dt * (I.st ? 5.5 : 8));
@@ -79,6 +93,7 @@ function drive(P, I, a, dt) {
   // The edge catches you, unless you are sliding out into it
   { const sd = Math.sign(P.x), room = a.hw - Math.abs(P.x); if (room < C.room) { const most = (room + .2) * 2.4 / Math.max(P.v, 12), over = P.h * sd - most, out = P.drift && P.st * sd > .3 ? .12 : P.drift ? .5 : 1; if (over > 0) P.h -= sd * over * Math.min(1, dt * C.catch * out); } }
   P.h = clamp(P.h, -.55, .55); P.x += P.v * Math.sin(P.h) * dt + P.kick * dt; P.kick *= 1 - Math.min(1, dt * 5); P.s += ds; P.turned = P.drift ? Math.abs(a.k) * ds : 0;
+  besideIsland(P, a.island);
   const lim = a.hw + C.wall; P.wallV = 0;
   if (Math.abs(P.x) > lim) { const sd = Math.sign(P.x); P.wallV = Math.max(0, P.v * Math.sin(P.h * sd) + P.kick * sd); P.x = sd * lim; P.h = -sd * Math.min(Math.abs(P.h) * .5 + .012, .12); P.kick = 0; }
 }
@@ -91,7 +106,22 @@ function zones(p) {
   return [[M.rollers.s + 30, M.rollers.s + 800, 190], [last - 900, last - 60, 170], [M.bridge.s + 40, M.bridge.s + 1240, 150], [p.finish - 560, p.finish - 40, 130]].map(([a, b, gap]) => {
     let hw = 99; for (let i = a / Road.DS | 0; i <= b / Road.DS; i++) hw = Math.min(hw, p.hw[i]); const x = -(hw - 1.9); return { a, b, gap, x, right: x + 2 }; });
 }
-// Moves one vehicle to where it is at time T: s, x, v, and sig, which is the side it is signalling to
+// Pause lane changes at the last completed manoeuvre before a fork.
+// Resume with a full hold and turn signal. Compute this schedule only once.
+function planLanes(p, c) {
+  const m = RIDES[c.kind], period = m.hold + m.signal + m.change;
+  let origin = -c.ph * period;
+  c.holds = [];
+  for (const fork of p.A.forks) {
+    const enter = (fork.a - 100 - c.s0) / c.v0;
+    const exit = (fork.b + 100 - c.s0) / c.v0;
+    if (exit <= 0) continue;
+    const lane = Math.floor((enter - origin) / period);
+    c.holds.push({ start:origin + lane * period, exit, lane });
+    origin = exit - lane * period;
+  }
+}
+// Moves one vehicle to where it is at time T, including its turn signal.
 function ride(p, c, T) {
   T = Math.max(0, T); const m = RIDES[c.kind];
   if (c.kind === 'rig') { const z = p.zones[c.zone], L = z.b - z.a, u = c.v0 * T + c.off; c.lap = Math.floor(u / L); c.s = z.b - (u - c.lap * L); return c; }
@@ -99,18 +129,37 @@ function ride(p, c, T) {
   if (m.surge) { s += m.surge * Math.sin(a); c.v += m.surge * 6.2832 * m.rate * Math.cos(a); }
   if (m.sway) { x += m.sway * Math.sin(a); to = x; }
   let moving = 0; if (m.change) {
-    const P = m.hold + m.signal + m.change, u = T / P + c.ph, n = Math.floor(u), t = (u - n) * P, A = n % 2 ? c.x1 : c.x0, B = n % 2 ? c.x0 : c.x1;
+    const P = m.hold + m.signal + m.change;
+    let u = T / P + c.ph;
+    for (const h of c.holds) {
+      if (T < h.start) break;
+      u = h.lane + Math.max(0, T - h.exit) / P;
+    }
+    const n = Math.floor(u), t = (u - n) * P, A = n % 2 ? c.x1 : c.x0, B = n % 2 ? c.x0 : c.x1;
     moving = t > m.hold; to = moving ? B : A; x = lerp(A, B, smooth((t - m.hold - m.signal) / m.change));
   }
   for (const z of p.zones) if (s > z.a - 160 && s < z.b + 80) { // keeps right beside an oncoming lane
     const k = smooth((s - z.a + 160) / 110) * (1 - smooth((s - z.b) / 80)), least = z.right + .9 + c.w / 2 + (c.side > 0 ? c.gap + c.w : 0); x = lerp(x, Math.max(x, least), k); to = lerp(to, Math.max(to, least), k);
+  }
+  // Keep a vehicle on one branch for the entire split, including lane changers.
+  // Both the server and the browser can compute the same line at any instant.
+  const index = Math.floor(s / Road.DS), fork = p.forkAt[index];
+  if (fork) {
+    const half = Road.islandAt(p, s);
+    const line = m.change ? x : c.x0, side = line > Road.DIVIDER ? 1 : -1;
+    const fade = smooth(Math.min(s - fork.a + 100, fork.b + 100 - s) / 100);
+    const inside = Road.DIVIDER + side * (half + c.w / 2 + .45);
+    const outside = p.hw[index] - c.w / 2 - .25;
+    const target = side * clamp(side * line + half, side * inside, outside);
+    x = lerp(x, target, fade);
+    to = lerp(to, target, fade);
   }
   c.s = s; c.x = x; c.to = to; c.sig = moving && Math.abs(to - x) > .05 ? Math.sign(to - x) : 0; return c;
 }
 // `at`: where a brisk driver meets it. Tall white trucks with amber lights only ever come in pairs worth driving between
 function traffic(p) {
   p.zones = zones(p); const rnd = rngOf(p.seed * 31 + 9), l = [], when = s => p.t[s / Road.DS | 0] * 1.1 + .6;
-  const add = (kind, s0, x0, v0, more) => { const m = RIDES[kind], c = { id: l.length, kind, s0, x0, v0, v: v0, x: x0, w: m.w, l: m.l, h: m.h, ph: 0, sig: 0, ...more }; l.push(c); return c; };
+  const add = (kind, s0, x0, v0, more) => { const m = RIDES[kind], c = { id: l.length, kind, s0, x0, v0, v: v0, x: x0, w: m.w, l: m.l, h: m.h, ph: 0, sig: 0, ...more }; if (m.change) planLanes(p, c); l.push(c); return c; };
   // Two lanes at least 4 m apart for those who change lane
   const put = (kind, at, x, v, more) => add(kind, at - v * when(at), x, v, { x1: -Math.sign(x) * (1.6 + rnd() * 3.4), ph: rnd() * (RIDES[kind].change ? 2 : 6.2832), ...more });
   const M = p.mark, pair = (at, x, gap, n, v = 14) => { for (const q of [-1, 1]) put('truck', at, x + q * (gap / 2 + TRUCK.w / 2), v, { pair: n, side: q, gap }); };
@@ -121,15 +170,15 @@ function traffic(p) {
   }
   // The full course: small groups with open road between. They all move at one speed, give or take a surge, so a way through at the start is a way through for the whole race
   // The first of each kind comes in this order, then they are shuffled
-  const V = 20, GAP = [175, 160, 165, 150, 165], hold = at => at - V * when(at), first = ['van', 'taxi', 'weaver', 'wagon', 'cone', 'weaver', 'bus'], bag = []; let at = 430, n = 0, side = 1, last = -1e9, pairs = 0, duck = 0;
+  const V = 20, GAP = [220, 200, 185, 175, 165], hold = at => at - V * when(at), first = ['van', 'taxi', 'weaver', 'wagon', 'cone', 'weaver', 'bus'], bag = []; let at = 430, n = 0, side = 1, last = -1e9, pairs = 0, duck = 0;
   const next = () => { if (first.length) return first.shift(); if (!bag.length) { bag.push('van', 'van', 'weaver', 'weaver', 'weaver', 'taxi', 'taxi', 'wagon', 'cone', 'bus'); for (let i = bag.length - 1; i > 0; i--) { const j = rnd() * (i + 1) | 0;[bag[i], bag[j]] = [bag[j], bag[i]]; } } return bag.pop(); };
   while (at < p.finish - 120) {
     if (hold(at) < last + 80) { at += 12; continue; }
-    let g = 0; while (g < 4 && at >= p.stages[g + 1].s) g++; const hw = p.hw[at / Road.DS | 0], x = () => side * (3.4 + rnd() * (hw - 7)); n++; side = rnd() < .72 ? -side : side;
+    let g = 0; while (g < 4 && at >= p.stages[g + 1].s) g++; const i = at / Road.DS | 0, hw = p.hw[i] - p.island[i], x = () => side * (3.4 + rnd() * (hw - 7)); n++; side = rnd() < .72 ? -side : side;
     if (n % 5 === 3) { pair(at, (rnd() - .5) * 3, 4.9 - g * .12, ++pairs, V); last = hold(at) + 14; at += GAP[g] * 1.25; }
     else {
       const d = !duck && at > p.stages[1].s + 1500, c = d ? put('duck', at, 0, V) : put(next(), at, x(), V); duck ||= d;
-      if (!d && rnd() < .3 + g * .05) { side = -side; last = put(rnd() < .5 ? 'van' : 'taxi', at, x(), V, { s0: c.s0 + 62 }).s0; } else last = hold(at); at += GAP[g] * (.8 + rnd() * .45); }
+      if (!d && rnd() < .14 + g * .07) { side = -side; last = put(rnd() < .5 ? 'van' : 'taxi', at, x(), V, { s0: c.s0 + 62 }).s0; } else last = hold(at); at += GAP[g] * (.8 + rnd() * .45); }
   }
   p.zones.forEach((z, i) => { const L = z.b - z.a, k = Math.round(L / z.gap); for (let j = 0; j < k; j++) add('rig', 0, z.x, RIDES.rig.speed, { v: -RIDES.rig.speed, zone: i, off: j * L / k }); });
   return l;
@@ -144,9 +193,9 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
   const p = path || Road.make(), cars = (p.cars ||= traffic(p)).map(c => ride(p, { ...c }, 0)), A = {}, signs = p.boards ||= boards(p), START = p.stages[0], n0 = racers.length, R = { p, cars, seed, tick: 0, t: -SET.count, racers: [], events: [], hits: 0, over: false };
   const say = (type, r, o) => { R.events.push({ type, id: r.id, tick: R.tick, ...o }); if (R.events.length > 400) R.events.splice(0, 200); };
   racers.forEach((d, i) => R.racers.push({
-    id: i, name: d.name, bot: d.bot || null, body: d.body || 'aim', P: n0 < 3 ? newKart(24, (i - (n0 - 1) / 2) * 5) : newKart(24 + (i / 3 | 0) * 9, (i % 3 - 1) * 5), state: 'run', clock: START.give, stage: 0, boost: .35,
-    guard: { front: SET.guard, left: SET.guard, right: SET.guard }, chain: { n: 0, kind: '', t: 0 }, tired: {}, paid: new Set(), touch: new Map(), was: new Map(), safe: 0, loose: 0, wob: null, slide: 0, slideHit: 0, tow: 0, towT: 0, crash: null, crashes: 0, zone: 0, horn: 0,
-    rnd: rngOf(seed * 97 + i * 7919 + 5), think: { x: 0, t: 0 }, stat: { pairs: 0, near: 0, slides: 0, swipes: 0, downs: 0, saves: 0, damage: 0, gained: 0, lost: 0, best: 0, top: 0, drove: 0 }, outAt: 0, doneAt: 0
+    id: i, name: d.name, bot: d.bot || null, body: d.body || 'aim', P: n0 < 3 ? newKart(24, (i - (n0 - 1) / 2) * 5) : newKart(24 + (i / 3 | 0) * 9, (i % 3 - 1) * 5), state: 'run', clock: START.give, stage: 0, boost: 0, steeredAt: -Infinity,
+    guard: { front: SET.guard, left: SET.guard, right: SET.guard }, chain: { n: 0, kind: '', t: 0 }, tired: {}, paid: new Set(), touch: new Map(), was: new Map(), safe: 0, loose: 0, wob: null, slide: 0, slideHit: 0, tow: 0, towT: 0, towId: null, crash: null, crashes: 0, zone: 0, horn: 0,
+    rnd: rngOf(seed * 97 + i * 7919 + 5), think: { x: 0, t: 0 }, stat: { pairs: 0, near: 0, slides: 0, swipes: 0, downs: 0, saves: 0, damage: 0, boostEarned: 0, lost: 0, top: 0, drove: 0 }, outAt: 0, doneAt: 0
   }));
   const posOf = c => c.s;
   const drivers=R.drivers=Drivers.make(R,Road.at);
@@ -161,15 +210,21 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
   // near: how close it was, 0 to 1. dv: speed past it. Every reward goes through here
   function pay(r, kind, near, dv, size, key) {
     if (r.safe > 0 || r.state !== 'run' || R.t < 0) return 0;
+    // The road steers an unattended kart through some gaps on its own.
+    // Slides and recoveries already require the driver's input.
+    if (kind !== 'slide' && kind !== 'recovery' && R.t - r.steeredAt > SET.passWindow) return 0;
     if (key) { if (r.paid.has(key)) return 0; r.paid.add(key); }
     const c = r.chain; if (c.kind !== kind) { c.n = Math.min(5, c.n + (c.kind ? 1 : 0)); c.kind = kind; } c.t = SET.chainHold;
     const n = r.tired[kind] || 0; r.tired[kind] = n + 1;
     const risk = clamp((.5 + 1.1 * near * near) * clamp(Math.sqrt(dv / 30), .6, 1.4) * clamp(r.P.v / 60, .6, 1.3), .25, 2.4);
-    const s = Math.round(Math.min(SET.payMost, SET.worth[p.course] * SET.pay[kind] * size * risk * (1 + c.n * .2) * SET.fade ** n) * 10) / 10;
-    add(r, s); r.boost = Math.min(1, r.boost + .06 + s * .02); r.stat.gained += s; r.stat.best = Math.max(r.stat.best, s);
-    say('pay', r, { kind, s }); return s;
+    const award = Math.round(100 * Math.min(SET.maxBoostAward, SET.boostPay[kind] * size * risk * (1 + c.n * .2) * SET.fade ** n)) / 100;
+    if (!award) return 0;
+    const boost = Math.min(1 - r.boost, award);
+    r.boost += boost;
+    r.stat.boostEarned += boost;
+    say('pay', r, { kind, boost });
+    return award; // A qualifying move still counts when the tank is full.
   }
-  function add(r, s) { const c = r.clock; const cap = p.stages[r.stage].cap; r.clock += s; if (r.clock > cap) { r.boost = Math.min(1, r.boost + (r.clock - cap) * .05); r.clock = cap; if (!(r.fullAt > R.t)) { r.fullAt = R.t + 6; say('full', r); } } if (c < 3 && r.clock >= 6) say('saved', r); }
   const cost = (r, s) => { r.clock -= s; r.stat.lost += s; };
 
   /* ----- Contact: rub, knock, wobble, wreck ----- */
@@ -214,7 +269,7 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
     // Passing it
     if (was > 0 && ds <= 0 && dv > 8 && !(r.touch.get(c.id) > R.t)) {
       const gap = Math.abs(dx) - hx;
-      if (c.pair && dx * c.side > 0 && gap < c.gap) { // between the trucks
+      if (c.pair && !Road.islandAt(p, cs) && dx * c.side > 0 && gap < c.gap) { // between the trucks
         const o = cars.find(q => q.pair === c.pair && q !== c), g2 = Math.abs(o.x - P.x) - hx;
         if (!(r.touch.get(o.id) > R.t) && pay(r, 'pair', clamp(.62 + .3 * (1 - Math.min(gap, g2) / .9), 0, 1), dv, .8, 'p' + c.pair)) r.stat.pairs++;
       } else if (rig) { if (gap < SET.nearOn && pay(r, 'oncoming', 1 - gap / SET.nearOn, dv, 1, 'o' + c.id + ':' + c.lap)) { r.stat.near++; say('whoosh', r, { side: Math.sign(dx), big: 1 }); } }
@@ -231,15 +286,22 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
       P.x -= sd * deep / 2; Q.x += sd * deep / 2; const swap = hit * .8; P.kick -= sd * swap * .5; Q.kick += sd * (swap + 1.5);
       if (new_) { say('rub', a, { v: hit, what: 'racer', side: sd }); const by = Math.abs(la) > Math.abs(lb) ? a : b; strike(by, by === a ? b : a, hit); }
     } else for (const [r, o] of [[a, b], [b, a]]) { // tucked in behind, then past: a slingshot
-      const d = o.P.s - r.P.s; if (d > 4 && d < 40 && Math.abs(dx) < 2.4 && r.P.v > 40) { r.tow = Math.min(2, r.tow + STEP); r.towT = 2.5; } else if ((r.towT -= STEP) < 0) r.tow = 0;
-      if (r.tow > .8 && d < 0 && r.towT > 0) { r.tow = 0; pay(r, 'slingshot', .7, 30, 1, 'sling' + o.id + ':' + (R.t / 45 | 0)); }
+      const d = o.P.s - r.P.s;
+      if (d > 4 && d < 40 && Math.abs(dx) < 2.4 && r.P.v > 40) {
+        if (r.towId !== o.id && r.towT <= 0) r.towId = o.id;
+        if (r.towId === o.id) { r.tow = Math.min(2, r.tow + STEP); r.towT = 2.5; }
+      }
+      if (r.towId === o.id && r.tow > .8 && d < 0 && r.towT > 0) {
+        r.tow = r.towT = 0;
+        pay(r, 'slingshot', .7, 30, 1, 'sling' + o.id + ':' + (R.t / 45 | 0));
+      }
     }
   }
   // One hit knocks a rival loose, and a second while they are loose takes them down. Nobody is taken down by one touch, and rivals never wreck you
   function strike(by, on, v) {
     if (!on.bot || v < 2.5) return;
     if (on.loose > 0 && v > 3) { on.loose = 0; pay(by, 'takedown', .8, 30, by.paid.has('down' + on.id) ? .5 : 1); by.paid.add('down' + on.id); by.stat.downs++; say('takedown', by, { on: on.id }); wreck(on, { kind: 'side', n: [Math.sign(on.P.x - by.P.x) * -1 || 1, 0], closing: 16, by: by.id }); }
-    else if (on.loose <= 0) { on.loose = 1.8; by.boost = Math.min(1, by.boost + .15); say('loose', on, { by: by.id }); if (pay(by, 'swipe', .6, 20, 1, 'r' + on.id + ':' + (R.t / 45 | 0))) by.stat.swipes++; }
+    else if (on.loose <= 0) { on.loose = 1.8; say('loose', on, { by: by.id }); if (pay(by, 'swipe', .6, 20, 1, 'r' + on.id + ':' + (R.t / 45 | 0))) by.stat.swipes++; }
   }
 
   /* ----- Crash ----- */
@@ -257,7 +319,7 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
       c.away = c.span * STEP;
       c.h = P.h;
       c.z = Math.max(0, Math.min(p.finish - 5 - P.s, 20 + .3 * P.v + 20 * force));
-      c.bx = clearing(c.s + c.z, c.x * .5, Math.max(24, c.v * SET.backPace)).x;
+      c.bx = clearing(c.s + c.z, c.x * .5, Math.max(24, c.v * SET.backPace), c.x < Road.DIVIDER ? -1 : 1).x;
       r.boosting = r.braking = false;
     }
     if(w.car)road.hit(w.car,r.id,w,P.x);
@@ -325,7 +387,12 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
     // Rebound away from the barrier immediately, easing into the lane.
     P.x = lerp(c.x, c.bx, 1 - (1 - u) ** 3);
     P.v = lerp(c.v, Math.max(24, c.v * SET.backPace), u);
-    if (c.k < c.span) return;
+    const half = Road.islandAt(p, P.s);
+    if (half) {
+      const side = c.x < Road.DIVIDER ? -1 : 1;
+      P.x = Road.DIVIDER + side * Math.max(half + .7, (P.x - Road.DIVIDER) * side);
+    }
+    if (c.k < c.span && R.t < p.timeLimit - 1e-8) return;
     // Hold the clock through both bounces. Settle exactly once on landing.
     const damagePrice = Math.round(4.8 * (c.R / Crash.SC.per) ** 1.375 * 10) / 10;
     c.price = clamp(Math.max(damagePrice, Math.ceil(c.span * 10 / HZ) / 10), SET.least, SET.most);
@@ -464,12 +531,17 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
           Math.abs(o.P.s-base(c)-b.z-b.vz*e.tp)<3.2)
         bodyHit(c,r,o,-Math.sign(e.n[0])||1,e.peak);
     }
-    if (b && b.racer !== undefined && !c.hitRival) { c.hitRival = 1; const o = R.racers[b.racer]; r.boost = Math.min(1, r.boost + .4); say('payback', r, { on: o.id }); if (o.state === 'run' && o.safe <= 0) { o.loose = 1.8; say('loose', o, { by: r.id }); } }
+    if (b && b.racer !== undefined && !c.hitRival) { c.hitRival = 1; const o = R.racers[b.racer]; say('payback', r, { on: o.id }); if (o.state === 'run' && o.safe <= 0) { o.loose = 1.8; say('loose', o, { by: r.id }); } }
   }
   // Back in the kart where the driver landed, in the emptiest lane there: nobody close, nobody just ahead that you would run straight into, and never in an oncoming lane
-  function clearing(s, x0, v) {
+  function clearing(s, x0, v, branch = 0) {
     const hw = Road.at(p, s, A).hw, z = p.zones.find(z => s > z.a - 60 && s < z.b + 20), lo = z ? z.right + 1.4 : 1.6 - hw; let best = 1e9, bx = 0;
-    for (let x = lo; x <= hw - 1.6; x += .4) { let f = Math.abs(x - x0) * .1 + Math.abs(x) * .08; for(const o of road.scrap)if(o.scrap==='kart' && Math.abs(o.s-s)<6 && Math.abs(o.x-x)<1.9)f+=80;
+    for (let x = lo; x <= hw - 1.6; x += .4) {
+      if (A.island) {
+        const dx = x - Road.DIVIDER;
+        if (Math.abs(dx) < A.island + 1.4 || branch * dx < 0) continue;
+      }
+      let f = Math.abs(x - x0) * .1 + Math.abs(x) * .08; for(const o of road.scrap)if(o.scrap==='kart' && Math.abs(o.s-s)<6 && Math.abs(o.x-x)<1.9)f+=80;
       for (const c of cars) { const d = posOf(c) - s, gap = Math.max(0, Math.min(c.x, c.to ?? c.x) - x, x - Math.max(c.x, c.to ?? c.x)) - (c.w + KART.w) / 2; if (c.kind !== 'rig' && d > -14 && d < Math.max(20, (v - c.v) * 2.5) && gap < 1) f += (1 - gap) * (90 - d) * .2 + 5; } if (f < best) { best = f; bx = x; } }
     return { s, x: bx };
   }
@@ -497,20 +569,29 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
     if (r.state === 'crash') return r.crash.tumble ? tumbling(r) : crashing(r, I);
     if (r.state !== 'run') { P.v = Math.max(0, P.v - (r.state === 'out' ? 26 : 14) * dt); P.s = Math.min(p.len - 10, P.s + P.v * dt); P.h *= .97; P.x *= .999; return; }
     r.clock -= dt; r.stat.drove += dt; if (r.safe > 0 && (r.safe -= dt) <= 0) say('unsafe', r);
-    if (r.clock <= 0) { r.clock = 0; return out(r, R.tick); }
+    if (r.clock <= 1e-8 || R.t >= p.timeLimit - 1e-8) { r.clock = 0; return out(r, R.tick); }
     const a = Road.at(p, P.s, A), J = { st: clamp(I.st, -1, 1), brake: I.brake, tap: I.tap, boost: I.boost && r.boost > 0 };
+    if (Math.abs(I.st) > .15) r.steeredAt = R.t;
+    if (r.towT > 0 && (r.towT -= dt) <= 0) r.tow = 0;
     if (r.loose > 0) { r.loose -= dt; J.st = clamp(J.st * .4 + Math.sin(R.t * 9) * .5, -1, 1); J.boost = 0; P.v -= 9 * dt; }
     if (r.wob) { const w = r.wob; w.t -= dt; P.kick += (w.dir * 3.4 - P.kick) * Math.min(1, dt * 6); if (I.st * w.dir < -.3) w.held += dt; if (w.held >= SET.save) { r.wob = null; P.kick = 0; r.stat.saves++; say('save', r); pay(r, 'recovery', .7, 30, 1); } else if (w.t <= 0) { r.wob = null; P.v *= .8; cost(r, SET.scrape); r.chain.n >>= 1; say('scrape', r, { s: SET.scrape }); } }
     if (J.boost) r.boost = Math.max(0, r.boost - dt * .3); r.boosting = !!J.boost; r.braking = !!J.brake;
     const sliding = P.drift; drive(P, J, a, dt);
     // Slides pay for how much of a bend they carry you round
-    if (P.drift) { if (!sliding) { r.slide = 0; r.slideHit = 0; } r.slide += P.turned; r.boost = Math.min(1, r.boost + dt * .11); }
+    if (P.drift) { if (!sliding) { r.slide = 0; r.slideHit = 0; } r.slide += P.turned; }
     if ((sliding && !P.drift || r.slide > 2.1) && r.slide) { if (r.slide > .61 && !r.slideHit) { if (pay(r, 'slide', clamp(r.slide / 2.1, .35, .9), 30, clamp(r.slide / 1.3, .8, 1.4))) r.stat.slides++; } r.slide = 0; r.slideHit = 0; }
     if (P.wallV > .4) { const sd = Math.sign(P.x), k = meet(r, 'wall', P.wallV, sd, 'barrier'); r.slideHit = r.slideHit || k !== 'rub'; if (k === 'wreck') return wreck(r, { kind: 'wall', n: [-sd, 0], closing: P.wallV }); if (!(r.scr > R.t)) { r.scr = R.t + .25; say('rub', r, { v: P.wallV, what: 'barrier', side: sd }); } if (k !== 'rub') P.v *= .96; }
     const c = r.chain; if (c.n || c.kind) { c.t -= dt; if (c.t <= 0) { if (c.n > 0) { c.n--; c.t = SET.chainStep; } else c.kind = ''; } }
     for (const k in r.tired) r.tired[k] = Math.max(0, r.tired[k] - dt / SET.fadeBack[p.course]);
     { const z = p.zones[r.zone]; if (z && P.s > z.a - 280) { r.zone++; say('lane', r, { zone: r.zone - 1 }); } }
-    const next = p.stages[r.stage + 1]; if (next && P.s >= next.s) { r.stage++; add(r, next.give); say('gate', r, { s: next.give, stage: r.stage }); }
+    const next = p.stages[r.stage + 1];
+    if (next && P.s >= next.s) {
+      const saved = r.clock < 3;
+      r.stage++;
+      r.clock += next.give;
+      if (saved) say('saved', r);
+      say('gate', r, { s: next.give, stage: r.stage });
+    }
     if (P.s >= p.finish) { r.state = 'done'; r.doneAt = R.tick; say('done', r); }
   }
 
@@ -523,12 +604,23 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
     wild: { pace: 1.1, gap: 1, slide: 1, near: .2, miss: 2.2 }
   };
   function think(r) {
-    const K = KINDS[r.bot], P = r.P, T = r.think, a = Road.at(p, P.s, A), k0 = a.k, hw = a.hw, ahead = Road.at(p, P.s + P.v * .35, A).k, i = clamp((P.s + P.v * .25) / Road.DS | 0, 0, p.N - 1);
+    const K = KINDS[r.bot], P = r.P, T = r.think, a = Road.at(p, P.s, A), k0 = a.k, hw = a.hw, island = a.island, ahead = Road.at(p, P.s + P.v * .35, A).k, i = clamp((P.s + P.v * .25) / Road.DS | 0, 0, p.N - 1);
     if (R.t >= T.t) { // pick a line five times a second
       T.t = R.t + .2; T.wander = (r.rnd() - .5) * K.miss * 2; let best = 1e9; const seen = cars.filter(c => c.kind !== 'rig').map(c => ({ c, d: posOf(c) - P.s })).filter(o => o.d > -5 && o.d < Math.max(40, (P.v - o.c.v) * 2.6)), lane = p.zones.find(z => P.s > z.a - 120 && P.s < z.b + 30);
+      // Pick a branch on approach. Faster rivals favour the inside unless
+      // traffic blocks it. Once separated, plan only in the current lane.
+      const fork = p.forkAt[i];
+      const approach = fork && P.s < fork.a;
+      const insideLine = K.gap > .5 || (K.gap === .5 && (r.id + r.stage) % 2 === 0);
       for (let x = -hw + 1.6; x <= hw - 1.6; x += .4) {
         let f = Math.abs(x - T.x) * .12 + Math.abs(x + Math.sign(k0) * -2 * Math.min(1, Math.abs(k0) * 90)) * .05;
+        if (approach) f += .35 * Math.abs(x - (insideLine ? 4.8 : -3.5));
         if (lane && x < lane.right + 1.6) f += 80;
+        if (island) {
+          const side = P.x < Road.DIVIDER ? -1 : 1;
+          if ((x - Road.DIVIDER) * side < island + 1.3) continue;
+          f += .15 * Math.abs(x - side * (island + 4.5));
+        }
         for (const { c, d } of seen) { const gap = (x < Math.min(c.x, c.to) ? Math.min(c.x, c.to) - x : x > Math.max(c.x, c.to) ? x - Math.max(c.x, c.to) : 0) - (c.w + KART.w) / 2, inside = c.pair && (c.x - x) * c.side > 0 && Math.abs(c.x - x) < c.gap, late = Math.abs(P.x - x) / 7 > (d - 6) / Math.max(6, P.v - c.v), reach = late ? 9 : 0; if (late && d > 0 && (P.x - c.x) * (x - c.x) < 0) f += 60; // no cutting across its nose
           if (gap < K.near && !inside) f += (K.near - gap) * 5 + (gap < .2 ? 40 : 0) + reach; if (inside) f += r.id * 0 + (T['p' + c.pair] ??= r.rnd() < K.gap ? -3 : 30) + Math.max(0, .9 - gap) * 3; }
         if (f < best) { best = f; T.x = x; }
@@ -577,10 +669,15 @@ function make({ showcase = false, seed = 1, racers = [{ name: 'You' }, { name: '
       }
     }
     for (let i = 0; i < R.racers.length; i++) for (let j = i + 1; j < R.racers.length; j++) touchRacer(R.racers[i], R.racers[j]);
+    // A side impact can push a kart back onto the divider after drive().
+    for (const r of R.racers) if (r.state === 'run') besideIsland(r.P, Road.islandAt(p, r.P.s));
     R.over = R.racers.every(r => r.state === 'out' || r.state === 'done');
   };
-  // First across the line wins. If nobody gets there, whoever lasted longest does
-  R.place = r => 1 + R.racers.filter(o => o !== r && (o.state === 'done' ? r.state !== 'done' || o.doneAt < r.doneAt : r.state === 'done' ? 0 : r.state === 'out' ? o.state !== 'out' || o.outAt > r.outAt : o.state !== 'out' && o.P.s > r.P.s)).length;
+  // First across the line wins. Break simultaneous timeouts by distance at expiry,
+  // never by the kart coasting after the clock ran out.
+  const aheadAtExpiry = (o, r) => o.outAt > r.outAt || (o.outAt === r.outAt &&
+    (o.end.s > r.end.s || (o.end.s === r.end.s && o.id < r.id)));
+  R.place = r => 1 + R.racers.filter(o => o !== r && (o.state === 'done' ? r.state !== 'done' || o.doneAt < r.doneAt : r.state === 'done' ? 0 : r.state === 'out' ? o.state !== 'out' || aheadAtExpiry(o, r) : o.state !== 'out' && o.P.s > r.P.s)).length;
   // Look ahead using a private copy of the kart. Never call meet() here:
   // it spends armour and can trigger sound, scoring and collision events.
   R.wallAhead = (r, input, horizon = .24) => {

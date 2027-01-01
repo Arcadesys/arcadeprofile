@@ -37,8 +37,8 @@ window.RunPoster = (() => {
       </div>`;
     const modes=screen_.querySelector('.modes'), utilities=screen_.querySelector('.utilities');
     const items = [
-      ['full','Full race','5 stages',()=>start('full')],
-      ['short','Short race','1 rival',()=>start('short')],
+      ['full','Full race','5:30 max',()=>start('full')],
+      ['short','Short race','1:05 max',()=>start('short')],
       ['split','Split screen','2 players',setup],
       ...(online ? [['online','Race online','Invite',online]] : []),
       ['controls','Controls','',controls],
@@ -80,7 +80,7 @@ window.RunPoster = (() => {
   }
   function guide(screen_, two) {
     const grid=el('div','mapping');
-    const meta=el('p','byline',two?'2 players  /  4 rivals  /  5 stages':'Slide and make close passes to earn time.');
+    const meta=el('p','byline','Steer close or slide through bends for boost.');
     const cols=two?['','Player 1','Player 2']:['','Keyboard','Gamepad'];
     const rows=two?[['Steer',['A','D'],['←','→']],['Boost',['W'],['↑']],['Brake',['S'],['↓']],['Slide',['Space'],['Enter']]]:[['Steer',['←','→'],['Stick']],['Boost',['Shift'],['X']],['Brake',['↓'],['B']],['Slide',['Space'],['A']]];
     const table=el('table');
