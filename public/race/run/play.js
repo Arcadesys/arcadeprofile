@@ -53,9 +53,21 @@ window.makeRunPlay = env => {
     pads.append(pauseButton);
   }
   const down = (...k) => k.some(c => key[c]) ? 1 : 0;
+  // Cross-origin frames may expose the method but forbid calling it.
+  let padBlocked = false;
+  function gamepads() {
+    if (!padBlocked) {
+      try { return navigator.getGamepads?.() || []; }
+      catch (err) {
+        if (err.name !== 'SecurityError') throw err;
+        padBlocked = true;
+      }
+    }
+    return [];
+  }
   function input() {
     let st = down('ArrowRight', 'KeyD') - down('ArrowLeft', 'KeyA') + hand.r - hand.l, slide = down('Space') || hand.s, boost = down('ShiftLeft', 'ShiftRight', 'ArrowUp', 'KeyW') || hand.b, brake = down('ArrowDown', 'KeyS');
-    for (const g of navigator.getGamepads?.() || []) if (g) { const a = g.axes[0] || 0; if (Math.abs(a) > .2) st += a; st += (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0); slide ||= g.buttons[0]?.pressed || g.buttons[5]?.pressed; boost ||= g.buttons[2]?.pressed || g.buttons[7]?.pressed; brake ||= g.buttons[1]?.pressed || g.buttons[6]?.pressed; }
+    for (const g of gamepads()) if (g) { const a = g.axes[0] || 0; if (Math.abs(a) > .2) st += a; st += (g.buttons[15]?.pressed ? 1 : 0) - (g.buttons[14]?.pressed ? 1 : 0); slide ||= g.buttons[0]?.pressed || g.buttons[5]?.pressed; boost ||= g.buttons[2]?.pressed || g.buttons[7]?.pressed; brake ||= g.buttons[1]?.pressed || g.buttons[6]?.pressed; }
     if (slide && !slidHeld) tap = 30; slidHeld = slide; return { st: clamp(st, -1, 1), slide, boost: boost ? 1 : 0, brake: brake ? 1 : 0 };
   }
   addEventListener('keydown', e => {
@@ -196,13 +208,18 @@ window.makeRunPlay = env => {
     lastOne = false;
     view.load(race, env.names(!!network));
     RunUI.setDriver(network ? null : env.portrait());
-    acc = endT = wordT = goAt = 0;
+    acc = endT = wordT = 0;
+    if (talk && talkEnd > sound.ac.currentTime) talk.s.stop();
+    talk = null;
+    talkEnd = 0;
     told = {};
     soloHud.reset();
     duoHud.reset();
     beep = 4;
+    spokenCount = 4;
+    openingShown = openingSpoken = false;
   }
-  let lastOne = false, goAt = 0;
+  let lastOne = false;
   function start(course) {
     last = 0;
     sound.init();
@@ -293,7 +310,32 @@ window.makeRunPlay = env => {
   }
 
   /* ---------- Display ---------- */
-  let beep = 4;
+  // One countdown per race, driven by the same clock as the HUD. A
+  // reconnect reuses this state. A rematch deals a fresh grid.
+  let beep = 4, spokenCount = 4, openingShown = false, openingSpoken = false;
+  function opening() {
+    const t = race.t;
+    if (t < .65) {
+      const n = Math.max(0, Math.ceil(-t));
+      if (n < beep) {
+        beep = n;
+        const hz = n ? 440 : 880;
+        tone(hz, hz, .15, 'square', .15);
+        if (!duo && !n) tell('GO!', .65, 'big');
+      }
+      // The first frame can arrive before the clips finish decoding.
+      if (n < spokenCount && voice(n ? 'say' + n : 'sayGo', n ? 4 : 5)) spokenCount = n;
+    }
+    if (t < 1.2 || t >= 3.4 || race.p.course === 'short') return;
+    if (!openingShown) {
+      openingShown = true;
+      const name = race.p.stages[0].name;
+      if (duo) {
+        for (const r of duo.drivers) if (r.state === 'run') duoHud.note(r.id, name, 3.4);
+      } else if (race.racers[network?.id ?? 0].state === 'run') tell(name, 3.4 - t);
+    }
+    if (!openingSpoken && voice('stage0', 4)) openingSpoken = true;
+  }
   const tell = (text, seconds = 1, kind = '') => soloHud.note(0, text, race.t + seconds, kind);
   // The rival nearest to you who is still racing
   const rival = () => { const me = race.racers[0]; let b = race.racers[1]; for (const q of race.racers) if (q !== me && (q.state === 'run' || q.state === 'crash') && (b.state === 'out' || b.state === 'done' || Math.abs(q.P.s - me.P.s) < Math.abs(b.P.s - me.P.s))) b = q; return b; };
@@ -312,7 +354,6 @@ window.makeRunPlay = env => {
     if(e.type==='pileup' && (e.root===id || e.on===id || me)) tell(e.bodyHit?'Body slam!':e.count+'-kart pileup!',1,'big');
     if (!me) return;
     if (e.type === 'gate' && race.racers.length > 2) tell(view.path.stages[e.stage].name, 2.2);
-    if (e.type === 'full') tell('Clock full', 1, 'good');
     if (e.type === 'saved') tell('Saved!', 1, 'good');
     if (e.type === 'ricochet') tell(e.racer !== undefined ? 'Double whammy!' : 'Ricochet!', .7, 'big');
     if (e.type === 'hit') word(e);
@@ -326,7 +367,7 @@ window.makeRunPlay = env => {
   function hear(e, me) {
     if (!sound.ac) return; if (!me) { if (e.type === 'out' && race.racers[network?.id ?? 0].state === 'run' && race.racers.some(q => q.id !== (network?.id ?? 0) && q.state !== 'out')) voice('out' + e.id, 1); return; } const A = race.racers[e.id];
     announce(e, A);
-    if (e.type === 'pay') { const k = clamp(e.s / 5, 0, 1), f = 660 + k * 220; if (e.kind === 'pair') { tone(523, 523, .28, 'square', .2, -.7); tone(784, 784, .4, 'square', .2, .7, .08); } tone(f, f, .1, 'triangle', .22); tone(f * 1.5, f * 1.5, .2, 'triangle', .26, 0, .07); }
+    if (e.type === 'pay') { const k = clamp(e.boost / RunRace.SET.maxBoostAward, 0, 1), f = 660 + k * 220; if (e.kind === 'pair') { tone(523, 523, .28, 'square', .2, -.7); tone(784, 784, .4, 'square', .2, .7, .08); } tone(f, f, .1, 'triangle', .22); tone(f * 1.5, f * 1.5, .2, 'triangle', .26, 0, .07); }
     if (e.type === 'whoosh') { noise(e.big ? .5 : .3, 'bandpass', e.big ? 500 : 900, e.big ? 1 : .6); if (e.big) tone(90, 45, .4, 'sine', .5, -.6); }
     if (e.type === 'horn') play(e.what === 'rig' ? 'airhorn' : e.what === 'taxi' ? 'honk' : 'quack', e.what === 'rig' ? .6 : .5, e.what === 'duck' ? .62 : 1, e.side * .5); if (e.type === 'gate') sound.jingle([76, 81, 85]); if (e.type === 'saved') sound.jingle([60, 67, 72, 79]);
     if (e.type === 'rub') play('bump', .3, 1.15, e.side * .6); if (e.type === 'knock') play('bump', .85, 1, (e.side || 0) * .5); if (e.type === 'bang') { play('van', .7, 1.05); play('bump', .7, .9); } if (e.type === 'wobble') tone(320, 320, .4, 'sawtooth', .14);
@@ -359,10 +400,13 @@ window.makeRunPlay = env => {
   function voice(name, rank, wait = 0) {
     const A = sound.ac, t = A?.currentTime; if (!A || !bank?.[name]?.length || talkEnd > t + wait && talkRank >= rank) return; if (talk && talkEnd > t) { talk.g.gain.setTargetAtTime(0, t, .02); talk.s.stop(t + .12); }
     talk = play(name, .85, 1, 0, wait); talk.s.playbackRate.value = 1; talkRank = rank; talkEnd = t + wait + talk.s.buffer.duration;
+    return true;
   }
   let tenSaid = 0, crashCount = 0, duckSeen = null;
   function announce(e, me) {
-    if (e.type === 'gate' && race.racers.length > 2) voice('stage' + e.stage, 3, .5); if (e.type === 'saved') voice('saved', 2); if (e.type === 'takedown') voice('takedown', 2, .2); if (e.type === 'lane') voice('oncoming', 3);
+    // A lane warning must not swallow the next zone name.
+    if (e.type === 'gate' && race.racers.length > 2) voice('stage' + e.stage, 4, .5);
+    if (e.type === 'saved') voice('saved', 2); if (e.type === 'takedown') voice('takedown', 2, .2); if (e.type === 'lane') voice('oncoming', 3);
     if (e.type === 'out') voice('outOfTime', 5); if (e.type === 'done') voice('finish', 5); if (e.type === 'horn' && e.what === 'duck' && duckSeen !== race) { duckSeen = race; voice('aDuck', 2, .3); }
     // A dry remark after every other crash, once the price is up
     if (e.type === 'price' && me.state !== 'out' && crashCount++ % 2 === 0) voice('dry' + (e.damage < 9000 ? 0 : e.damage < 17000 ? 1 : 2), 1, .3);
@@ -462,6 +506,7 @@ window.makeRunPlay = env => {
     const panes = layout();
     pads.hidden = !driving;
     if (driving) {
+      opening();
       const r = race.racers[network.id], other = race.racers[1-network.id];
       if (RunDuo.finished(r) && !RunDuo.finished(other)) {
         connection.hidden = false;
@@ -473,7 +518,7 @@ window.makeRunPlay = env => {
     view.draw(panes, dt, time);
   }
   function advanceDuo(dt, time) {
-    const devices = [...(navigator.getGamepads?.() || [])].filter(Boolean);
+    const devices = [...gamepads()].filter(Boolean);
     for (const pad of devices) {
       const empty = padIds.indexOf(null);
       if (empty >= 0 && !padIds.includes(pad.index)) padIds[empty] = pad.index;
@@ -493,14 +538,12 @@ window.makeRunPlay = env => {
       for (const event of race.events.splice(0)) {
         view.event(event);
         duoHud.event(event, race.t);
+        if (event.type === 'gate' && event.id < 2) {
+          duoHud.note(event.id, race.p.stages[event.stage].name, race.t + 2.2);
+        }
         hear(event, event.id < 2);
       }
-      const n = Math.ceil(-race.t);
-      if (n < beep && beep > 0) {
-        beep = n;
-        tone(n > 0 ? 440 : 880, n > 0 ? 440 : 880, .15, 'square', .15);
-        voice(n > 0 ? 'say' + n : 'sayGo', n > 0 ? 4 : 5);
-      }
+      opening();
       if (duo.complete() && (endT += dt) > 1.2) results();
     }
     const panes = duo.panes(innerWidth, innerHeight);
@@ -522,8 +565,7 @@ window.makeRunPlay = env => {
         if (r.P.drift) tap = 0;
       }
       for (const e of race.events.splice(0)) happen(e);
-      const n = Math.ceil(-race.t); if (n < beep && beep > 0) { beep = n; if (n > 0) { tell(String(n), .9, 'big'); tone(440, 440, .15, 'square', .15); voice('say' + n, 4); } else { tell('GO!', .8, 'big'); tone(880, 880, .4, 'square', .2); voice('sayGo', 5); if (race.racers.length > 2) goAt = 1.2; } }
-      if (goAt > 0 && (goAt -= dt) <= 0) voice('stage0', 1);
+      opening();
       if (!lastOne && race.racers.length > 2 && r.state === 'run' && race.racers.every(q => q === r || q.state === 'out')) { lastOne = true; tell('Last one running! You win!', 3, 'good'); voice('lastOne', 6); sound.jingle([67, 72, 76, 79, 84]); }
       if (r.state === 'out' || r.state === 'done') { endT += dt; if (endT > (r.state === 'out' ? 1.1 : 2)) results(); }
     }

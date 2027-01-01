@@ -59,6 +59,7 @@ window.RunUI = (() => {
       <div class="duo-bottom">
         <div class="chain-plate"><span>Multiplier</span> <strong></strong></div>
         <div class="power-plate"><span class="speed"></span>
+          <div class="boost-award" role="status" hidden></div>
           <div class="charge"><b class="boost"></b><span class="gauge"><i></i></span></div>
         </div>
       </div>`;
@@ -69,7 +70,7 @@ window.RunUI = (() => {
       panel, rank:get('.standing strong'), rival:get('.rival-gap'), clock:get('.seconds'),
       clockState:get('.clock-state'), bank:get('.time-bank'), receipt:get('.receipt'),
       distance:get('.route-plate strong'), stage:get('.stage-name'), message:get('.callout'),
-      mult:get('.chain-plate strong'), boost:get('.boost'), gauge:get('.gauge i'),
+      mult:get('.chain-plate strong'), boost:get('.boost'), boostAward:get('.boost-award'), gauge:get('.gauge i'),
       speed:get('.speed'), reaction:get('.reaction'), damage:get('.damage')
     };
   }
@@ -85,10 +86,10 @@ window.RunUI = (() => {
     function reset() {
       layer.hidden = true;
       for (const ui of panels) {
-        ui.call = ui.award = null;
+        ui.call = ui.award = ui.chargeAward = null;
         ui.recoverUntil = -Infinity;
         ui.penalty = 0;
-        ui.reaction.hidden = ui.message.hidden = ui.receipt.hidden = true;
+        ui.reaction.hidden = ui.message.hidden = ui.receipt.hidden = ui.boostAward.hidden = true;
       }
     }
     reset();
@@ -101,11 +102,15 @@ window.RunUI = (() => {
       const say = text => note(e.id, text, now + 1.45);
       switch (e.type) {
         case 'gate':
+          ui.award = { s:e.s, why:'Checkpoint', until:now + 1.65 };
+          break;
         case 'pay': {
-          const old = ui.award;
-          const sum = old && old.s > 0 && old.until > now + .55 ? old.s + e.s : e.s;
-          const why = e.type === 'gate' ? 'Checkpoint' : label[e.kind] || 'Bonus';
-          ui.award = { s:sum, why:sum === e.s ? why : 'Combo', until:now + 1.65 };
+          const old = ui.chargeAward;
+          const combo = old && old.boost > 0 && old.until > now + .55;
+          ui.chargeAward = {
+            boost:e.boost + (combo ? old.boost : 0),
+            why:combo ? 'Combo' : label[e.kind] || 'Bonus', until:now + 1.65
+          };
           break;
         }
         case 'scrape':
@@ -116,7 +121,7 @@ window.RunUI = (() => {
         case 'save': say('Saved!'); break;
         case 'lane': say('Keep right ▶'); break;
         case 'crash':
-          ui.award = ui.call = null;
+          ui.award = ui.call = ui.chargeAward = null;
           ui.penalty = 0;
           ui.recoverUntil = -Infinity;
           break;
@@ -181,6 +186,13 @@ window.RunUI = (() => {
         put(ui.stage, c ? 'Tumble' :
           race.p.stages.length > 1 ? 'Stage ' + (r.stage + 1) + '/' + race.p.stages.length : 'To finish');
         put(ui.mult, '×' + (1 + r.chain.n * .2).toFixed(1));
+        const charge = ui.chargeAward;
+        const charging = !done && !c && charge && race.t < charge.until;
+        show(ui.boostAward, charging);
+        if (charging) {
+          const percent = Math.round(charge.boost * 100);
+          put(ui.boostAward, (percent ? '+' + percent + '% boost' : 'Boost full') + ' · ' + charge.why);
+        }
         const boost = Math.round(r.boost * 100);
         if (boost !== ui.lastBoost) {
           put(ui.boost, 'Boost ' + boost + '%');
@@ -189,6 +201,10 @@ window.RunUI = (() => {
         }
         put(ui.speed, Math.round(r.P.v * 3.6) + ' km/h');
         let message = ui.call && race.t < ui.call.until ? ui.call.text : '';
+        // Give each driver time to read the choice before the overhead sign.
+        const fork = race.p.stages[r.stage].fork;
+        const choosing = fork && !c && !done && r.P.s >= fork.a - 240 && r.P.s < fork.a - 12;
+        if (choosing && !message) message = '↖ Wide   ·   Tight ↗';
         if (done) message = r.state === 'out' ? 'Out of time' : 'Finished!';
         else if (race.t < 0) message = String(Math.ceil(-race.t));
         else if (split && race.t < .65 && !c) message = 'GO!';
@@ -223,7 +239,7 @@ window.RunUI = (() => {
       const highlight = q.lost ? 'Time lost ' + seconds(q.lost) : 'No time lost';
       const feat = element('p', 'feat', (finished ? '100' : Math.min(99, progress)) + '% complete ');
       feat.append(element('span', 'highlight', highlight));
-      body.append(title, element('p', 'earned-time', 'Time earned ' + seconds(q.gained)), feat);
+      body.append(title, element('p', 'earned-boost', 'Boost earned ' + Math.round(q.boostEarned * 100) + '%'), feat);
       const portrait = element('div', 'finish-portrait');
       portrait.append(face(r.id, mood));
       card.append(portrait, body);

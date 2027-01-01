@@ -2,6 +2,8 @@
 window.RunLobby = (() => {
   'use strict';
   const server = document.documentElement.dataset.timeServer;
+  const draftPass = document.documentElement.dataset.draftPass;
+  const codeOnly = !!draftPass || window.top !== window.self;
   const pattern = /^[A-Z2-9]{6}$/;
   function open(screen, hooks, invite) {
     let ws, retry, deadline = 0, key, seq = 0, lastInput = 0, lastSlide = false;
@@ -56,7 +58,9 @@ window.RunLobby = (() => {
         const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), n => letters[n % 32]).join('');
         begin(code, true);
       };
-      screen.querySelector('form').onsubmit = e => {
+      // Enter activates the default button, even where the host forbids
+      // submitting a form. Join via the socket before any navigation.
+      screen.querySelector('form button').onclick = e => {
         e.preventDefault();
         const code = input.value.trim().toUpperCase();
         if (pattern.test(code)) begin(code, false);
@@ -66,7 +70,7 @@ window.RunLobby = (() => {
     function roomPage() {
       waiting = true;
       page('Race code', `<strong class="code"></strong>
-        <button class="copy">Copy invite link</button><p role="status"></p>
+        <button class="copy">${codeOnly ? 'Copy race code' : 'Copy invite link'}</button><p role="status"></p>
         <div class="seats" aria-live="polite"></div><button class="go ready">Ready to race</button>`);
       screen.querySelector('.code').textContent = session.code;
       const copied = screen.querySelector('[role=status]');
@@ -74,7 +78,10 @@ window.RunLobby = (() => {
         const url = new URL(location.href);
         url.search = new URLSearchParams({race:'run',room:session.code});
         url.hash = '';
-        try { await navigator.clipboard.writeText(url.href); copied.textContent = 'Invite link copied'; }
+        try {
+          await navigator.clipboard.writeText(codeOnly ? session.code : url.href);
+          copied.textContent = codeOnly ? 'Race code copied' : 'Invite link copied';
+        }
         catch { copied.textContent = 'Share the six-character code above.'; }
       };
       ready = screen.querySelector('.ready');
@@ -121,8 +128,8 @@ window.RunLobby = (() => {
       lastHeard = Date.now();
       const url = new URL('/time-online/' + session.code, server === 'self' ? location.origin : server);
       url.protocol = url.protocol === 'https:' ? 'wss:' : 'ws:';
-      const socket = ws = new WebSocket(url);
-      socket.onopen = () => send({kind:'join', version:1, create, token:key});
+      const socket = ws = draftPass ? new WebSocket(url, ['race-preview', draftPass]) : new WebSocket(url);
+      socket.onopen = () => send({kind:'join', version:RunRoad.VERSION, create, token:key});
       socket.onmessage = e => {
         if (socket !== ws || closed) return;
         lastHeard = Date.now();
