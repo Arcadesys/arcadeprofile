@@ -1,3 +1,4 @@
+import BirdoReading from '@/app/components/BirdoReading';
 import { buildPostDiscoveryUrl } from '@/lib/post-canonical';
 import type { Metadata } from 'next';
 import { SITE_NAME } from '@/lib/site-brand';
@@ -251,6 +252,7 @@ export default async function ProjectIntroPage({ params }: Props) {
             </div>
           </section>
         )}
+        {slug === 'birdo' && <BirdoReading />}
       </main>
     </>
   );

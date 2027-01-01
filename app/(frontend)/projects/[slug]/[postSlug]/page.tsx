@@ -1,3 +1,4 @@
+import BirdoReading from '@/app/components/BirdoReading';
 import { buildPostCanonicalUrl } from '@/lib/post-canonical';
 import type { Metadata } from 'next';
 import { SITE_NAME } from '@/lib/site-brand';
@@ -227,7 +228,7 @@ export default async function ProjectPostPage({ params }: Props) {
           />
         )}
 
-        {slug !== 'queer-columns' && <EssayBookCard />}
+        {slug === 'birdo' ? <BirdoReading /> : slug !== 'queer-columns' && <EssayBookCard />}
 
         <ReadingNextSteps piece={readingPiece} catalog={readingCatalog} skipNext />
 

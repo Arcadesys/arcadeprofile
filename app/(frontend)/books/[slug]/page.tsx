@@ -26,9 +26,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
   const path = bookPath(book);
   const title = `${book.title} · ${book.author ?? 'Austen Tucker'}`;
-  const description = book.slug === 'a-fuzzy-place'
-    ? 'Find A Fuzzy Place by Austen Crowder on Kindle. This collection of stories and memoir explores identity and community over a decade in furry fandom.'
-    : book.description;
+  const description = book.slug === 'estelles-children'
+    ? "Lady Estelle gives trans kids a hot meal and a spellbook. A century later, who gets to learn magic? Read about Estelle's Children, a fantasy by Austen Tucker."
+    : book.slug === 'a-fuzzy-place'
+      ? 'Find A Fuzzy Place by Austen Crowder on Kindle. This collection of stories and memoir explores identity and community over a decade in furry fandom.'
+      : book.description;
   return {
     title,
     description,
