@@ -66,6 +66,12 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Next normalizes the double slash in the old malformed newsletter link.
+      {
+        source: '/https\\:/www.linkedin.com/newsletters/7312541452108972032',
+        destination: 'https://www.linkedin.com/newsletters/7312541452108972032/',
+        permanent: true,
+      },
       // Public serial installments from 31e1f1c, matched against the published editions.
       // Keep this list exact so unknown slugs and withdrawn work still return 404.
       { source: '/blog/it-takes-a-zoo', destination: '/projects/it-takes-a-zoo/it-takes-a-zoo-to-raise-the-child', permanent: true },
