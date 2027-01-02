@@ -54,3 +54,14 @@ test('all-writing and fiction welcomes point to the current novel with a tagged 
   }
   assert.doesNotMatch(buildWritingWelcomeEmail(['lab']).text, /estelles-children/);
 });
+
+test('every writing welcome hands over the Carl PDF and EPUB promised at signup', () => {
+  for (const audience of ['all', 'fiction', 'essays', 'lab', 'queer-columns'] as const) {
+    const { html, text } = buildWritingWelcomeEmail([audience]);
+    assert.match(text, /Your free story is here\. Carl/);
+    assert.match(html, /href="https:\/\/www\.thearcades\.me\/lead-magnets\/carl\.pdf"/);
+    assert.match(html, /href="https:\/\/www\.thearcades\.me\/lead-magnets\/carl\.epub"/);
+    // Carl comes right after the thank-you line, before anything else.
+    assert.ok(text.indexOf('Carl') < text.indexOf('unsubscribe'));
+  }
+});
